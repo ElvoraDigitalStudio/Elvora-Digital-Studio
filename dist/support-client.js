@@ -1,0 +1,492 @@
+import { action, api, bookingStatus, element, formatSlot, formatStamp, messageNode, retryKey, romeToday, watchSupport, withButton } from "./support-shared.js";
+
+const widget = document.querySelector("#support-widget");
+const launcher = widget.querySelector(".support-launcher");
+const panel = widget.querySelector("#support-panel");
+const heading = widget.querySelector("#support-title");
+const content = widget.querySelector("#support-content");
+const status = widget.querySelector("#support-status");
+const bot = widget.querySelector("#support-bot");
+const log = bot.querySelector(".support-log");
+const account = widget.querySelector("#support-account");
+const composer = widget.querySelector("#support-composer");
+const input = widget.querySelector("#support-input");
+const submit = composer.querySelector("button");
+const book = document.querySelector("#book-consultation");
+const planBooking = document.querySelector("#plan-booking");
+const planTime = document.querySelector("#plan-booking-time");
+const bookingTimes = Array.from(planTime.options, option => option.value).filter(Boolean);
+const supportParams = new URLSearchParams(location.search);
+const requestedTime = supportParams.get("orario");
+const nav = [...widget.querySelectorAll("[data-support-view]")];
+const clientKey = retryKey();
+const apiRoot = "/api/supporto";
+const online = location.protocol === "https:" || location.protocol === "http:";
+let view = "bot";
+let bookingTime = bookingTimes.includes(requestedTime) ? requestedTime : "";
+let threadId;
+let generation = 0;
+let opened = false;
+let updateThread;
+let updateList;
+let lastQuestion = "";
+let botBusy = false;
+let failedQuestion;
+const history = [];
+const quickQuestions = [...bot.querySelectorAll("[data-support-question]")];
+
+function showStatus(message = "") {
+  status.hidden = !message;
+  status.textContent = message;
+}
+
+function showPanel(show) {
+  opened = show;
+  panel.hidden = !show;
+  launcher.setAttribute("aria-expanded", String(show));
+  syncSupportViewport();
+  if (show) heading.focus({ preventScroll: true });
+  else launcher.focus({ preventScroll: true });
+  if (show) wakeUpdates();
+}
+
+function syncSupportViewport() {
+  const viewport = window.visualViewport;
+  if (!opened || !viewport || viewport.scale !== 1) {
+    widget.style.removeProperty("--support-viewport-height");
+    widget.style.removeProperty("--support-viewport-gap");
+    return;
+  }
+  const gap = Math.max(0, document.documentElement.clientHeight - viewport.offsetTop - viewport.height);
+  widget.style.setProperty("--support-viewport-height", viewport.height + "px");
+  widget.style.setProperty("--support-viewport-gap", gap + "px");
+}
+
+function scrollBottom() {
+  content.scrollTop = content.scrollHeight;
+}
+
+function changeView(next, hint = "") {
+  const token = ++generation;
+  view = next;
+  threadId = null;
+  updateThread = null;
+  updateList = null;
+  bot.hidden = next !== "bot";
+  account.hidden = !bot.hidden;
+  account.replaceChildren();
+  composer.hidden = next !== "bot";
+  syncAssistantButtons();
+  input.value = "";
+  input.placeholder = "Scrivi un messaggio…";
+  for (const button of nav) {
+    const active = button.dataset.supportView === next || (button.dataset.supportView === "inbox" && ["handoff", "thread"].includes(next));
+    button.setAttribute("aria-pressed", String(active));
+  }
+  showStatus(hint);
+  if (next === "bot") scrollBottom();
+  else content.scrollTop = 0;
+  return token;
+}
+
+function signIn() {
+  const link = element("a", "Accedi con ChatGPT", "support-link");
+  const destination = view === "booking" ? "prenotazioni" : view === "handoff" ? "team" : "chat";
+  const params = new URLSearchParams({ assistenza: destination });
+  if (view === "booking" && bookingTime) params.set("orario", bookingTime);
+  link.href = "/signin-with-chatgpt?return_to=" + encodeURIComponent("/?" + params);
+  link.target = "_top";
+  account.replaceChildren(
+    element("p", view === "booking"
+      ? "Accedi per inviare la richiesta di consulenza e seguirne lo stato."
+      : "Accedi per aprire una chat privata e ritrovare le tue richieste anche da un altro dispositivo."),
+    link
+  );
+}
+
+function showFailure(failure) {
+  if (failure.status === 401) {
+    updateList = null;
+    updateThread = null;
+    composer.hidden = true;
+    signIn();
+  }
+  else showStatus(failure.message);
+}
+
+function jumpTo(id) {
+  showPanel(false);
+  location.hash = id;
+  document.getElementById(id).scrollIntoView();
+}
+
+const destinations = {
+  human: ["Apri una chat privata", () => openAccount("handoff")],
+  inbox: ["Le mie chat", () => openAccount("inbox")],
+  booking: ["Vai alle prenotazioni", () => openAccount("booking")],
+  prices: ["Vedi i pacchetti", () => jumpTo("prezzi")],
+  services: ["Esplora i servizi", () => jumpTo("servizi")]
+};
+
+function botMessage(text, mine = false, link) {
+  const bubble = element("article", "", `support-message ${mine ? "mine" : ""}`);
+  bubble.append(element("strong", mine ? "Tu" : "Assistente ELVORA", "support-message-meta"), element("p", text));
+  if (Object.hasOwn(destinations, link)) {
+    const [label, run] = destinations[link];
+    bubble.append(action(label, run, "support-link"));
+  }
+  log.append(bubble);
+  scrollBottom();
+  return bubble;
+}
+
+function syncAssistantButtons() {
+  for (const button of quickQuestions) button.disabled = botBusy;
+  submit.disabled = view === "bot" && botBusy;
+}
+
+async function ask(question, retry = false) {
+  if (botBusy) return;
+  failedQuestion?.remove();
+  failedQuestion = null;
+  lastQuestion = question;
+  if (!retry) botMessage(question, true);
+  botBusy = true;
+  syncAssistantButtons();
+  const pending = botMessage("Sto elaborando la risposta…");
+  try {
+    if (!online) throw new Error("L’assistente AI è disponibile sul sito online.");
+    const result = await api(apiRoot + "/assistente", { message: question, history: history.slice(-6) });
+    history.push({ role: "user", content: question.slice(0, 750) },
+      { role: "assistant", content: result.text.slice(0, 750) });
+    if (history.length > 6) history.splice(0, history.length - 6);
+    pending.remove();
+    botMessage(result.text, false, result.action);
+  } catch (failure) {
+    pending.remove();
+    failedQuestion = botMessage(failure.status === 401 ? "Accedi per continuare oppure passa alla chat con il team." : failure.message,
+      false, "human");
+    if (online && failure.status !== 401) failedQuestion.append(action("Riprova", () => ask(question, true), "support-link"));
+    scrollBottom();
+  } finally {
+    botBusy = false;
+    if (view === "bot") syncAssistantButtons();
+    else for (const button of quickQuestions) button.disabled = false;
+  }
+}
+
+function pagination(offset, canContinue, render, limit) {
+  const controls = element("div", "", "support-actions");
+  if (offset > 0) controls.append(action("Precedenti", () => render(Math.max(0, offset - limit))));
+  if (canContinue) controls.append(action("Successivi", () => render(offset + limit)));
+  return controls;
+}
+
+async function openAccount(next, offset = 0) {
+  const token = changeView(next);
+  if (!online) {
+    account.append(element("p", "Chat private e prenotazioni sono disponibili sul sito online."));
+    return;
+  }
+  account.append(element("p", "Caricamento…"));
+  try {
+    const path = `${apiRoot}?${next === "booking" ? "bookings" : "threads"}=${offset}`;
+    const data = await api(path);
+    if (token !== generation) return;
+    account.replaceChildren();
+    if (next === "handoff") {
+      const active = data.threads.find(item => item.status === "open");
+      if (active) {
+        await openThread(active.id, "Hai già una chat aperta con il team.");
+        return;
+      }
+      account.append(element("h3", "Apri una chat privata"), element("p",
+        "Descrivi il problema al team. Solo tu e i gestori autorizzati potete leggere la conversazione. Le risposte del team compariranno in questa chat."));
+      composer.hidden = false;
+      input.placeholder = "Descrivi il problema…";
+      input.value = lastQuestion;
+      input.focus({ preventScroll: true });
+    } else {
+      if (next === "inbox") account.append(element("h3", "Le mie chat"));
+      else renderBookingForm(offset);
+      const list = element("div");
+      account.append(list);
+      let signature;
+      const render = items => {
+        const key = JSON.stringify(next === "inbox" ? [items.threads, items.moreThreads, items.staff] : [items.bookings, items.moreBookings]);
+        if (key === signature) return;
+        signature = key;
+        const focused = list.contains(document.activeElement) ? document.activeElement.dataset.thread : null;
+        list.replaceChildren();
+        if (next === "inbox") renderThreadList(list, items, offset);
+        else renderBookingList(list, items, offset);
+        if (focused) [...list.querySelectorAll("[data-thread]")].find(row => row.dataset.thread === focused)?.focus({ preventScroll: true });
+      };
+      render(data);
+      updateList = async () => {
+        const current = await api(path);
+        if (token === generation) render(current);
+      };
+      wakeUpdates();
+    }
+  } catch (failure) {
+    if (token !== generation) return;
+    account.replaceChildren();
+    if (failure.status !== 401) account.append(action("Riprova", () => openAccount(next, offset), "support-link"));
+    showFailure(failure);
+  }
+}
+
+function renderThreadList(list, data, offset) {
+  if (!data.threads.length) list.append(element("p", "Qui troverai le tue conversazioni con il team."));
+  for (const thread of data.threads) {
+    const row = action(thread.subject, () => openThread(thread.id), "support-row");
+    row.dataset.thread = thread.id;
+    if (thread.last_message) row.append(element("small", `${thread.last_sender === "staff" ? "Team ELVORA" : "Tu"}: ${thread.last_message}`));
+    row.append(element("small", `${thread.status === "open" ? "Aperta" : "Chiusa"} · ${formatStamp(thread.updated_at)}`));
+    list.append(row);
+  }
+  list.append(pagination(offset, data.moreThreads, start => openAccount("inbox", start), data.pageSize));
+  list.append(action("Parla con il team", () => openAccount("handoff"), "support-link"));
+  if (data.staff) {
+    const manage = element("a", "Apri il gestionale", "support-link");
+    manage.href = "/gestione";
+    list.append(manage);
+  }
+}
+
+function renderBookingForm(offset) {
+  account.append(element("h3", "Prenotazioni"));
+  if (!offset) {
+    account.append(element("p", "Richiedi una consulenza. Gli orari sono in ora italiana. La richiesta è confermata dopo la risposta del team."));
+    const form = element("form", "", "support-book");
+    const date = element("input");
+    date.type = "date";
+    date.required = true;
+    date.min = romeToday();
+    const time = planTime.cloneNode(true);
+    time.removeAttribute("id");
+    time.value = bookingTime;
+    const midnight = element("p", "Le 00:00 indicano la mezzanotte alla fine del giorno scelto.", "support-book-midnight");
+    const syncTime = () => {
+      bookingTime = time.value;
+      midnight.hidden = bookingTime !== "00:00";
+    };
+    time.addEventListener("change", syncTime);
+    syncTime();
+    const topic = element("textarea");
+    topic.required = true;
+    topic.maxLength = 600;
+    topic.rows = 2;
+    const method = element("select");
+    method.append(new Option("Email", "email"), new Option("Telefono", "phone"));
+    const methodLabel = element("label", "Come preferisci essere ricontattato?");
+    methodLabel.append(method);
+    const recapito = element("input");
+    recapito.required = true;
+    const recapitoLabel = element("label");
+    const recapitoCaption = element("span");
+    recapitoLabel.append(recapitoCaption, recapito);
+    const syncContact = () => {
+      const email = method.value === "email";
+      recapito.value = "";
+      recapito.type = email ? "email" : "tel";
+      recapito.autocomplete = recapito.type;
+      recapito.maxLength = email ? 254 : 32;
+      recapito.placeholder = email ? "nome@esempio.it" : "+39 333 123 4567";
+      recapitoCaption.textContent = email ? "Indirizzo email" : "Numero di telefono";
+    };
+    method.addEventListener("change", syncContact);
+    syncContact();
+    const controls = element("div", "", "support-book-time");
+    for (const [label, field] of [["Giorno", date], ["Ora", time], ["Argomento", topic]]) {
+      const wrapper = element("label", label);
+      wrapper.append(field);
+      (field === topic ? form : controls).append(wrapper);
+    }
+    const send = element("button", "Invia richiesta", "support-primary");
+    send.type = "submit";
+    form.prepend(controls, midnight);
+    form.append(methodLabel, recapitoLabel, send);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const token = generation;
+      let slotDay = date.value;
+      if (time.value === "00:00") {
+        const nextDay = new Date(date.value + "T00:00:00Z");
+        nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+        slotDay = nextDay.toISOString().slice(0, 10);
+      }
+      const slot = slotDay + "T" + time.value;
+      const value = topic.value.trim();
+      const contactType = method.value;
+      const contactValue = recapito.value.trim();
+      withButton(send, async () => {
+        showStatus("Invio della richiesta…");
+        const key = clientKey(JSON.stringify([slot, value, contactType, contactValue]));
+        const result = await api(apiRoot + "/prenotazioni", { slot, topic: value, contactType, contactValue, key });
+        clientKey.clear(key);
+        if (token !== generation) return;
+        bookingTime = "";
+        await openAccount("booking");
+        if (view === "booking") showStatus(result.existing ? "Esiste già una richiesta per questo orario." : "Richiesta ricevuta. È in attesa di conferma da parte del team.");
+      }, failure => { if (token === generation) showFailure(failure); });
+    });
+    account.append(form);
+  }
+}
+
+function renderBookingList(list, data, offset) {
+  if (!data.bookings.length) list.append(element("p", "Non hai ancora prenotazioni."));
+  for (const booking of data.bookings) {
+    const row = element("article", "", "support-row");
+    row.append(element("strong", formatSlot(booking.slot)), element("small", bookingStatus[booking.status]), element("p", booking.topic));
+    if (["pending", "confirmed"].includes(booking.status)) {
+      const cancel = action("Annulla richiesta", () => {
+        const token = generation;
+        withButton(cancel, async () => {
+          await api(apiRoot + "/prenotazioni/" + booking.id, { status: "cancelled" });
+          if (token === generation) await openAccount("booking", offset);
+        }, failure => { if (token === generation) showFailure(failure); });
+      }, "support-link");
+      row.append(cancel);
+    }
+    list.append(row);
+  }
+  list.append(pagination(offset, data.moreBookings, start => openAccount("booking", start), data.pageSize));
+}
+
+async function openThread(id, note) {
+  const token = changeView("thread", note);
+  threadId = id;
+  account.append(element("p", "Caricamento…"));
+  const path = apiRoot + "/chat/" + id;
+  const records = new Map();
+  const transcript = element("div", "", "support-log");
+  transcript.setAttribute("role", "log");
+  transcript.setAttribute("aria-label", "Messaggi della chat privata");
+  transcript.setAttribute("aria-relevant", "additions");
+  const state = element("p", "", "support-thread-state");
+  const earlier = action("Carica messaggi precedenti", () => {
+    const before = Math.min(...records.keys());
+    withButton(earlier, async () => {
+      const page = await api(path + "?before=" + before);
+      if (token !== generation) return;
+      earlier.hidden = !page.older;
+      const height = content.scrollHeight;
+      for (const record of [...page.messages].reverse()) {
+        if (records.has(record.id)) continue;
+        records.set(record.id, record);
+        transcript.prepend(messageNode(record, "visitor"));
+      }
+      content.scrollTop += content.scrollHeight - height;
+    }, failure => { if (token === generation) showFailure(failure); });
+  }, "support-link");
+  let initial = true;
+  updateThread = async () => {
+    const data = await api(path);
+    if (token !== generation) return;
+    const atBottom = content.scrollHeight - content.clientHeight - content.scrollTop < 50;
+    state.textContent = data.thread.status === "open" ? "Chat privata con il team" : "Conversazione chiusa dal team";
+    composer.hidden = data.thread.status !== "open";
+    if (initial) {
+      account.replaceChildren(action("Torna alle mie chat", () => openAccount("inbox"), "support-link"), state, earlier, transcript);
+      earlier.hidden = !data.older;
+    }
+    const last = Math.max(0, ...records.keys());
+    for (const record of data.messages) {
+      if (record.id <= last) continue;
+      records.set(record.id, record);
+      transcript.append(messageNode(record, "visitor"));
+    }
+    if (initial || atBottom) scrollBottom();
+    if (initial) wakeUpdates();
+    initial = false;
+  };
+  try { await updateThread(); } catch (failure) {
+    if (token === generation) {
+      account.replaceChildren(action("Riprova", () => openThread(id), "support-link"));
+      showFailure(failure);
+    }
+  }
+}
+
+launcher.addEventListener("click", () => showPanel(!opened));
+window.visualViewport?.addEventListener("resize", syncSupportViewport);
+window.visualViewport?.addEventListener("scroll", syncSupportViewport);
+panel.querySelector(".support-close").addEventListener("click", () => showPanel(false));
+panel.addEventListener("keydown", event => {
+  if (event.key === "Escape") showPanel(false);
+});
+for (const button of nav) button.addEventListener("click", () => {
+  const next = button.dataset.supportView;
+  if (next === "bot") changeView(next);
+  else openAccount(next);
+});
+for (const button of quickQuestions) {
+  button.addEventListener("click", () => ask(button.dataset.supportQuestion));
+}
+bot.querySelector("[data-support-human]").addEventListener("click", () => openAccount("handoff"));
+book.addEventListener("click", () => {
+  showPanel(true);
+  openAccount("booking");
+});
+planBooking.addEventListener("submit", event => {
+  event.preventDefault();
+  bookingTime = planTime.value;
+  showPanel(true);
+  openAccount("booking");
+});
+composer.addEventListener("submit", event => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+  if (view === "bot") {
+    if (botBusy) return;
+    ask(message);
+    input.value = "";
+    return;
+  }
+  const token = generation;
+  const currentThread = threadId;
+  withButton(submit, async () => {
+    showStatus("Invio del messaggio…");
+    const key = clientKey(`${view}:${currentThread}:${message}`);
+    if (view === "handoff") {
+      const item = await api(apiRoot + "/chat", { message, key });
+      if (item.existing) await api(apiRoot + "/chat/" + item.id, { message, key });
+      clientKey.clear(key);
+      if (token === generation) await openThread(item.id, "Messaggio inviato. Le risposte del team compariranno qui.");
+    } else {
+      await api(apiRoot + "/chat/" + currentThread, { message, key });
+      clientKey.clear(key);
+      if (token !== generation) return;
+      showStatus();
+      if (input.value.trim() === message) input.value = "";
+      await updateThread();
+      scrollBottom();
+    }
+  }, failure => { if (token === generation) showFailure(failure); });
+});
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing && !submit.disabled) {
+    event.preventDefault();
+    composer.requestSubmit();
+  }
+});
+
+const wakeUpdates = watchSupport(async () => {
+  const token = generation;
+  try { await (updateThread ?? updateList)?.(); }
+  catch (failure) { if (token === generation && failure.status === 401) showFailure(failure); }
+}, () => opened && Boolean(updateThread || updateList));
+
+botMessage("Ciao! Posso aiutarti con servizi, prezzi, prenotazioni o problemi con il sito. Se serve, puoi parlare con il team.");
+widget.hidden = false;
+book.hidden = false;
+const resume = supportParams.get("assistenza");
+if (bookingTime) planTime.value = bookingTime;
+if (["prenotazioni", "team", "chat"].includes(resume)) {
+  showPanel(true);
+  openAccount({ prenotazioni: "booking", team: "handoff", chat: "inbox" }[resume]);
+}

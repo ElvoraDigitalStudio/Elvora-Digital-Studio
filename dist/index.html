@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08080B">
+  <meta name="description" content="ELVORA Digital Studio. Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.">
+  <title>ELVORA — Digital Studio</title>
+  <link rel="icon" type="image/png" href="./assets/elvora-logo.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+  <script type="module" src="./support-client.js"></script>
+</head>
+<body>
+  <header class="topbar intro-concealed" id="topbar" inert>
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="ELVORA Digital Studio, Home"><span class="brand-jelly" aria-hidden="true"><i></i><i></i><i></i></span><img data-brand data-wordmark alt="ELVORA Digital Studio" hidden><span data-brand-caption>ELVORA</span></a>
+      <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+      <nav id="navigation" aria-label="Navigazione principale" data-open="false">
+        <a href="#home" aria-current="location">Home</a><a href="#servizi">Servizi</a><a href="#progetti">Progetti</a><a href="#prezzi">Prezzi</a><a href="#studio">Chi siamo</a><a class="contact-link" href="#contatti">Contattaci</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero-scroll" id="home" aria-labelledby="titolo">
+      <div class="hero">
+        <div class="hero-art" id="laptop-art">
+          <div class="stage-glow"></div>
+          <div class="device-fallback" aria-hidden="true"><div class="fallback-lid"><img data-brand data-wordmark alt="" hidden></div></div>
+          <canvas id="laptop" aria-hidden="true"></canvas>
+        </div>
+        <div class="hero-frame">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> Design · Development · Innovation</p>
+            <h1 id="titolo">Non creiamo semplicemente<br class="desktop-break"> siti web.<br> <em>Creiamo il tuo futuro digitale.</em></h1>
+            <p class="intro">Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.</p>
+            <div class="actions"><a class="button primary" href="#contatti">Inizia il tuo progetto</a><a class="button outline" href="#progetti">Esplora i progetti</a></div>
+          </div>
+          <button class="scroll-hint" type="button" id="open-laptop"><span id="scroll-caption">Apri il portatile</span></button>
+        </div>
+      </div>
+    </section>
+    <section class="jelly-section" id="immersione" aria-labelledby="jelly-title">
+      <div class="jelly-view">
+        <div class="ocean" id="ocean-stage">
+          <picture class="ocean-poster">
+            <source media="(max-width: 700px)" srcset="./assets/medusa-mobile.webp">
+            <img src="./assets/medusa-wide.webp" alt="" loading="lazy" decoding="async">
+          </picture>
+          <canvas id="ocean" aria-hidden="true"></canvas>
+        </div>
+        <div class="jelly-copy">
+          <p class="eyebrow">Esperienza interattiva</p>
+          <h2 id="jelly-title">Sotto la superficie.</h2>
+          <p id="jelly-status" role="status">Caricamento della scena 3D…</p>
+          <button class="button outline" id="jelly-swim" type="button">Falla nuotare</button>
+          <noscript><p>Anteprima statica della medusa.</p><style>#jelly-status{display:none}</style></noscript>
+        </div>
+      </div>
+    </section>
+    <section class="section scene-section scene-right" id="servizi" data-experience="services">
+      <div class="section-intro"><p class="eyebrow">Servizi</p><h2>Design e tecnologia,<br> su misura.</h2><p>Dal primo schizzo a un sito pronto da usare. Scegli un servizio per esplorarne i componenti.</p></div>
+      <div class="interactive-grid service-experience">
+        <div class="experience-stage"><canvas aria-hidden="true"></canvas><span data-scene-caption hidden>Siti web</span><button class="button outline explode-view" id="explode-service" type="button" aria-pressed="false">Separa i livelli</button></div>
+        <div class="service-list choices" role="group" aria-label="Esplora i servizi">
+          <button type="button" class="choice" data-choice="0" aria-pressed="true"><strong>Siti web</strong><span>Siti vetrina, landing page e restyling, con design responsive e SEO.</span></button>
+          <button type="button" class="choice" data-choice="1" aria-pressed="false"><strong>E-commerce</strong><span>Negozi online con catalogo, pagamenti e integrazioni.</span></button>
+          <button type="button" class="choice" data-choice="2" aria-pressed="false"><strong>Brand Identity</strong><span>Un’identità visiva coerente per il tuo brand e i suoi canali digitali.</span></button>
+          <button type="button" class="choice" data-choice="3" aria-pressed="false"><strong>Automazioni e AI</strong><span>Web app, prenotazioni online e strumenti per snellire le attività ricorrenti.</span></button>
+        </div>
+      </div>
+    </section>
+    <section class="section scene-section scene-left work interactive-grid" id="progetti" data-experience="projects">
+      <div class="section-intro"><p class="eyebrow">Progetti</p><h2>La luce cambia<br> con un gesto.</h2>
+        <div class="scene-controls choices" role="group" aria-label="Regia della scena">
+          <button type="button" class="choice" data-choice="0" aria-pressed="true" aria-controls="project-detail"><strong>Materia</strong></button>
+          <button type="button" class="choice" data-choice="1" aria-pressed="false" aria-controls="project-detail"><strong>Luce</strong></button>
+          <button type="button" class="choice" data-choice="2" aria-pressed="false" aria-controls="project-detail"><strong>Scia</strong></button>
+        </div>
+        <p id="project-detail" aria-live="polite">Viola profondo, pieghe morbide e riflessi che seguono il tuo gesto.</p>
+        <div class="wave-tools">
+          <label class="wave-color"><input id="project-color" type="color" value="#7945f2"><span>Colore dell’onda</span></label>
+          <button class="button outline" id="project-pulse" type="button">Genera un'onda</button>
+        </div>
+      </div>
+      <div class="experience-stage" aria-hidden="true"><canvas></canvas><span data-scene-caption hidden>Materia</span></div>
+    </section>
+    <section class="showcase" id="siti-demo" data-experience="showcase" aria-labelledby="showcase-title">
+      <div class="experience-stage showcase-trail" aria-hidden="true"><canvas></canvas></div>
+      <div class="showcase-inner">
+        <h2 id="showcase-title">Siti dimostrativi.</h2>
+        <p class="showcase-empty">I siti dimostrativi saranno raccolti qui appena disponibili.</p>
+        <ul class="showcase-sites" aria-label="Siti dimostrativi">
+          <!-- Inserire qui una voce con il nome del sito e il collegamento alla sua demo. -->
+        </ul>
+      </div>
+    </section>
+    <section class="section scene-section scene-right" id="prezzi" data-experience="pricing">
+      <div class="section-intro"><p class="eyebrow">Pacchetti e prezzi</p><h2>Quanto costa il tuo progetto?</h2><p>Confronta i pacchetti in base a ciò che il tuo sito deve fare.</p></div>
+      <div class="interactive-grid">
+        <div class="experience-stage plan-stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="plan-demo" aria-labelledby="plan-demo-title">
+            <p class="eyebrow" id="plan-demo-label" hidden>Demo interattiva</p>
+            <h3 id="plan-demo-title">Prenota una consulenza</h3>
+            <p id="plan-demo-status" aria-live="polite">Scegli l’orario più comodo per te.</p>
+            <form id="plan-booking">
+              <label class="support-sr-only" for="plan-booking-time">Orario della consulenza</label>
+              <select id="plan-booking-time" required>
+                <option value="">Scegli un orario</option>
+                <option>11:00</option>
+                <option>12:00</option>
+                <option>13:00</option>
+                <option>14:00</option>
+                <option>15:00</option>
+                <option>16:00</option>
+                <option>17:00</option>
+                <option>18:00</option>
+                <option>19:00</option>
+                <option>20:00</option>
+                <option>21:00</option>
+                <option>22:00</option>
+                <option>23:00</option>
+                <option>00:00</option>
+              </select>
+              <button type="submit" class="button outline">Continua</button>
+            </form>
+            <button type="button" class="button outline" id="plan-demo-action" hidden></button>
+          </div>
+        </div>
+        <div class="pricing-options">
+          <div class="prices choices" role="group" aria-label="Confronta i pacchetti">
+            <button type="button" class="choice" data-choice="0" aria-pressed="true" aria-controls="plan-essential"><strong>Essential</strong><span class="price"><small>A partire da</small> €199</span></button>
+            <button type="button" class="choice" data-choice="1" aria-pressed="false" aria-controls="plan-professional"><strong>Professional</strong><span class="price"><small>A partire da</small> €499</span></button>
+            <button type="button" class="choice" data-choice="2" aria-pressed="false" aria-controls="plan-elite"><strong>Elite</strong><span class="price"><small>A partire da</small> €899</span></button>
+          </div>
+          <div class="plan-comparison" aria-live="polite">
+            <div id="plan-essential"><h3>Una presenza online per farti trovare</h3><ul><li>Fino a 3 pagine per attività, servizi e contatti</li><li>Layout ottimizzato per smartphone e desktop</li><li>Informazioni di contatto e SEO di base</li></ul></div>
+            <div id="plan-professional" hidden><h3>Un sito che puoi gestire e aggiornare</h3><ul><li>Include Essential, con fino a 8 pagine e design personalizzato</li><li>CMS per aggiornare i contenuti in autonomia</li><li>Prenotazioni semplici direttamente dal sito</li></ul></div>
+            <div id="plan-elite" hidden><h3>Un sito per vendere e integrare i tuoi strumenti</h3><ul><li>Include Professional, con e-commerce e percorso d’acquisto</li><li>Integrazioni con gli strumenti della tua attività</li><li>Funzioni avanzate definite in base al progetto</li></ul></div>
+          </div>
+          <div class="pricing-action"><a class="button primary" href="#contatti" id="choose-package">Scegli Essential</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="section scene-section scene-left about interactive-grid" id="studio" data-experience="studio">
+      <div class="section-intro"><p class="eyebrow">Chi siamo</p><h2>Uno studio digitale,<br> dal design allo sviluppo.</h2>
+        <div class="scene-controls choices" role="group" aria-label="Il nostro processo">
+          <button type="button" class="choice" data-choice="0" aria-pressed="true" aria-controls="process-detail"><strong>Ascolto</strong></button>
+          <button type="button" class="choice" data-choice="1" aria-pressed="false" aria-controls="process-detail"><strong>Design</strong></button>
+          <button type="button" class="choice" data-choice="2" aria-pressed="false" aria-controls="process-detail"><strong>Sviluppo</strong></button>
+        </div>
+        <p id="process-detail" aria-live="polite">Partiamo dai tuoi obiettivi e da ciò di cui ha bisogno chi userà il sito.</p>
+      </div>
+      <div class="experience-stage studio-stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="studio-output" id="process-output" aria-live="polite"><span>Da cosa partiamo</span><strong>Obiettivi, pubblico e contenuti</strong></div>
+      </div>
+    </section>
+    <section class="section scene-section scene-left contact interactive-grid" id="contatti" data-experience="contact">
+      <div class="section-intro">
+        <p class="eyebrow">Contattaci</p>
+        <h2>Diamo forma<br> <em>alla tua idea.</em></h2>
+        <p>Raccontaci cosa vuoi realizzare e scarica il riepilogo del tuo progetto.</p>
+        <button class="button outline" type="button" id="book-consultation" hidden>Prenota una consulenza</button>
+      </div>
+      <div class="experience-stage" aria-hidden="true"><canvas></canvas></div>
+      <form id="project-form">
+        <div class="form-pair"><label>Nome<input name="nome" autocomplete="name" placeholder="Il tuo nome" required></label><label>Email<input name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required></label></div>
+        <label>Telefono <span class="field-optional">(facoltativo)</span><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567"></label>
+        <div class="package-picker">
+          <label for="contact-package" id="contact-package-label">Pacchetto di interesse</label>
+          <select name="pacchetto" id="contact-package"><option value="">Da definire</option><option>Essential</option><option>Professional</option><option>Elite</option></select>
+          <button type="button" class="package-trigger" id="package-trigger" role="combobox" aria-controls="package-options" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="contact-package-label package-value" hidden>
+            <span class="package-icon" aria-hidden="true"></span><span id="package-value">Da definire</span><span class="package-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="package-options" id="package-options" role="listbox" aria-labelledby="contact-package-label" hidden></div>
+        </div>
+        <label>Cosa vorresti realizzare?<textarea name="progetto" rows="4" placeholder="Parlaci della tua attività e di cosa vorresti ottenere." required></textarea></label>
+        <div class="contact-action">
+          <button class="button primary" type="submit">Scarica il riepilogo</button>
+          <p class="form-note" id="project-status" role="status"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer class="footer"><div><a class="brand" href="#home" aria-label="ELVORA Digital Studio, Home"><img data-brand data-wordmark alt="ELVORA Digital Studio" hidden><span data-brand-caption>ELVORA</span></a><small>© ELVORA Digital Studio</small></div></footer>
+  <div class="support-widget" id="support-widget" hidden>
+    <button class="support-launcher" type="button" aria-controls="support-panel" aria-expanded="false">
+      <span class="support-icon" aria-hidden="true"></span><span>Assistenza</span>
+    </button>
+    <section class="support-panel" id="support-panel" aria-labelledby="support-title" hidden>
+      <header class="support-header">
+        <div><h2 id="support-title" tabindex="-1">Assistenza ELVORA</h2><p>Assistente automatico 24/7</p></div>
+        <button class="support-close" type="button" aria-label="Chiudi assistenza">×</button>
+      </header>
+      <nav class="support-nav" aria-label="Sezioni dell’assistenza">
+        <button type="button" data-support-view="bot" aria-pressed="true">Assistente</button>
+        <button type="button" data-support-view="inbox" aria-pressed="false">Le mie chat</button>
+        <button type="button" data-support-view="booking" aria-pressed="false">Prenotazioni</button>
+      </nav>
+      <div class="support-content" id="support-content">
+        <div id="support-bot">
+          <div class="support-log" role="log" aria-label="Conversazione con l’assistente" aria-relevant="additions"></div>
+          <div class="support-actions">
+            <button type="button" data-support-question="Quanto costano i pacchetti?">Pacchetti e prezzi</button>
+            <button type="button" data-support-question="Ho un problema con il sito">Ho un problema</button>
+            <button type="button" data-support-human>Parla con il team</button>
+          </div>
+        </div>
+        <div id="support-account" hidden></div>
+      </div>
+      <p class="support-status" id="support-status" role="status" hidden></p>
+      <form class="support-composer" id="support-composer">
+        <label class="support-sr-only" for="support-input">Scrivi un messaggio</label>
+        <textarea id="support-input" rows="2" maxlength="2000" placeholder="Scrivi un messaggio…" required></textarea>
+        <button type="submit">Invia</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

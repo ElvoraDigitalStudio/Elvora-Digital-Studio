@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#08080b">
+  <title>Assistenza e prenotazioni · ELVORA</title>
+  <link rel="icon" href="/assets/elvora-logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/support-admin.js"></script>
+</head>
+<body class="staff-page">
+  <main class="staff-shell">
+    <header class="staff-header">
+      <a href="/" class="staff-brand" aria-label="ELVORA, torna al sito">ELVORA</a>
+      <a class="support-link" href="/">Torna al sito</a>
+    </header>
+    <h1>Assistenza e prenotazioni</h1>
+    <div class="staff-toolbar">
+      <nav class="support-nav" aria-label="Sezioni del gestionale">
+        <button type="button" data-staff-tab="threads" aria-pressed="true">Chat clienti</button>
+        <button type="button" data-staff-tab="bookings" aria-pressed="false">Prenotazioni</button>
+      </nav>
+      <button id="staff-refresh" class="support-link" type="button">Aggiorna ora</button>
+    </div>
+    <p id="staff-status" class="support-status" role="status" hidden></p>
+    <section id="staff-chats" class="staff-grid" aria-label="Chat clienti">
+      <div class="staff-card">
+        <h2>Conversazioni</h2>
+        <div id="staff-threads"></div>
+        <div id="staff-thread-pages" class="support-actions"></div>
+      </div>
+      <div class="staff-card" id="staff-conversation">
+        <h2 id="staff-thread-title" tabindex="-1">Conversazione</h2>
+        <p id="staff-thread-info">Seleziona una chat per leggere i messaggi e rispondere.</p>
+        <div class="support-actions" id="staff-thread-actions" hidden>
+          <button type="button" id="staff-older" hidden>Carica messaggi precedenti</button>
+          <button type="button" id="staff-resolve">Chiudi conversazione</button>
+        </div>
+        <div id="staff-transcript" class="support-log staff-transcript" role="log" aria-label="Messaggi" aria-relevant="additions"></div>
+        <form class="support-composer" id="staff-composer" hidden>
+          <label for="staff-reply" class="support-sr-only">Rispondi al cliente</label>
+          <textarea id="staff-reply" rows="2" maxlength="2000" placeholder="Rispondi al cliente…" required></textarea>
+          <button type="submit">Invia</button>
+        </form>
+      </div>
+    </section>
+    <section id="staff-bookings" class="staff-card" aria-label="Prenotazioni" hidden>
+      <h2>Richieste di consulenza</h2>
+      <p>Orari in ora italiana.</p>
+      <div id="staff-booking-list"></div>
+      <div id="staff-booking-pages" class="support-actions"></div>
+    </section>
+  </main>
+</body>
+</html>

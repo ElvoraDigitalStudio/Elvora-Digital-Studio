@@ -1,0 +1,5 @@
+.transfer/
+ELVORA-Anteprima.html
+__pycache__/
+*.blend1
+dist/server/
