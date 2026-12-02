@@ -10,8 +10,6 @@ const heroArt = document.querySelector("#laptop-art");
 const oceanStage = document.querySelector("#ocean-stage");
 const intro = document.querySelector(".hero-copy");
 const jellySection = document.querySelector("#immersione");
-const scrollButton = document.querySelector("#open-laptop");
-const scrollCaption = document.querySelector("#scroll-caption");
 const nav = document.querySelector("#navigation");
 const headerBrand = topbar.querySelector(".brand");
 const menu = document.querySelector(".menu");
@@ -137,11 +135,7 @@ function updateScroll() {
   laptop?.setProgress(progress);
   heroPanel.style.setProperty("--hero-progress", progress.toFixed(3));
   heroPanel.style.setProperty("--intro-layer", introLayer.toFixed(3));
-  heroPanel.style.setProperty("--next-layer", phase(progress, .66, .90).toFixed(3));
-  hero.classList.toggle("intro-actionable", progress>.73 || !laptop);
   intro.inert = introLayer < .15;
-  const caption = progress > .72 || !laptop ? "Scendi sott’acqua" : "Apri il portatile";
-  if (scrollCaption.textContent !== t(caption)) bindText(scrollCaption, caption);
   for (const [link] of sections) {
     if (link.hash === current) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -162,15 +156,6 @@ addEventListener("resize", scheduleScrollUpdate);
 reducedMotion.addEventListener("change", scheduleScrollUpdate);
 updateScroll();
 
-scrollButton.addEventListener("click", () => {
-  const distance = scrollTravel();
-  const progress = -hero.getBoundingClientRect().top / distance;
-  if (!laptop || progress > .72) {
-    jellySection.scrollIntoView();
-    return;
-  }
-  window.scrollTo({ top: hero.offsetTop + distance * .84, behavior: reducedMotion.matches ? "instant" : "smooth" });
-});
 document.querySelector("#jelly-swim").addEventListener("click", () => ocean?.swim());
 
 document.querySelector("#laptop").addEventListener("webglcontextlost", event => {

@@ -12,8 +12,6 @@ const english = Object.freeze({
   "Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.": "Tailored digital solutions for businesses ready to stand out, grow and make their mark.",
   "Inizia il tuo progetto": "Start your project",
   "Esplora i progetti": "Explore our projects",
-  "Apri il portatile": "Open the laptop",
-  "Scendi sott’acqua": "Dive underwater",
   "Esperienza interattiva": "Interactive experience",
   "Sotto la superficie.": "Beneath the surface.",
   "Caricamento della scena 3D…": "Loading the 3D scene…",
