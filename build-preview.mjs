@@ -17,19 +17,20 @@ const posters = await Promise.all(["mobile", "wide"].map(async size => {
   return [`./${name}`, `data:image/webp;base64,${image.toString("base64")}`];
 }));
 const quote = value => JSON.stringify(value).replaceAll("<", "\\u003c");
-const [support, shared] = await Promise.all(["support-client.js", "support-shared.js"].map(read));
+const [support, shared, language] = await Promise.all(["support-client.js", "support-shared.js", "language.js"].map(read));
 const appSource = app.replace('new URL("./assets/elvora-logo.png", import.meta.url).href', quote(logoData));
 const oceanSource = ocean.replace('new URL("./assets/elvora-medusa.glb", import.meta.url).href', quote(medusaData));
 const script = `
 const sourceUrl = source => URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+const language = sourceUrl(${quote(language)});
 const core = sourceUrl(${quote(core)});
 const three = sourceUrl(${quote(three)}.replaceAll("./three.core.min.js", core));
 const scenes = sourceUrl(${quote(scenes)}.replace("./assets/three.module.min.js", three));
 const ocean = sourceUrl(${quote(oceanSource)}.replace("./assets/three.module.min.js", three).replace("./scenes.js", scenes));
-const experiences = sourceUrl(${quote(experiences)}.replace("./assets/three.module.min.js", three).replace("./scenes.js", scenes));
-import(sourceUrl(${quote(appSource)}.replace("./scenes.js", scenes).replace("./ocean.js", ocean).replace("./experiences.js", experiences)));
+const experiences = sourceUrl(${quote(experiences)}.replace("./assets/three.module.min.js", three).replace("./scenes.js", scenes).replace("./language.js", language));
+import(sourceUrl(${quote(appSource)}.replace("./scenes.js", scenes).replace("./ocean.js", ocean).replace("./experiences.js", experiences).replace("./language.js", language)));
 const shared = sourceUrl(${quote(shared)});
-import(sourceUrl(${quote(support)}.replace("./support-shared.js", shared)));
+import(sourceUrl(${quote(support)}.replace("./support-shared.js", shared).replace("./language.js", language)));
 `;
 const result = posters.reduce((source, [path, data]) => source.replace(path, data), html)
   .replace('<link rel="stylesheet" href="./style.css">', () => `<style>${css}</style>`)

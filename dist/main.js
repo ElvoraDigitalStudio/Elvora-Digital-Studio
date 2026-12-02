@@ -1,3 +1,4 @@
+import { bindText, t } from "./language.js";
 import { createLaptop } from "./scenes.js";
 import { createOcean } from "./ocean.js";
 import { mountExperiences } from "./experiences.js";
@@ -12,13 +13,14 @@ const jellySection = document.querySelector("#immersione");
 const scrollButton = document.querySelector("#open-laptop");
 const scrollCaption = document.querySelector("#scroll-caption");
 const nav = document.querySelector("#navigation");
+const headerBrand = topbar.querySelector(".brand");
 const menu = document.querySelector(".menu");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function setMenu(open) {
   nav.dataset.open = String(open);
   menu.setAttribute("aria-expanded", String(open));
-  menu.textContent = open ? "Chiudi" : "Menu";
+  bindText(menu, open ? "Chiudi" : "Menu");
 }
 
 menu.addEventListener("click", () => setMenu(nav.dataset.open !== "true"));
@@ -78,7 +80,7 @@ let laptop;
 let ocean;
 const oceanStatus = document.querySelector("#jelly-status");
 document.querySelector("#ocean").addEventListener("webglcontextlost", () => {
-  oceanStatus.textContent = "Ripristino della scena 3D…";
+  bindText(oceanStatus, "Ripristino della scena 3D…");
 });
 const oceanObserver = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
@@ -86,12 +88,12 @@ const oceanObserver = new IntersectionObserver(([entry]) => {
   try {
     ocean = createOcean(oceanStage, document.querySelector("#ocean"), reducedMotion);
     ocean.whenReady.catch(error => {
-      oceanStatus.textContent = "Anteprima statica. La scena 3D non è disponibile.";
+      bindText(oceanStatus, "Anteprima statica. La scena 3D non è disponibile.");
       console.warn("Caricamento della medusa non riuscito", error);
     });
     scheduleScrollUpdate();
   } catch (error) {
-    oceanStatus.textContent = "Anteprima statica. La scena 3D non è disponibile.";
+    bindText(oceanStatus, "Anteprima statica. La scena 3D non è disponibile.");
     console.warn("Scena marina non disponibile", error);
   }
 }, { rootMargin: "130px" });
@@ -126,8 +128,9 @@ function updateScroll() {
   }
   const introLayer = laptop ? phase(progress, .34, .78) : 1;
   const revealed = introLayer > .87 || hero.getBoundingClientRect().bottom <= innerHeight;
-  topbar.inert = !revealed && !!laptop;
-  topbar.classList.toggle("intro-concealed", topbar.inert);
+  const concealed = !revealed && !!laptop;
+  nav.inert = menu.inert = headerBrand.inert = concealed;
+  topbar.classList.toggle("intro-concealed", concealed);
   topbar.classList.toggle("scrolled", window.scrollY > 24);
   const jellyBounds = jellySection.getBoundingClientRect();
   ocean?.setProgress(clampProgress(-jellyBounds.top / Math.max(1, jellyBounds.height - oceanStage.clientHeight)));
@@ -138,7 +141,7 @@ function updateScroll() {
   hero.classList.toggle("intro-actionable", progress>.73 || !laptop);
   intro.inert = introLayer < .15;
   const caption = progress > .72 || !laptop ? "Scendi sott’acqua" : "Apri il portatile";
-  if (scrollCaption.textContent !== caption) scrollCaption.textContent = caption;
+  if (scrollCaption.textContent !== t(caption)) bindText(scrollCaption, caption);
   for (const [link] of sections) {
     if (link.hash === current) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -182,7 +185,7 @@ const packageSelect = packagePicker.querySelector("select");
 const packageTrigger = packagePicker.querySelector("#package-trigger");
 const packageMenu = packagePicker.querySelector("#package-options");
 const packageValue = packagePicker.querySelector("#package-value");
-const prices = Array.from(document.querySelectorAll("#prezzi .price"), price => price.textContent.trim());
+const prices = Array.from(document.querySelectorAll("#prezzi .price"));
 const packageChoices = Array.from(packageSelect.options, (option, index) => {
   const choice = document.createElement("div");
   choice.id = "package-option-" + index;
@@ -192,11 +195,11 @@ const packageChoices = Array.from(packageSelect.options, (option, index) => {
   icon.className = "package-icon";
   icon.setAttribute("aria-hidden", "true");
   const name = document.createElement("span");
-  name.textContent = option.label;
+  bindText(name, () => option.label);
   choice.append(icon, name);
   if (index) {
     const price = document.createElement("small");
-    price.textContent = prices[index - 1];
+    bindText(price, () => prices[index - 1].textContent.trim());
     choice.append(price);
   }
   packageMenu.append(choice);
@@ -212,7 +215,7 @@ function highlightPackage(index) {
   packageTrigger.setAttribute("aria-activedescendant", packageChoices[activePackage].id);
 }
 function syncPackage() {
-  packageValue.textContent = packageSelect.selectedOptions[0].label;
+  bindText(packageValue, () => packageSelect.selectedOptions[0].label);
   packageTrigger.dataset.plan = packageSelect.selectedIndex;
   for (const [position, choice] of packageChoices.entries()) {
     choice.setAttribute("aria-selected", String(position === packageSelect.selectedIndex));
@@ -280,13 +283,24 @@ projectForm.addEventListener("submit", event => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
   const phone = data.get("telefono").trim();
-  const content = `Riepilogo del progetto ELVORA\n\nNome: ${data.get("nome")}\nEmail: ${data.get("email")}\n${phone ? "Telefono: " + phone + "\n" : ""}Pacchetto: ${data.get("pacchetto") || "Da definire"}\n\nProgetto\n${data.get("progetto")}\n`;
+  const content = [
+    t("Riepilogo del progetto ELVORA"),
+    "",
+    t("Nome") + ": " + data.get("nome"),
+    "Email: " + data.get("email"),
+    ...(phone ? [t("Telefono") + ": " + phone] : []),
+    t("Pacchetto") + ": " + (data.get("pacchetto") || t("Da definire")),
+    "",
+    t("Progetto"),
+    data.get("progetto"),
+    "",
+  ].join("\n");
   const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "Progetto-ELVORA.txt";
+  link.download = t("Progetto-ELVORA.txt");
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  document.querySelector("#project-status").textContent = "Download avviato.";
+  bindText(document.querySelector("#project-status"), "Download avviato.");
   experiences.completeProject();
 });

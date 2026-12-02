@@ -12,13 +12,19 @@
   <script type="module" src="./support-client.js"></script>
 </head>
 <body>
-  <header class="topbar intro-concealed" id="topbar" inert>
+  <header class="topbar intro-concealed" id="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#home" aria-label="ELVORA Digital Studio, Home"><span class="brand-jelly" aria-hidden="true"><i></i><i></i><i></i></span><img data-brand data-wordmark alt="ELVORA Digital Studio" hidden><span data-brand-caption>ELVORA</span></a>
-      <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
       <nav id="navigation" aria-label="Navigazione principale" data-open="false">
         <a href="#home" aria-current="location">Home</a><a href="#servizi">Servizi</a><a href="#progetti">Progetti</a><a href="#prezzi">Prezzi</a><a href="#studio">Chi siamo</a><a class="contact-link" href="#contatti">Contattaci</a>
       </nav>
+      <div class="topbar-controls">
+        <div class="language-switch" role="group" aria-label="Lingua del sito">
+          <button type="button" lang="it" aria-label="Italiano" data-language="it" aria-pressed="true">IT</button>
+          <button type="button" lang="en" aria-label="English" data-language="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+      </div>
     </div>
   </header>
   <main>
@@ -170,7 +176,7 @@
         <label>Telefono <span class="field-optional">(facoltativo)</span><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567"></label>
         <div class="package-picker">
           <label for="contact-package" id="contact-package-label">Pacchetto di interesse</label>
-          <select name="pacchetto" id="contact-package"><option value="">Da definire</option><option>Essential</option><option>Professional</option><option>Elite</option></select>
+          <select name="pacchetto" id="contact-package"><option value="">Da definire</option><option value="Essential">Essential</option><option value="Professional">Professional</option><option value="Elite">Elite</option></select>
           <button type="button" class="package-trigger" id="package-trigger" role="combobox" aria-controls="package-options" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="contact-package-label package-value" hidden>
             <span class="package-icon" aria-hidden="true"></span><span id="package-value">Da definire</span><span class="package-chevron" aria-hidden="true"></span>
           </button>
@@ -184,7 +190,29 @@
       </form>
     </section>
   </main>
-  <footer class="footer"><div><a class="brand" href="#home" aria-label="ELVORA Digital Studio, Home"><img data-brand data-wordmark alt="ELVORA Digital Studio" hidden><span data-brand-caption>ELVORA</span></a><small>© ELVORA Digital Studio</small></div></footer>
+  <footer class="footer">
+    <div class="footer-main">
+      <div class="footer-about">
+        <a class="brand" href="#home" aria-label="ELVORA Digital Studio, Home"><span class="brand-jelly" aria-hidden="true"><i></i><i></i><i></i></span><img data-brand data-wordmark alt="ELVORA Digital Studio" hidden><span data-brand-caption>ELVORA</span></a>
+        <p>Siti web, e-commerce e strumenti digitali su misura per la tua attività.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Esplora ELVORA">
+        <a href="#servizi">Servizi</a>
+        <a href="#progetti">Progetti</a>
+        <a href="#siti-demo">Siti dimostrativi</a>
+        <a href="#prezzi">Prezzi</a>
+        <a href="#studio">Chi siamo</a>
+      </nav>
+      <div class="footer-actions">
+        <div class="language-switch" role="group" aria-label="Lingua del sito">
+          <button type="button" lang="it" aria-label="Italiano" data-language="it" aria-pressed="true">IT</button>
+          <button type="button" lang="en" aria-label="English" data-language="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="button outline" href="#contatti">Parliamo del tuo progetto</a>
+      </div>
+    </div>
+    <div class="footer-end"><small>© ELVORA Digital Studio</small></div>
+  </footer>
   <div class="support-widget" id="support-widget" hidden>
     <button class="support-launcher" type="button" aria-controls="support-panel" aria-expanded="false">
       <span class="support-icon" aria-hidden="true"></span><span>Assistenza</span>

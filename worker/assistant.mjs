@@ -61,6 +61,11 @@ export async function answerAssistant(env, visitor, body, now, provider = fetch)
     .bind(visitor, windowStart).run();
   if (!limit.meta.changes) return failed("Hai inviato diverse domande. Riprova tra qualche minuto o scrivi al team.", 429);
 
+  const responseLanguage = body.language === "en" ? "inglese" : body.language === "it" ? "italiano" : null;
+  const instructions = responseLanguage
+    ? knowledge + "\nPer questa risposta usa " + responseLanguage + ", la lingua selezionata sul sito."
+    : knowledge;
+
   try {
     const response = await provider("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -68,7 +73,7 @@ export async function answerAssistant(env, visitor, body, now, provider = fetch)
       headers: { Authorization: "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        instructions: knowledge,
+        instructions,
         store: false,
         max_output_tokens: 320,
         text: { format },

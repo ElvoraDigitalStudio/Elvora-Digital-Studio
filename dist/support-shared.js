@@ -75,20 +75,25 @@ export function retryKey() {
 export const bookingStatus = {
   pending: "In attesa", confirmed: "Confermata", declined: "Rifiutata", cancelled: "Annullata"
 };
-const stamp = new Intl.DateTimeFormat("it-IT", {
-  timeZone: "Europe/Rome", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
-});
-const calendarDate = new Intl.DateTimeFormat("it-IT", {
-  timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric"
-});
+const dateFormats = Object.fromEntries(["it", "en"].map(language => {
+  const locale = language === "en" ? "en-GB" : "it-IT";
+  return [language, {
+    stamp: new Intl.DateTimeFormat(locale, {
+      timeZone: "Europe/Rome", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+    }),
+    calendar: new Intl.DateTimeFormat(locale, {
+      timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric"
+    }),
+  }];
+}));
 const romeDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit"
 });
-export const formatStamp = time => stamp.format(time);
+export const formatStamp = (time, language = "it") => dateFormats[language].stamp.format(time);
 export const romeToday = () => romeDate.format(Date.now());
-export function formatSlot(slot) {
+export function formatSlot(slot, language = "it") {
   const [day, time] = slot.split("T");
-  return `${calendarDate.format(new Date(day + "T12:00:00Z"))} · ${time}`;
+  return `${dateFormats[language].calendar.format(new Date(day + "T12:00:00Z"))} · ${time}`;
 }
 
 export function messageNode(record, mine, visitorName = "Tu") {

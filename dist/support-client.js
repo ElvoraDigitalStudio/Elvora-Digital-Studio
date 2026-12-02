@@ -1,4 +1,24 @@
+import { appendLabel, bindAttribute, bindText, language, t } from "./language.js";
 import { action, api, bookingStatus, element, formatSlot, formatStamp, messageNode, retryKey, romeToday, watchSupport, withButton } from "./support-shared.js";
+
+function uiElement(tag, label, className) {
+  const node = element(tag, "", className);
+  appendLabel(node, label);
+  return node;
+}
+
+function uiAction(label, run, className) {
+  const button = action("", run, className);
+  bindText(button, label);
+  return button;
+}
+
+function localizedMessage(record) {
+  const message = messageNode(record, "visitor");
+  bindText(message.querySelector("strong"), record.sender === "staff" ? "Team ELVORA" : "Tu");
+  bindText(message.querySelector("time"), () => formatStamp(record.created_at, language));
+  return message;
+}
 
 const widget = document.querySelector("#support-widget");
 const launcher = widget.querySelector(".support-launcher");
@@ -37,7 +57,7 @@ const quickQuestions = [...bot.querySelectorAll("[data-support-question]")];
 
 function showStatus(message = "") {
   status.hidden = !message;
-  status.textContent = message;
+  bindText(status, message);
 }
 
 function showPanel(show) {
@@ -78,7 +98,7 @@ function changeView(next, hint = "") {
   composer.hidden = next !== "bot";
   syncAssistantButtons();
   input.value = "";
-  input.placeholder = "Scrivi un messaggio…";
+  bindAttribute(input, "placeholder", "Scrivi un messaggio…");
   for (const button of nav) {
     const active = button.dataset.supportView === next || (button.dataset.supportView === "inbox" && ["handoff", "thread"].includes(next));
     button.setAttribute("aria-pressed", String(active));
@@ -90,14 +110,14 @@ function changeView(next, hint = "") {
 }
 
 function signIn() {
-  const link = element("a", "Accedi con ChatGPT", "support-link");
+  const link = uiElement("a", "Accedi con ChatGPT", "support-link");
   const destination = view === "booking" ? "prenotazioni" : view === "handoff" ? "team" : "chat";
-  const params = new URLSearchParams({ assistenza: destination });
+  const params = new URLSearchParams({ assistenza: destination, lang: language });
   if (view === "booking" && bookingTime) params.set("orario", bookingTime);
   link.href = "/signin-with-chatgpt?return_to=" + encodeURIComponent("/?" + params);
   link.target = "_top";
   account.replaceChildren(
-    element("p", view === "booking"
+    uiElement("p", view === "booking"
       ? "Accedi per inviare la richiesta di consulenza e seguirne lo stato."
       : "Accedi per aprire una chat privata e ritrovare le tue richieste anche da un altro dispositivo."),
     link
@@ -128,12 +148,13 @@ const destinations = {
   services: ["Esplora i servizi", () => jumpTo("servizi")]
 };
 
-function botMessage(text, mine = false, link) {
+function botMessage(text, mine = false, link, translated = false) {
   const bubble = element("article", "", `support-message ${mine ? "mine" : ""}`);
-  bubble.append(element("strong", mine ? "Tu" : "Assistente ELVORA", "support-message-meta"), element("p", text));
+  bubble.append(uiElement("strong", mine ? "Tu" : "Assistente ELVORA", "support-message-meta"),
+    translated ? uiElement("p", text) : element("p", text));
   if (Object.hasOwn(destinations, link)) {
     const [label, run] = destinations[link];
-    bubble.append(action(label, run, "support-link"));
+    bubble.append(uiAction(label, run, "support-link"));
   }
   log.append(bubble);
   scrollBottom();
@@ -153,10 +174,10 @@ async function ask(question, retry = false) {
   if (!retry) botMessage(question, true);
   botBusy = true;
   syncAssistantButtons();
-  const pending = botMessage("Sto elaborando la risposta…");
+  const pending = botMessage("Sto elaborando la risposta…", false, undefined, true);
   try {
     if (!online) throw new Error("L’assistente AI è disponibile sul sito online.");
-    const result = await api(apiRoot + "/assistente", { message: question, history: history.slice(-6) });
+    const result = await api(apiRoot + "/assistente", { message: question, history: history.slice(-6), language });
     history.push({ role: "user", content: question.slice(0, 750) },
       { role: "assistant", content: result.text.slice(0, 750) });
     if (history.length > 6) history.splice(0, history.length - 6);
@@ -165,8 +186,8 @@ async function ask(question, retry = false) {
   } catch (failure) {
     pending.remove();
     failedQuestion = botMessage(failure.status === 401 ? "Accedi per continuare oppure passa alla chat con il team." : failure.message,
-      false, "human");
-    if (online && failure.status !== 401) failedQuestion.append(action("Riprova", () => ask(question, true), "support-link"));
+      false, "human", true);
+    if (online && failure.status !== 401) failedQuestion.append(uiAction("Riprova", () => ask(question, true), "support-link"));
     scrollBottom();
   } finally {
     botBusy = false;
@@ -177,18 +198,18 @@ async function ask(question, retry = false) {
 
 function pagination(offset, canContinue, render, limit) {
   const controls = element("div", "", "support-actions");
-  if (offset > 0) controls.append(action("Precedenti", () => render(Math.max(0, offset - limit))));
-  if (canContinue) controls.append(action("Successivi", () => render(offset + limit)));
+  if (offset > 0) controls.append(uiAction("Precedenti", () => render(Math.max(0, offset - limit))));
+  if (canContinue) controls.append(uiAction("Successivi", () => render(offset + limit)));
   return controls;
 }
 
 async function openAccount(next, offset = 0) {
   const token = changeView(next);
   if (!online) {
-    account.append(element("p", "Chat private e prenotazioni sono disponibili sul sito online."));
+    account.append(uiElement("p", "Chat private e prenotazioni sono disponibili sul sito online."));
     return;
   }
-  account.append(element("p", "Caricamento…"));
+  account.append(uiElement("p", "Caricamento…"));
   try {
     const path = `${apiRoot}?${next === "booking" ? "bookings" : "threads"}=${offset}`;
     const data = await api(path);
@@ -200,14 +221,14 @@ async function openAccount(next, offset = 0) {
         await openThread(active.id, "Hai già una chat aperta con il team.");
         return;
       }
-      account.append(element("h3", "Apri una chat privata"), element("p",
+      account.append(uiElement("h3", "Apri una chat privata"), element("p",
         "Descrivi il problema al team. Solo tu e i gestori autorizzati potete leggere la conversazione. Le risposte del team compariranno in questa chat."));
       composer.hidden = false;
-      input.placeholder = "Descrivi il problema…";
+      bindAttribute(input, "placeholder", "Descrivi il problema…");
       input.value = lastQuestion;
       input.focus({ preventScroll: true });
     } else {
-      if (next === "inbox") account.append(element("h3", "Le mie chat"));
+      if (next === "inbox") account.append(uiElement("h3", "Le mie chat"));
       else renderBookingForm(offset);
       const list = element("div");
       account.append(list);
@@ -232,33 +253,33 @@ async function openAccount(next, offset = 0) {
   } catch (failure) {
     if (token !== generation) return;
     account.replaceChildren();
-    if (failure.status !== 401) account.append(action("Riprova", () => openAccount(next, offset), "support-link"));
+    if (failure.status !== 401) account.append(uiAction("Riprova", () => openAccount(next, offset), "support-link"));
     showFailure(failure);
   }
 }
 
 function renderThreadList(list, data, offset) {
-  if (!data.threads.length) list.append(element("p", "Qui troverai le tue conversazioni con il team."));
+  if (!data.threads.length) list.append(uiElement("p", "Qui troverai le tue conversazioni con il team."));
   for (const thread of data.threads) {
     const row = action(thread.subject, () => openThread(thread.id), "support-row");
     row.dataset.thread = thread.id;
-    if (thread.last_message) row.append(element("small", `${thread.last_sender === "staff" ? "Team ELVORA" : "Tu"}: ${thread.last_message}`));
-    row.append(element("small", `${thread.status === "open" ? "Aperta" : "Chiusa"} · ${formatStamp(thread.updated_at)}`));
+    if (thread.last_message) row.append(uiElement("small", () => `${t(thread.last_sender === "staff" ? "Team ELVORA" : "Tu")}: ${thread.last_message}`));
+    row.append(uiElement("small", () => `${t(thread.status === "open" ? "Aperta" : "Chiusa")} · ${formatStamp(thread.updated_at, language)}`));
     list.append(row);
   }
   list.append(pagination(offset, data.moreThreads, start => openAccount("inbox", start), data.pageSize));
-  list.append(action("Parla con il team", () => openAccount("handoff"), "support-link"));
+  list.append(uiAction("Parla con il team", () => openAccount("handoff"), "support-link"));
   if (data.staff) {
-    const manage = element("a", "Apri il gestionale", "support-link");
+    const manage = uiElement("a", "Apri il gestionale", "support-link");
     manage.href = "/gestione";
     list.append(manage);
   }
 }
 
 function renderBookingForm(offset) {
-  account.append(element("h3", "Prenotazioni"));
+  account.append(uiElement("h3", "Prenotazioni"));
   if (!offset) {
-    account.append(element("p", "Richiedi una consulenza. Gli orari sono in ora italiana. La richiesta è confermata dopo la risposta del team."));
+    account.append(uiElement("p", "Richiedi una consulenza. Gli orari sono in ora italiana. La richiesta è confermata dopo la risposta del team."));
     const form = element("form", "", "support-book");
     const date = element("input");
     date.type = "date";
@@ -266,8 +287,9 @@ function renderBookingForm(offset) {
     date.min = romeToday();
     const time = planTime.cloneNode(true);
     time.removeAttribute("id");
+    bindText(time.options[0], "Scegli un orario");
     time.value = bookingTime;
-    const midnight = element("p", "Le 00:00 indicano la mezzanotte alla fine del giorno scelto.", "support-book-midnight");
+    const midnight = uiElement("p", "Le 00:00 indicano la mezzanotte alla fine del giorno scelto.", "support-book-midnight");
     const syncTime = () => {
       bookingTime = time.value;
       midnight.hidden = bookingTime !== "00:00";
@@ -279,8 +301,10 @@ function renderBookingForm(offset) {
     topic.maxLength = 600;
     topic.rows = 2;
     const method = element("select");
-    method.append(new Option("Email", "email"), new Option("Telefono", "phone"));
-    const methodLabel = element("label", "Come preferisci essere ricontattato?");
+    const phone = new Option("", "phone");
+    bindText(phone, "Telefono");
+    method.append(new Option("Email", "email"), phone);
+    const methodLabel = uiElement("label", "Come preferisci essere ricontattato?");
     methodLabel.append(method);
     const recapito = element("input");
     recapito.required = true;
@@ -293,18 +317,18 @@ function renderBookingForm(offset) {
       recapito.type = email ? "email" : "tel";
       recapito.autocomplete = recapito.type;
       recapito.maxLength = email ? 254 : 32;
-      recapito.placeholder = email ? "nome@esempio.it" : "+39 333 123 4567";
-      recapitoCaption.textContent = email ? "Indirizzo email" : "Numero di telefono";
+      bindAttribute(recapito, "placeholder", email ? "nome@esempio.it" : "+39 333 123 4567");
+      bindText(recapitoCaption, email ? "Indirizzo email" : "Numero di telefono");
     };
     method.addEventListener("change", syncContact);
     syncContact();
     const controls = element("div", "", "support-book-time");
     for (const [label, field] of [["Giorno", date], ["Ora", time], ["Argomento", topic]]) {
-      const wrapper = element("label", label);
+      const wrapper = uiElement("label", label);
       wrapper.append(field);
       (field === topic ? form : controls).append(wrapper);
     }
-    const send = element("button", "Invia richiesta", "support-primary");
+    const send = uiElement("button", "Invia richiesta", "support-primary");
     send.type = "submit";
     form.prepend(controls, midnight);
     form.append(methodLabel, recapitoLabel, send);
@@ -337,12 +361,13 @@ function renderBookingForm(offset) {
 }
 
 function renderBookingList(list, data, offset) {
-  if (!data.bookings.length) list.append(element("p", "Non hai ancora prenotazioni."));
+  if (!data.bookings.length) list.append(uiElement("p", "Non hai ancora prenotazioni."));
   for (const booking of data.bookings) {
     const row = element("article", "", "support-row");
-    row.append(element("strong", formatSlot(booking.slot)), element("small", bookingStatus[booking.status]), element("p", booking.topic));
+    row.append(uiElement("strong", () => formatSlot(booking.slot, language)),
+      uiElement("small", bookingStatus[booking.status]), element("p", booking.topic));
     if (["pending", "confirmed"].includes(booking.status)) {
-      const cancel = action("Annulla richiesta", () => {
+      const cancel = uiAction("Annulla richiesta", () => {
         const token = generation;
         withButton(cancel, async () => {
           await api(apiRoot + "/prenotazioni/" + booking.id, { status: "cancelled" });
@@ -359,15 +384,15 @@ function renderBookingList(list, data, offset) {
 async function openThread(id, note) {
   const token = changeView("thread", note);
   threadId = id;
-  account.append(element("p", "Caricamento…"));
+  account.append(uiElement("p", "Caricamento…"));
   const path = apiRoot + "/chat/" + id;
   const records = new Map();
   const transcript = element("div", "", "support-log");
   transcript.setAttribute("role", "log");
-  transcript.setAttribute("aria-label", "Messaggi della chat privata");
+  bindAttribute(transcript, "aria-label", "Messaggi della chat privata");
   transcript.setAttribute("aria-relevant", "additions");
   const state = element("p", "", "support-thread-state");
-  const earlier = action("Carica messaggi precedenti", () => {
+  const earlier = uiAction("Carica messaggi precedenti", () => {
     const before = Math.min(...records.keys());
     withButton(earlier, async () => {
       const page = await api(path + "?before=" + before);
@@ -377,7 +402,7 @@ async function openThread(id, note) {
       for (const record of [...page.messages].reverse()) {
         if (records.has(record.id)) continue;
         records.set(record.id, record);
-        transcript.prepend(messageNode(record, "visitor"));
+        transcript.prepend(localizedMessage(record));
       }
       content.scrollTop += content.scrollHeight - height;
     }, failure => { if (token === generation) showFailure(failure); });
@@ -387,17 +412,17 @@ async function openThread(id, note) {
     const data = await api(path);
     if (token !== generation) return;
     const atBottom = content.scrollHeight - content.clientHeight - content.scrollTop < 50;
-    state.textContent = data.thread.status === "open" ? "Chat privata con il team" : "Conversazione chiusa dal team";
+    bindText(state, data.thread.status === "open" ? "Chat privata con il team" : "Conversazione chiusa dal team");
     composer.hidden = data.thread.status !== "open";
     if (initial) {
-      account.replaceChildren(action("Torna alle mie chat", () => openAccount("inbox"), "support-link"), state, earlier, transcript);
+      account.replaceChildren(uiAction("Torna alle mie chat", () => openAccount("inbox"), "support-link"), state, earlier, transcript);
       earlier.hidden = !data.older;
     }
     const last = Math.max(0, ...records.keys());
     for (const record of data.messages) {
       if (record.id <= last) continue;
       records.set(record.id, record);
-      transcript.append(messageNode(record, "visitor"));
+      transcript.append(localizedMessage(record));
     }
     if (initial || atBottom) scrollBottom();
     if (initial) wakeUpdates();
@@ -405,7 +430,7 @@ async function openThread(id, note) {
   };
   try { await updateThread(); } catch (failure) {
     if (token === generation) {
-      account.replaceChildren(action("Riprova", () => openThread(id), "support-link"));
+      account.replaceChildren(uiAction("Riprova", () => openThread(id), "support-link"));
       showFailure(failure);
     }
   }
@@ -424,7 +449,7 @@ for (const button of nav) button.addEventListener("click", () => {
   else openAccount(next);
 });
 for (const button of quickQuestions) {
-  button.addEventListener("click", () => ask(button.dataset.supportQuestion));
+  button.addEventListener("click", () => ask(t(button.dataset.supportQuestion)));
 }
 bot.querySelector("[data-support-human]").addEventListener("click", () => openAccount("handoff"));
 book.addEventListener("click", () => {
@@ -481,7 +506,7 @@ const wakeUpdates = watchSupport(async () => {
   catch (failure) { if (token === generation && failure.status === 401) showFailure(failure); }
 }, () => opened && Boolean(updateThread || updateList));
 
-botMessage("Ciao! Posso aiutarti con servizi, prezzi, prenotazioni o problemi con il sito. Se serve, puoi parlare con il team.");
+botMessage("Ciao! Posso aiutarti con servizi, prezzi, prenotazioni o problemi con il sito. Se serve, puoi parlare con il team.", false, undefined, true);
 widget.hidden = false;
 book.hidden = false;
 const resume = supportParams.get("assistenza");

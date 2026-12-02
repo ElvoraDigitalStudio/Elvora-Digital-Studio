@@ -1,3 +1,4 @@
+import { bindText, t } from "./language.js";
 import * as THREE from "./assets/three.module.min.js";
 import { studioEnvironment, studioRenderer } from "./scenes.js";
 
@@ -51,17 +52,28 @@ function thread(points, material = filigree) {
 }
 
 const sampleScreens = new Map();
-function sampleScreen(kind) {
-  if (sampleScreens.has(kind)) return sampleScreens.get(kind);
+function sampleScreen(kind, refresh = false) {
+  const previous = sampleScreens.get(kind);
+  if (previous && !refresh) return previous;
   const canvas = document.createElement("canvas");
   canvas.width = kind === "mobile" ? 1024 : 2048;
   canvas.height = kind === "mobile" ? 1740 : 1280;
   const ink = canvas.getContext("2d");
   ink.scale(2, 2);
+  function finish() {
+    const texture = previous ?? new THREE.CanvasTexture(canvas);
+    texture.image = canvas;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    texture.needsUpdate = true;
+    sampleScreens.set(kind, texture);
+    return texture;
+  }
   const type = (value, x, y, size, color = "#F5F5F7", font = "sans-serif") => {
     ink.fillStyle = color;
     ink.font = size + "px " + font;
-    ink.fillText(value, x, y);
+    const availableWidth = x < 75 ? (kind === "mobile" ? 415 : 480) : canvas.width / 2 - x - 30;
+    ink.fillText(t(value), x, y, availableWidth);
   };
   ink.fillStyle = "#0D0C12";
   ink.fillRect(0, 0, canvas.width/2, canvas.height/2);
@@ -106,11 +118,7 @@ function sampleScreen(kind) {
       box(54,486,254,62,"#8A61D5");
       type(active?"Design · Sviluppo":"Esplora i servizi",71,526,26);
     }
-    const texture=new THREE.CanvasTexture(canvas);
-    texture.colorSpace=THREE.SRGBColorSpace;
-    texture.anisotropy=8;
-    sampleScreens.set(kind,texture);
-    return texture;
+    return finish();
   }
   if (kind === "mobile") {
       type("F O R M E   D I G I T A L I", 48, 70, 18, "#B49AF5");
@@ -126,11 +134,7 @@ function sampleScreen(kind) {
       gradient.addColorStop(1,"#0D0C12");
       ink.fillStyle=gradient;
       ink.fillRect(0,625,512,245);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
-    sampleScreens.set(kind, texture);
-    return texture;
+    return finish();
   }
   type("S T U D I O  /  C O N C E P T", 49, 70, 21, "#B49AF5");
   type(kind === "brand" ? "IDENTITÀ VISIVA" : kind === "store" ? "CATALOGO" : "WEB EXPERIENCE", 773, 70, 16, "#C9BEDB");
@@ -166,11 +170,7 @@ function sampleScreen(kind) {
     ink.strokeRect(56, 511, 171, 45);
     type(kind === "store" ? "Vedi collezione" : "Esplora il sito", 74, 540, 20, "#F5F5F7");
   }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  sampleScreens.set(kind, texture);
-  return texture;
+  return finish();
 }
 
 function panelArt(kind, width, height) {
@@ -732,9 +732,9 @@ export function mountExperiences(reducedMotion, projectForm) {
     planBooking.hidden = !isBooking;
     demoLabel.hidden = isBooking;
     demoAction.hidden = isBooking;
-    demoTitle.textContent=title;
-    demoStatus.textContent=status;
-    demoAction.textContent=action;
+    bindText(demoTitle, title);
+    bindText(demoStatus, status);
+    bindText(demoAction, action);
   }
   demoAction.addEventListener("click", () => {
     demoStep=(demoStep+1)%planDemos[pricing.selected].length;
@@ -760,6 +760,17 @@ export function mountExperiences(reducedMotion, projectForm) {
     if (!frame && visibility.size && !unavailable && !document.hidden) frame = requestAnimationFrame(draw);
   }
 
+  document.addEventListener("elvora-language-change", () => {
+    for (const kind of sampleScreens.keys()) sampleScreen(kind, true);
+    for (const preview of previews) {
+      if (preview.caption) {
+        const label = preview.element.querySelector("[data-choice=\"" + preview.selected + "\"] strong");
+        if (label) bindText(preview.caption, () => label.textContent);
+      }
+    }
+    schedule();
+  });
+
   const expand = document.querySelector("#explode-service");
   projectColor.addEventListener("input", schedule);
   document.querySelector("#project-pulse").addEventListener("click", () => {
@@ -769,7 +780,7 @@ export function mountExperiences(reducedMotion, projectForm) {
   expand.addEventListener("click", () => {
     services.expanded = !services.expanded;
     expand.setAttribute("aria-pressed", String(services.expanded));
-    expand.textContent = services.expanded ? "Ricomponi i livelli" : "Separa i livelli";
+    bindText(expand, services.expanded ? "Ricomponi i livelli" : "Separa i livelli");
     schedule();
   });
 
@@ -779,21 +790,21 @@ export function mountExperiences(reducedMotion, projectForm) {
     choices.forEach(button => button.addEventListener("click", () => {
       preview.selected = Number(button.dataset.choice);
       for (const choice of choices) choice.setAttribute("aria-pressed", String(choice === button));
-      if (preview.caption) preview.caption.textContent = button.querySelector("strong").textContent;
+      if (preview.caption) bindText(preview.caption, () => button.querySelector("strong").textContent);
       if (preview.kind === "projects") {
-        projectDescription.textContent = projectDescriptions[preview.selected];
+        bindText(projectDescription, projectDescriptions[preview.selected]);
         preview.pulse = .46;
       }
       if (preview.kind === "studio") {
-        document.querySelector("#process-detail").textContent = descriptions[preview.selected];
+        bindText(document.querySelector("#process-detail"), descriptions[preview.selected]);
         const [label, output] = processOutputs[preview.selected];
-        processOutput.querySelector("span").textContent=label;
-        processOutput.querySelector("strong").textContent=output;
+        bindText(processOutput.querySelector("span"), label);
+        bindText(processOutput.querySelector("strong"), output);
       }
       if (preview.kind === "pricing") {
         demoStep=0;
         showPlanDemo();
-        packageLink.textContent = "Scegli " + plans[preview.selected];
+        bindText(packageLink, () => t("Scegli") + " " + plans[preview.selected]);
         for (const detail of planDetails) detail.hidden = detail.id !== button.getAttribute("aria-controls");
       }
       schedule();
