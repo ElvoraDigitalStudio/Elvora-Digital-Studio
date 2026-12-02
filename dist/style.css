@@ -340,9 +340,11 @@ textarea{resize:vertical}
 
 .topbar.intro-concealed{visibility:hidden}
 .hero-scroll{height:233svh;min-height:0}
-.hero{height:100svh;min-height:0;background:#08070b}
+.hero{height:100svh;min-height:0;background:radial-gradient(ellipse at 50% 63%,#21162e 0%,#120d1b 47%,#08070b 100%)}
 .hero::after{display:none}
 .hero .hero-art{inset:0;transform:none;opacity:1}
+.hero-art:not(.ready) canvas,.hero-art:not(.unavailable) .device-fallback{visibility:hidden}
+.hero-art.unavailable .device-fallback:has(img[hidden]){visibility:hidden}
 .hero .hero-copy{opacity:var(--intro-layer,0);transform:translateY(calc((1 - var(--intro-layer,0)) * 20px))}
 .hero-frame{padding-bottom:clamp(74px,12vh,130px)}
 .hero .scroll-hint{opacity:var(--next-layer,0);left:auto;right:0;min-height:42px}

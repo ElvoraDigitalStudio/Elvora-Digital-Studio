@@ -367,7 +367,7 @@ export function createLaptop(container, canvas, logo, reducedMotion) {
   hero.addEventListener("pointerleave", () => target.set(0, 0));
 
   renderWhileVisible(container, renderer, camera, (time, delta) => {
-    if (progress < 0) return;
+    if (progress < 0 || renderer.getContext().isContextLost() || !logo.complete) return;
     const still = reducedMotion.matches;
     travel = still ? progress : mix(travel, progress, 1 - Math.exp(-14 * delta));
     pointer.lerp(target, 1 - Math.exp(-6 * delta));
@@ -394,6 +394,7 @@ export function createLaptop(container, canvas, logo, reducedMotion) {
     flow.uniforms.aspect.value=camera.aspect;
     if (displayLogo) displayLogo.material.opacity = smooth(travel, .23, .53);
     renderer.render(scene, camera);
+    container.classList.remove("unavailable");
     container.classList.add("ready");
   });
   return { setProgress(value) { progress = value; } };

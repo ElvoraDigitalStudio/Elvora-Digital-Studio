@@ -99,6 +99,7 @@ oceanObserver.observe(oceanStage);
 try {
   laptop = createLaptop(heroArt, document.querySelector("#laptop"), logo, reducedMotion);
 } catch (error) {
+  heroArt.classList.add("unavailable");
   console.warn("Scena portatile non disponibile", error);
 }
 
@@ -172,8 +173,8 @@ document.querySelector("#jelly-swim").addEventListener("click", () => ocean?.swi
 document.querySelector("#laptop").addEventListener("webglcontextlost", event => {
   event.preventDefault();
   heroArt.classList.remove("ready");
+  heroArt.classList.add("unavailable");
 });
-document.querySelector("#laptop").addEventListener("webglcontextrestored", () => heroArt.classList.add("ready"));
 
 const projectForm = document.querySelector("#project-form");
 const packagePicker = projectForm.querySelector(".package-picker");
