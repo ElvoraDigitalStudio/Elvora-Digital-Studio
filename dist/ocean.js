@@ -452,6 +452,6 @@ export function createOcean(container, canvas, reducedMotion) {
     renderer.setRenderTarget(null);
     renderer.render(surface.scene, surface.camera);
     container.classList.add("ready");
-  }, 2200000);
+  }, { maxPixels: 2200000, minimumVisibility: .24 });
   return { whenReady, setProgress(value) { goal = value; }, swim };
 }

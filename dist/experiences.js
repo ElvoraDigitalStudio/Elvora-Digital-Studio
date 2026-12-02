@@ -706,7 +706,7 @@ export function mountExperiences(reducedMotion, projectForm) {
     const stage = element.querySelector(".experience-stage");
     const canvas = stage.querySelector("canvas");
     const caption = stage.querySelector("[data-scene-caption]");
-    return { element, stage, canvas, caption, context: canvas.getContext("2d"),
+    return { element, stage, canvas, caption,
       kind: element.dataset.experience, pointer: new THREE.Vector2(), easedPointer: new THREE.Vector2(),
       selected: 0, time: 0, orbit: 0, easedOrbit: 0, drag: null, expanded: false, completed: false, pulse: 0 };
   });
@@ -718,6 +718,7 @@ export function mountExperiences(reducedMotion, projectForm) {
   const contact = previews.find(preview => preview.kind === "contact");
   const project = previews.find(preview => preview.kind === "projects");
   const projectColor = document.querySelector("#project-color");
+  const desktopLayout = matchMedia("(min-width: 801px)");
   const projectDescription = document.querySelector("#project-detail");
   const demoTitle = document.querySelector("#plan-demo-title");
   const demoStatus = document.querySelector("#plan-demo-status");
@@ -739,7 +740,7 @@ export function mountExperiences(reducedMotion, projectForm) {
   demoAction.addEventListener("click", () => {
     demoStep=(demoStep+1)%planDemos[pricing.selected].length;
     showPlanDemo();
-    schedule();
+    focusPreview(pricing);
   });
   const plans = ["Essential", "Professional", "Elite"];
   const planDetails = Array.from(pricing.element.querySelectorAll(".plan-comparison > div"));
@@ -747,7 +748,7 @@ export function mountExperiences(reducedMotion, projectForm) {
     packageField.value = plans[pricing.selected];
     packageField.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  packageField.addEventListener("change", schedule);
+  packageField.addEventListener("change", () => focusPreview(contact));
 
   const visibility = new Set();
   let renderer;
@@ -755,14 +756,23 @@ export function mountExperiences(reducedMotion, projectForm) {
   let unavailable = false;
   let frame = 0;
   let lastFrame = 0;
+  let active;
+  let preferred;
 
   function schedule() {
     if (!frame && visibility.size && !unavailable && !document.hidden) frame = requestAnimationFrame(draw);
   }
 
+  function focusPreview(preview) {
+    preview.snapshot = null;
+    if (visibility.has(preview)) preferred = preview;
+    schedule();
+  }
+
   document.addEventListener("elvora-language-change", () => {
     for (const kind of sampleScreens.keys()) sampleScreen(kind, true);
     for (const preview of previews) {
+      preview.snapshot = null;
       if (preview.caption) {
         const label = preview.element.querySelector("[data-choice=\"" + preview.selected + "\"] strong");
         if (label) bindText(preview.caption, () => label.textContent);
@@ -772,16 +782,16 @@ export function mountExperiences(reducedMotion, projectForm) {
   });
 
   const expand = document.querySelector("#explode-service");
-  projectColor.addEventListener("input", schedule);
+  projectColor.addEventListener("input", () => focusPreview(project));
   document.querySelector("#project-pulse").addEventListener("click", () => {
     project.pulse = 1;
-    schedule();
+    focusPreview(project);
   });
   expand.addEventListener("click", () => {
     services.expanded = !services.expanded;
     expand.setAttribute("aria-pressed", String(services.expanded));
     bindText(expand, services.expanded ? "Ricomponi i livelli" : "Separa i livelli");
-    schedule();
+    focusPreview(services);
   });
 
   for (const preview of previews) {
@@ -807,7 +817,7 @@ export function mountExperiences(reducedMotion, projectForm) {
         bindText(packageLink, () => t("Scegli") + " " + plans[preview.selected]);
         for (const detail of planDetails) detail.hidden = detail.id !== button.getAttribute("aria-controls");
       }
-      schedule();
+      focusPreview(preview);
     }));
     preview.stage.addEventListener("pointermove", event => {
       const bounds = preview.stage.getBoundingClientRect();
@@ -823,6 +833,7 @@ export function mountExperiences(reducedMotion, projectForm) {
       preview.drag = { id: event.pointerId, start: event.clientX, orbit: preview.orbit };
       preview.stage.setPointerCapture(event.pointerId);
       preview.stage.classList.add("dragging");
+      focusPreview(preview);
     });
     for (const name of ["pointerleave", "pointerup", "pointercancel", "lostpointercapture"]) {
       preview.stage.addEventListener(name, () => {
@@ -839,7 +850,10 @@ export function mountExperiences(reducedMotion, projectForm) {
     for (const entry of entries) {
       const preview = byStage.get(entry.target);
       if (entry.isIntersecting) visibility.add(preview);
-      else visibility.delete(preview);
+      else {
+        visibility.delete(preview);
+        if (preferred === preview) preferred = null;
+      }
     }
     schedule();
   });
@@ -848,6 +862,10 @@ export function mountExperiences(reducedMotion, projectForm) {
     observer.observe(stage);
     sizeObserver.observe(stage);
   }
+  addEventListener("scroll", () => {
+    if (!preferred?.drag) preferred = null;
+    schedule();
+  }, { passive: true });
   reducedMotion.addEventListener("change", schedule);
   document.addEventListener("visibilitychange", schedule);
 
@@ -871,12 +889,76 @@ export function mountExperiences(reducedMotion, projectForm) {
     preview.update = models[preview.kind](root, view);
   }
 
+  function renderPreview(preview, clientWidth, clientHeight, delta, still, snapshot = false) {
+    const density = Math.min(devicePixelRatio, snapshot ? 1 : 1.4,
+      Math.sqrt((snapshot ? 480_000 : 1_100_000) / (clientWidth * clientHeight)));
+    const width = Math.max(1, Math.round(clientWidth * density));
+    const height = Math.max(1, Math.round(clientHeight * density));
+    const { domElement } = renderer;
+    if (domElement.width !== width || domElement.height !== height) renderer.setSize(width, height, false);
+    const { stage, pointer, easedPointer } = preview;
+    if (!preview.view) initialize(preview);
+    const { scene, camera, root, veil } = preview.view;
+    const bounds = stage.getBoundingClientRect();
+    const passage = clamp((innerHeight-bounds.top)/(innerHeight+bounds.height), 0, 1);
+    const approach = sin(passage*PI);
+    const desktop = desktopLayout.matches;
+    const subject = desktop && preview.kind === "showcase" ? .70 : desktop && preview.kind !== "contact"
+      ? preview.element.classList.contains("scene-right") ? preview.kind === "pricing" ? .70 : .73 : .29 : .50;
+    const cursorShift = still ? 0 : easedPointer.x*.022+(passage-.5)*.045;
+    const x = subject+cursorShift;
+    if (!still) preview.time += delta;
+    easedPointer.lerp(pointer, 1-Math.exp(-8*delta));
+    preview.easedOrbit = still ? preview.orbit : lerp(preview.easedOrbit, preview.orbit, 1-Math.exp(-12*delta));
+    root.rotation.x = still ? 0 : easedPointer.y*.25 + (passage-.5)*.48;
+    const composed = preview.kind === "pricing" || preview.kind === "studio";
+    const orbit = composed ? clamp(preview.easedOrbit,-.72,.72) : preview.easedOrbit;
+    root.rotation.y = orbit + (still ? 0 : easedPointer.x*.34 + (passage-.5)*(composed?.44:1.02));
+    root.rotation.z = still ? 0 : (passage-.5)*.16;
+    const framing = preview.kind === "pricing" ? clientWidth < 1120 ? 46 : 40 : preview.kind === "contact" ? 35 : 0;
+    camera.fov = Math.max(framing, still ? 36 : 41-approach*12, 31/(width/height));
+    camera.setViewOffset(width, height, (.5-x)*width, composed ? height*.095 : 0, width, height);
+    veil.material.uniforms.time.value = preview.time;
+    veil.material.uniforms.shot.value = still ? .5 : approach;
+    veil.material.uniforms.aspect.value = width/height;
+    veil.material.uniforms.focus.value.set(x,.53);
+    veil.material.uniforms.theme.value = preview.selected;
+    preview.pulse *= still ? .65 : Math.exp(-2.15*delta);
+    preview.update({ selected: preview.selected, time: preview.time, delta, still, pointer: easedPointer, color: projectColor.value,
+      completed: preview.completed, expanded: preview.expanded, pulse: preview.pulse, plan: packageField.selectedIndex, demoStep });
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    stage.classList.add("ready");
+    if (snapshot) {
+      const { canvas } = preview;
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d")?.drawImage(domElement, 0, 0);
+      preview.snapshot = { width: clientWidth, height: clientHeight };
+    }
+  }
+
   function draw(now) {
     frame = 0;
-    if (!visibility.size || document.hidden) { lastFrame = 0; return; }
+    if (document.hidden || unavailable) { lastFrame = 0; return; }
+    const visible = [];
+    for (const preview of visibility) {
+      const canvas = preview === active ? renderer.domElement : preview.canvas;
+      const bounds = canvas.getBoundingClientRect();
+      const height = Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, 0);
+      const width = Math.min(bounds.right, innerWidth) - Math.max(bounds.left, 0);
+      if (height > 0 && width > 0 && canvas.clientWidth && canvas.clientHeight) {
+        visible.push({ preview, area: width * height, width: canvas.clientWidth, height: canvas.clientHeight });
+      }
+    }
+    if (!visible.length) { lastFrame = 0; return; }
+    const next = visible.find(item => item.preview === preferred) ??
+      visible.reduce((largest, item) => item.area > largest.area ? item : largest);
     if (!renderer) {
       try {
-        renderer = studioRenderer(document.createElement("canvas"));
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("aria-hidden", "true");
+        renderer = studioRenderer(canvas);
         renderer.domElement.addEventListener("webglcontextlost", event => {
           event.preventDefault();
           unavailable = true;
@@ -887,71 +969,37 @@ export function mountExperiences(reducedMotion, projectForm) {
         return;
       }
     }
-    const delta = lastFrame ? Math.min((now-lastFrame)/1000, .05) : 1/60;
+    if (active !== next.preview) {
+      if (active) renderer.domElement.replaceWith(active.canvas);
+      next.preview.canvas.replaceWith(renderer.domElement);
+      active = next.preview;
+      lastFrame = 0;
+    }
+
+    const delta = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 1 / 60;
     lastFrame = now;
     const still = reducedMotion.matches;
-    for (const preview of visibility) {
-      const { stage, canvas, context, pointer, easedPointer } = preview;
-      const { clientWidth, clientHeight } = canvas;
-      if (!clientWidth || !clientHeight || !context) continue;
-      const density = Math.min(Math.max(1, devicePixelRatio), 2, Math.sqrt(3100000 / (clientWidth*clientHeight)));
-      const width = Math.round(density * clientWidth);
-      const height = Math.round(density * clientHeight);
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      if (renderer.domElement.width !== width || renderer.domElement.height !== height) renderer.setSize(width, height, false);
-      if (!preview.view) initialize(preview);
-      const { scene, camera, root, veil } = preview.view;
-      const bounds = stage.getBoundingClientRect();
-      const passage = clamp((innerHeight-bounds.top)/(innerHeight+bounds.height), 0, 1);
-      const approach = sin(passage*PI);
-      const desktop = matchMedia("(min-width: 801px)").matches;
-      const subject = desktop && preview.kind === "showcase" ? .70 : desktop && preview.kind !== "contact"
-        ? preview.element.classList.contains("scene-right") ? preview.kind === "pricing" ? .70 : .73 : .29 : .50;
-      const cursorShift = still ? 0 : easedPointer.x*.022+(passage-.5)*.045;
-      const x = subject+cursorShift;
-      if (!still) preview.time += delta;
-      easedPointer.lerp(pointer, 1-Math.exp(-8*delta));
-      preview.easedOrbit = still ? preview.orbit : lerp(preview.easedOrbit, preview.orbit, 1-Math.exp(-12*delta));
-      root.rotation.x = still ? 0 : easedPointer.y*.25 + (passage-.5)*.48;
-      const composed = preview.kind === "pricing" || preview.kind === "studio";
-      const orbit = composed ? clamp(preview.easedOrbit,-.72,.72) : preview.easedOrbit;
-      root.rotation.y = orbit + (still ? 0 : easedPointer.x*.34 + (passage-.5)*(composed?.44:1.02));
-      root.rotation.z = still ? 0 : (passage-.5)*.16;
-      const framing = preview.kind === "pricing" ? clientWidth < 1120 ? 46 : 40 : preview.kind === "contact" ? 35 : 0;
-      camera.fov = Math.max(framing, still ? 36 : 41-approach*12, 31/(width/height));
-      camera.setViewOffset(width, height, (.5-x)*width, composed ? height*.095 : 0, width, height);
-      veil.material.uniforms.time.value = preview.time;
-      veil.material.uniforms.shot.value = still ? .5 : approach;
-      veil.material.uniforms.aspect.value = width/height;
-      veil.material.uniforms.focus.value.set(x,.53);
-      veil.material.uniforms.theme.value = preview.selected;
-      preview.pulse *= still ? .65 : Math.exp(-2.15*delta);
-      preview.update({ selected: preview.selected, time: preview.time, delta, still, pointer: easedPointer, color: projectColor.value,
-        completed: preview.completed, expanded: preview.expanded, pulse: preview.pulse, plan: packageField.selectedIndex, demoStep });
-      camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
-      context.clearRect(0, 0, width, height);
-      context.drawImage(renderer.domElement, 0, 0);
-      stage.classList.add("ready");
-    }
-    if (!still) schedule();
+    // Secondary panels keep a still image so only one WebGL canvas animates.
+    const secondary = visible.find(({preview, area, width, height}) => preview !== active &&
+      area >= Math.min(36_000, width * height * .2) &&
+      (preview.snapshot?.width !== width || preview.snapshot?.height !== height));
+    if (secondary) renderPreview(secondary.preview, secondary.width, secondary.height, delta, still, true);
+    renderPreview(active, next.width, next.height, delta, still);
+    if (!still || secondary) schedule();
   }
 
   const required = Array.from(projectForm.querySelectorAll("[required]"));
   function updateProject() {
     contact.completed = false;
     contact.selected = required.filter(field => field.validity.valid && field.value.trim()).length;
-    schedule();
+    focusPreview(contact);
   }
   projectForm.addEventListener("input", updateProject);
   updateProject();
   return {
     completeProject() {
       contact.completed = true;
-      schedule();
+      focusPreview(contact);
     }
   };
 }

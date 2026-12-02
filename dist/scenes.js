@@ -12,17 +12,18 @@ export function studioRenderer(canvas) {
   return renderer;
 }
 
-export function renderWhileVisible(container, renderer, camera, update, maxPixels = Infinity) {
+export function renderWhileVisible(container, renderer, camera, update, { maxPixels = Infinity, minimumVisibility = 0 } = {}) {
   let visible = false;
   let animation = 0;
   let previous = 0;
 
   function tick(now) {
+    animation = 0;
+    if (!visible || document.hidden) return;
     const delta = previous ? Math.min((now - previous) / 1000, .05) : 1 / 60;
     previous = now;
     update(now / 1000, delta);
     if (visible && !document.hidden) animation = requestAnimationFrame(tick);
-    else animation = 0;
   }
 
   function start() {
@@ -44,9 +45,9 @@ export function renderWhileVisible(container, renderer, camera, update, maxPixel
 
   new ResizeObserver(resize).observe(container);
   new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+    visible = entry.isIntersecting && entry.intersectionRatio >= minimumVisibility;
     start();
-  }).observe(container);
+  }, { threshold: minimumVisibility }).observe(container);
   document.addEventListener("visibilitychange", start);
   resize();
 }
