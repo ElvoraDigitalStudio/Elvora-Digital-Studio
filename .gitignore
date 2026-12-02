@@ -1,5 +1,4 @@
 .transfer/
-index.html
 __pycache__/
 *.blend1
 dist/server/
