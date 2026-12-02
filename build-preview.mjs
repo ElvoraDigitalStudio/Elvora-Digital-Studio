@@ -37,4 +37,4 @@ const result = posters.reduce((source, [path, data]) => source.replace(path, dat
   .replace('<script type="module" src="./main.js"></script>', "")
   .replace('<script type="module" src="./support-client.js"></script>', "")
   .replace("</body>", () => `<script type="module">${script}</script></body>`);
-await writeFile(new URL("./ELVORA-Anteprima.html", import.meta.url), result);
+await writeFile(new URL("./index.html", import.meta.url), result);
