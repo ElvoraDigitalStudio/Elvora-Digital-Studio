@@ -97,9 +97,15 @@ function renderContacts(data) {
   if (!data.contacts.length) contactList.append(element("p", "Nessuna richiesta di contatto."));
   for (const item of data.contacts) {
     const row = element("article", "", "support-row");
-    const reply = element("a", "Rispondi a " + item.email, "support-link");
-    reply.href = "mailto:" + encodeURIComponent(item.email).replace("%40", "@");
-    row.append(element("strong", item.name), element("small", formatStamp(item.created_at)));
+    const reply = element("a", "Rispondi con Proton Mail", "support-link");
+    const recipient = encodeURIComponent(item.email).replace("%40", "@");
+    const subject = encodeURIComponent("La tua richiesta a ELVORA Digital Studio");
+    const mailto = "mailto:" + recipient + "?subject=" + subject;
+    reply.href = "https://mail.proton.me/inbox/#mailto=" + encodeURIComponent(mailto);
+    reply.target = "_blank";
+    reply.rel = "noopener noreferrer";
+    reply.setAttribute("aria-label", "Rispondi a " + item.email + " con Proton Mail");
+    row.append(element("strong", item.name), element("small", formatStamp(item.created_at)), element("small", item.email));
     if (item.plan) row.append(element("small", "Pacchetto: " + item.plan));
     if (item.phone) row.append(element("small", "Telefono: " + item.phone));
     row.append(element("p", item.message), reply);
