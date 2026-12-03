@@ -56,6 +56,7 @@ const english = Object.freeze({
   "Genera un'onda": "Create a wave",
   "Siti dimostrativi.": "Demo websites.",
   "Siti dimostrativi": "Demo websites",
+  "Visita il sito": "Visit website",
   "I siti dimostrativi saranno raccolti qui appena disponibili.": "Demo websites will appear here as soon as they are available.",
   "Pacchetti e prezzi": "Plans and pricing",
   "Quanto costa il tuo progetto?": "How much will your project cost?",

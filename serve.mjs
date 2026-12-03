@@ -10,6 +10,7 @@ const type = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".jpg": "image/jpeg",
   ".glb": "model/gltf-binary",
   ".webp": "image/webp",
   ".png": "image/png",

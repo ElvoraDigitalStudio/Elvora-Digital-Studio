@@ -9,6 +9,7 @@ const types = {
   ".glb": "model/gltf-binary",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".jpg": "image/jpeg",
   ".png": "image/png",
   ".txt": "text/plain; charset=utf-8",
   ".webp": "image/webp"

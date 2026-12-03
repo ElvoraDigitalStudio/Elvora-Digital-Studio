@@ -236,7 +236,7 @@ textarea{resize:vertical}
 .wave-color input::-webkit-color-swatch{border:0;border-radius:50%}
 .wave-color input::-moz-color-swatch{border:0;border-radius:50%}
 .wave-color input:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
-.showcase{position:relative;isolation:isolate;overflow:hidden;padding:clamp(70px,12vw,160px) max(6vw,calc((100vw - 1300px)/2));background:#0b0810}
+.showcase{position:relative;isolation:isolate;overflow:hidden;padding:clamp(70px,12vw,160px) max(6vw,calc((100vw - 1300px)/2));background:#0b0810;padding-block-start:clamp(48px,6vw,96px)}
 .showcase-inner{position:relative;z-index:1}
 .showcase h2{margin-bottom:16px}
 .showcase-empty{max-width:28rem;color:var(--muted)}
@@ -245,7 +245,14 @@ textarea{resize:vertical}
 .showcase::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b0810 0%,rgba(11,8,16,.91) 24%,transparent 84%)}
 .showcase-sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;padding:0;list-style:none;margin:34px 0 0}
 .showcase-sites:not(:has(li)),.showcase-inner:has(.showcase-sites li) .showcase-empty{display:none}
-.showcase-sites a{display:block;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(17,12,25,.82);color:var(--white)}
+.showcase-sites>li{width:100%;max-width:660px}
+.showcase-card{display:block;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:#15101d;color:var(--white);transition:border-color .22s}
+.showcase-card:hover,.showcase-card:focus-visible{border-color:var(--lilac)}
+.showcase-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#eae0cb}
+.showcase-card-copy{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:clamp(14px,2.2vw,24px)}
+.showcase-card h3{margin:0;font-size:clamp(1.13rem,2.2vw,1.58rem)}
+.showcase-card-copy span{color:var(--lilac);font-size:.875rem}
+.showcase-card:is(:hover,:focus-visible) .showcase-card-copy span{text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:700px){.showcase::after{background:linear-gradient(90deg,#0b0810 0%,rgba(11,8,16,.57) 66%,transparent)}}
 #prezzi .prices{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 #prezzi .prices .choice{gap:7px;padding:13px 10px;overflow-wrap:normal;white-space:nowrap}

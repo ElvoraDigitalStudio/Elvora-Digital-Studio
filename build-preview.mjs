@@ -11,10 +11,13 @@ const medusa = await readFile(new URL("assets/elvora-medusa.glb", root));
 const medusaData = `data:model/gltf-binary;base64,${medusa.toString("base64")}`;
 const logoData = `data:image/png;base64,${logo.toString("base64")}`;
 
-const posters = await Promise.all(["mobile", "wide"].map(async size => {
-  const name = `assets/medusa-${size}.webp`;
+const previewImages = await Promise.all([
+  ["assets/medusa-mobile.webp", "image/webp"],
+  ["assets/medusa-wide.webp", "image/webp"],
+  ["assets/cuoio-pelle-demo.jpg", "image/jpeg"],
+].map(async ([name, mimeType]) => {
   const image = await readFile(new URL(name, root));
-  return [`./${name}`, `data:image/webp;base64,${image.toString("base64")}`];
+  return [`./${name}`, `data:${mimeType};base64,${image.toString("base64")}`];
 }));
 const quote = value => JSON.stringify(value).replaceAll("<", "\\u003c");
 const [support, shared, language] = await Promise.all(["support-client.js", "support-shared.js", "language.js"].map(read));
@@ -32,7 +35,7 @@ const shared = sourceUrl(${quote(shared)});
 import(sourceUrl(${quote(appSource)}.replace("./scenes.js", scenes).replace("./ocean.js", ocean).replace("./experiences.js", experiences).replace("./language.js", language).replace("./support-shared.js", shared)));
 import(sourceUrl(${quote(support)}.replace("./support-shared.js", shared).replace("./language.js", language)));
 `;
-const result = posters.reduce((source, [path, data]) => source.replace(path, data), html)
+const result = previewImages.reduce((source, [path, data]) => source.replace(path, data), html)
   .replace('<link rel="stylesheet" href="./style.css">', () => `<style>${css}</style>`)
   .replace('href="./assets/elvora-logo.png"', `href="${logoData}"`)
   .replace('<script type="module" src="./main.js"></script>', "")
