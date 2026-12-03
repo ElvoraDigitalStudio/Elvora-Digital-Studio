@@ -18,7 +18,13 @@ const files = [
   ...(await readdir(new URL("assets/", root))).map(file => `assets/${file}`)
 ].filter(file => Object.hasOwn(types, extname(file))).sort();
 const assets = Object.fromEntries(await Promise.all(files.map(async file => {
-  const content = await readFile(new URL(file, root));
+  let content = await readFile(new URL(file, root));
+  if (file === "index.html") {
+    const html = content.toString("utf8");
+    const hosted = html.replace('<html lang="it">', '<html lang="it" data-contact-api>');
+    if (hosted === html) throw new Error("Unable to mark the form as supported on the Worker");
+    content = Buffer.from(hosted);
+  }
   return [`/${file}`, [types[extname(file)], gzipSync(content, { level: 9 }).toString("base64")]];
 })));
 const adminPage = await readFile(new URL("./worker/gestione.html", import.meta.url), "utf8");

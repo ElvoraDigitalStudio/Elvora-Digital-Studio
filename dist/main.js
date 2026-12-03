@@ -1,4 +1,4 @@
-import { bindText } from "./language.js";
+import { bindAttribute, bindText, language } from "./language.js";
 import { api, retryKey, withButton } from "./support-shared.js";
 import { createLaptop } from "./scenes.js";
 import { createOcean } from "./ocean.js";
@@ -268,10 +268,16 @@ const experiences = mountExperiences(reducedMotion, projectForm);
 const projectSubmit = document.querySelector("#project-submit");
 const projectLive = document.querySelector("#project-live");
 const projectStatus = document.querySelector("#project-status");
-const onSite = location.protocol === "https:" || location.protocol === "http:";
+const onSite = document.documentElement.hasAttribute("data-contact-api");
 const contactKey = retryKey();
+projectForm.hidden = !onSite;
 projectSubmit.hidden = !onSite;
-projectLive.hidden = onSite;
+document.querySelector("#project-options").hidden = onSite;
+const formUrl = new URL(projectLive.href);
+bindAttribute(projectLive, "href", () => {
+  formUrl.searchParams.set("lang", language);
+  return formUrl.href;
+});
 
 projectForm.addEventListener("submit", event => {
   event.preventDefault();

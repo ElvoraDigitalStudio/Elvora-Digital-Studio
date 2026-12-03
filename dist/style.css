@@ -295,7 +295,7 @@ textarea{resize:vertical}
   min-height:clamp(180px,49vw,310px);border:0;border-radius:0;box-shadow:none;background:none;
   mask-image:radial-gradient(ellipse 66% 72% at 50% 49%,#000 38%,transparent 99%)
 }
-.contact.scene-section form{
+.contact.scene-section :is(form,.contact-options){
   pointer-events:auto;padding:clamp(20px,3vw,39px);border:1px solid rgba(180,154,245,.25);border-radius:28px;
   background:radial-gradient(ellipse 280px 245px at var(--form-light-x,12%) var(--form-light-y,0%),rgba(128,84,233,.17),transparent 90%),#131119;
   box-shadow:inset 0 1px 0 rgba(245,245,247,.04),0 24px 70px rgba(0,0,0,.24)
@@ -305,6 +305,7 @@ textarea{resize:vertical}
 .contact.scene-section form :is(input,textarea)::placeholder{color:#A49AAF;opacity:1}
 .contact.scene-section form :is(input,textarea,select):focus{outline:2px solid rgba(180,154,245,.85);outline-offset:1px}
 .contact-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.contact-options .form-note{margin:14px 0 0}
 .contact.scene-section form .button{
   min-height:49px;min-width:177px;padding-inline:20px;background:#C8B2FF;color:#171020;
   border-color:#D7C6FF;box-shadow:0 6px 26px rgba(128,84,233,.17)
@@ -352,12 +353,12 @@ textarea{resize:vertical}
   .contact.scene-section>.section-intro{grid-area:heading;justify-self:start;align-self:end}
   .contact.scene-section>.experience-stage{grid-area:visual;position:relative;z-index:auto;inset:auto;min-width:0;height:100%}
   .contact.scene-section .experience-stage::after{display:none}
-  .contact.scene-section form{grid-area:form;justify-self:end;width:min(100%,510px);align-self:center}
+  .contact.scene-section :is(form,.contact-options){grid-area:form;justify-self:end;width:min(100%,510px);align-self:center}
 }
 @media(max-width:800px){
   .contact.scene-section{display:flex;flex-direction:column;align-items:stretch}
   .contact.scene-section .experience-stage{order:1}
-  .contact.scene-section form{padding:18px}
+  .contact.scene-section :is(form,.contact-options){padding:18px}
 }
 @media(max-width:350px){#prezzi .prices .choice{padding-inline:6px}}
 @media(min-width:801px){#servizi .experience-stage .explode-view{right:var(--edge)}}
