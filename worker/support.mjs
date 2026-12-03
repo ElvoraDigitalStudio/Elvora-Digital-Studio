@@ -8,7 +8,8 @@ const identity = request => ({
 });
 
 export function isStaff(user, env) {
-  const allowed = (env.ELVORA_STAFF_EMAILS ?? "").toLowerCase().split(",").map(email => email.trim());
+  const allowed = [env.ELVORA_STAFF_EMAILS, env.ELVORA_ADDITIONAL_STAFF_EMAILS]
+    .filter(Boolean).join(",").toLowerCase().split(",").map(email => email.trim());
   return Boolean(user.id && user.email && allowed.includes(user.email));
 }
 
