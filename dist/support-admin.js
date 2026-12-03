@@ -3,6 +3,7 @@ import { action, api, bookingStatus, element, formatSlot, formatStamp, messageNo
 const byId = id => document.getElementById(id);
 const threadList = byId("staff-threads");
 const bookingList = byId("staff-booking-list");
+const contactList = byId("staff-contact-list");
 const transcript = byId("staff-transcript");
 const composer = byId("staff-composer");
 const input = byId("staff-reply");
@@ -15,13 +16,13 @@ const actions = byId("staff-thread-actions");
 const refreshButton = byId("staff-refresh");
 const base = "/api/gestione";
 const keyFor = retryKey();
-const offsets = { threads: 0, bookings: 0 };
+const offsets = { threads: 0, bookings: 0, contacts: 0 };
 const messages = new Set();
 let tab = "threads";
 let selected;
 let listRequest = 0;
 let threadRequest = 0;
-let threadSignature, bookingSignature;
+let threadSignature, bookingSignature, contactSignature;
 
 function report(message = "") {
   status.hidden = !message;
@@ -88,6 +89,25 @@ function renderBookings(data) {
   pager(byId("staff-booking-pages"), "bookings", data.moreBookings, data.pageSize);
 }
 
+function renderContacts(data) {
+  const signature = JSON.stringify([offsets.contacts, data.contacts, data.moreContacts]);
+  if (signature === contactSignature) return;
+  contactSignature = signature;
+  contactList.replaceChildren();
+  if (!data.contacts.length) contactList.append(element("p", "Nessuna richiesta di contatto."));
+  for (const item of data.contacts) {
+    const row = element("article", "", "support-row");
+    const reply = element("a", "Rispondi a " + item.email, "support-link");
+    reply.href = "mailto:" + encodeURIComponent(item.email).replace("%40", "@");
+    row.append(element("strong", item.name), element("small", formatStamp(item.created_at)));
+    if (item.plan) row.append(element("small", "Pacchetto: " + item.plan));
+    if (item.phone) row.append(element("small", "Telefono: " + item.phone));
+    row.append(element("p", item.message), reply);
+    contactList.append(row);
+  }
+  pager(byId("staff-contact-pages"), "contacts", data.moreContacts, data.pageSize);
+}
+
 async function loadThread(id, { before } = {}) {
   const token = before ? null : ++threadRequest;
   const data = await api(base + "/chat/" + id + (before ? "?before=" + before : ""));
@@ -116,8 +136,13 @@ async function loadThread(id, { before } = {}) {
 async function refresh() {
   const token = ++listRequest;
   try {
+    if (tab === "contacts") {
+      const data = await api(base + "/contatti?offset=" + offsets.contacts);
+      if (token === listRequest) renderContacts(data);
+      return;
+    }
     const [data] = await Promise.all([
-      api(base + "?" + new URLSearchParams(offsets)),
+      api(base + "?" + new URLSearchParams({ threads: offsets.threads, bookings: offsets.bookings })),
       selected && tab === "threads" ? loadThread(selected) : null
     ]);
     if (token !== listRequest) return;
@@ -157,6 +182,7 @@ for (const button of document.querySelectorAll("[data-staff-tab]")) {
     for (const item of document.querySelectorAll("[data-staff-tab]")) item.setAttribute("aria-pressed", String(item === button));
     byId("staff-chats").hidden = tab !== "threads";
     byId("staff-bookings").hidden = tab !== "bookings";
+    byId("staff-contacts").hidden = tab !== "contacts";
     report();
     refresh();
   });

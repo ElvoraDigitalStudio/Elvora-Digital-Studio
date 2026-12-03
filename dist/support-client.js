@@ -51,7 +51,6 @@ let updateThread;
 let updateList;
 let lastQuestion = "";
 let botBusy = false;
-let failedQuestion;
 const history = [];
 const quickQuestions = [...bot.querySelectorAll("[data-support-question]")];
 
@@ -145,7 +144,8 @@ const destinations = {
   inbox: ["Le mie chat", () => openAccount("inbox")],
   booking: ["Vai alle prenotazioni", () => openAccount("booking")],
   prices: ["Vedi i pacchetti", () => jumpTo("prezzi")],
-  services: ["Esplora i servizi", () => jumpTo("servizi")]
+  services: ["Esplora i servizi", () => jumpTo("servizi")],
+  contact: ["Apri il modulo Contattaci", () => jumpTo("contatti")]
 };
 
 function botMessage(text, mine = false, link, translated = false) {
@@ -166,17 +166,33 @@ function syncAssistantButtons() {
   submit.disabled = view === "bot" && botBusy;
 }
 
-async function ask(question, retry = false) {
+const frequentQuestions = [
+  [/\b(pacchett[io]|prezz[io]|costa(?:no)?|pricing|price(?:s)?|plans?|cost)\b/i,
+    "I pacchetti partono da €199 per Essential, €499 per Professional e €899 per Elite. Il preventivo dipende dalle funzionalità del progetto.", "prices"],
+  [/\b(prenot\w*|consulenz[ae]|consultation|book(?:ing)?)\b/i,
+    "Per chiedere una consulenza, scegli data, orario e argomento in Prenotazioni. Il team confermerà la richiesta.", "booking"],
+  [/\b(problema con il sito|issue with the website|quadrato nero|black square|pagina bloccata)\b/i,
+    "Prova a ricaricare la pagina. Se il problema continua, scrivi al team indicando dispositivo, browser e punto in cui succede.", "contact"],
+];
+
+async function ask(question) {
   if (botBusy) return;
-  failedQuestion?.remove();
-  failedQuestion = null;
   lastQuestion = question;
-  if (!retry) botMessage(question, true);
+  botMessage(question, true);
+  const match = frequentQuestions.find(([pattern]) => pattern.test(question));
+  if (match) {
+    botMessage(match[1], false, match[2], true);
+    return;
+  }
   botBusy = true;
   syncAssistantButtons();
   const pending = botMessage("Sto elaborando la risposta…", false, undefined, true);
   try {
-    if (!online) throw new Error("L’assistente AI è disponibile sul sito online.");
+    if (!online) {
+      pending.remove();
+      botMessage("Puoi chiedermi dei prezzi o delle consulenze. Per altre domande, usa il modulo Contattaci sul sito online.", false, "contact", true);
+      return;
+    }
     const result = await api(apiRoot + "/assistente", { message: question, history: history.slice(-6), language });
     history.push({ role: "user", content: question.slice(0, 750) },
       { role: "assistant", content: result.text.slice(0, 750) });
@@ -185,10 +201,9 @@ async function ask(question, retry = false) {
     botMessage(result.text, false, result.action);
   } catch (failure) {
     pending.remove();
-    failedQuestion = botMessage(failure.status === 401 ? "Accedi per continuare oppure passa alla chat con il team." : failure.message,
-      false, "human", true);
-    if (online && failure.status !== 401) failedQuestion.append(uiAction("Riprova", () => ask(question, true), "support-link"));
-    scrollBottom();
+    botMessage(failure.status === 401
+      ? "Per altre domande puoi scrivere al team tramite il modulo Contattaci o accedere alla chat privata."
+      : "L’assistente AI non è disponibile in questo momento. Puoi contattare il team.", false, "contact", true);
   } finally {
     botBusy = false;
     if (view === "bot") syncAssistantButtons();

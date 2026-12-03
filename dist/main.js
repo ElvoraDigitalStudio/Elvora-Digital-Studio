@@ -1,4 +1,5 @@
-import { bindText, t } from "./language.js";
+import { bindText } from "./language.js";
+import { api, retryKey, withButton } from "./support-shared.js";
 import { createLaptop } from "./scenes.js";
 import { createOcean } from "./ocean.js";
 import { mountExperiences } from "./experiences.js";
@@ -264,28 +265,33 @@ projectForm.addEventListener("pointermove", event => {
   projectForm.style.setProperty("--form-light-y", (event.clientY - rect.top) + "px");
 });
 const experiences = mountExperiences(reducedMotion, projectForm);
+const projectSubmit = document.querySelector("#project-submit");
+const projectLive = document.querySelector("#project-live");
+const projectStatus = document.querySelector("#project-status");
+const onSite = location.protocol === "https:" || location.protocol === "http:";
+const contactKey = retryKey();
+projectSubmit.hidden = !onSite;
+projectLive.hidden = onSite;
+
 projectForm.addEventListener("submit", event => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const phone = data.get("telefono").trim();
-  const content = [
-    t("Riepilogo del progetto ELVORA"),
-    "",
-    t("Nome") + ": " + data.get("nome"),
-    "Email: " + data.get("email"),
-    ...(phone ? [t("Telefono") + ": " + phone] : []),
-    t("Pacchetto") + ": " + (data.get("pacchetto") || t("Da definire")),
-    "",
-    t("Progetto"),
-    data.get("progetto"),
-    "",
-  ].join("\n");
-  const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = t("Progetto-ELVORA.txt");
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  bindText(document.querySelector("#project-status"), "Download avviato.");
-  experiences.completeProject();
+  if (!onSite) return;
+  const data = Object.fromEntries(new FormData(projectForm));
+  const request = { name: data.nome.trim(), email: data.email.trim(), phone: data.telefono.trim(),
+    plan: data.pacchetto, message: data.progetto.trim(), website: data.website };
+  withButton(projectSubmit, async () => {
+    bindText(projectStatus, "Invio della richiesta…");
+    const key = contactKey(JSON.stringify(request));
+    const result = await api("/api/contatti", { ...request, key });
+    if (result.ok !== true) throw new Error("Impossibile inviare la richiesta. Riprova tra poco.");
+    contactKey.clear(key);
+    const current = Object.fromEntries(new FormData(projectForm));
+    if (Object.keys(data).every(field => data[field] === current[field])) {
+      projectForm.reset();
+      syncPackage();
+      projectForm.dispatchEvent(new Event("input", { bubbles: true }));
+      experiences.completeProject();
+    }
+    bindText(projectStatus, "Richiesta inviata. Ti risponderemo via email.");
+  }, failure => bindText(projectStatus, failure.message));
 });

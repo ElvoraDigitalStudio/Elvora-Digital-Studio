@@ -4,6 +4,7 @@
   "entries": [
     { "idx": 0, "version": "6", "when": 1796169600000, "tag": "0000_support", "breakpoints": true },
     { "idx": 1, "version": "6", "when": 1796178600000, "tag": "0001_assistant_rate", "breakpoints": true },
-    { "idx": 2, "version": "6", "when": 1796214600000, "tag": "0002_booking_contact", "breakpoints": true }
+    { "idx": 2, "version": "6", "when": 1796214600000, "tag": "0002_booking_contact", "breakpoints": true },
+    { "idx": 3, "version": "6", "when": 1796256000000, "tag": "0003_contact_requests", "breakpoints": true }
   ]
 }

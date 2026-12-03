@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#08080b">
-  <title>Assistenza e prenotazioni · ELVORA</title>
+  <title>Gestionale · ELVORA</title>
   <link rel="icon" href="/assets/elvora-logo.png">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/support-admin.js"></script>
@@ -16,11 +16,12 @@
       <a href="/" class="staff-brand" aria-label="ELVORA, torna al sito">ELVORA</a>
       <a class="support-link" href="/">Torna al sito</a>
     </header>
-    <h1>Assistenza e prenotazioni</h1>
+    <h1>Gestionale ELVORA</h1>
     <div class="staff-toolbar">
       <nav class="support-nav" aria-label="Sezioni del gestionale">
         <button type="button" data-staff-tab="threads" aria-pressed="true">Chat clienti</button>
         <button type="button" data-staff-tab="bookings" aria-pressed="false">Prenotazioni</button>
+        <button type="button" data-staff-tab="contacts" aria-pressed="false">Contatti</button>
       </nav>
       <button id="staff-refresh" class="support-link" type="button">Aggiorna ora</button>
     </div>
@@ -51,6 +52,11 @@
       <p>Orari in ora italiana.</p>
       <div id="staff-booking-list"></div>
       <div id="staff-booking-pages" class="support-actions"></div>
+    </section>
+    <section id="staff-contacts" class="staff-card" aria-label="Contatti" hidden>
+      <h2>Richieste dal modulo Contattaci</h2>
+      <div id="staff-contact-list"></div>
+      <div id="staff-contact-pages" class="support-actions"></div>
     </section>
   </main>
 </body>

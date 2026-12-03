@@ -12,7 +12,7 @@ Professional parte da €499: include Essential, fino a 8 pagine, design persona
 Elite parte da €899: include Professional, e-commerce, percorso d'acquisto e integrazioni su misura.
 I prezzi sono di partenza. Ogni preventivo dipende dalle funzionalità.
 Per una consulenza la persona sceglie una data, un'ora italiana e un argomento. Il team conferma dopo la richiesta. Lo stato si vede in Prenotazioni.
-Il modulo Contattaci scarica un riepilogo sul dispositivo. Per scrivere al team si usa la chat privata. L'accesso ChatGPT collega chat e prenotazioni alla persona.
+Il modulo Contattaci invia una richiesta allo studio. Il team può rispondere all'indirizzo email indicato. L'accesso ChatGPT collega chat private e prenotazioni alla persona.
 In apertura scorri per aprire il portatile e raggiungere la medusa. Se una scena resta vuota, prova a ricaricare una volta o usa un browser aggiornato. Se il problema resta, chiedi dispositivo, browser e punto in cui accade.
 Per una domanda che richiede disponibilità, fatturazione, scadenze o condizioni specifiche, indirizza al team.
 

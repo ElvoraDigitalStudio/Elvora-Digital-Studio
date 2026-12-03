@@ -4,7 +4,7 @@ import { assets, adminPage } from "./site-content.mjs";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (/^\/(?:api\/(?:supporto|gestione)|gestione)(?:\/|$)/.test(url.pathname)) {
+    if (/^\/(?:api\/(?:supporto|gestione|contatti)|gestione)(?:\/|$)/.test(url.pathname)) {
       return supportRequest(request, env, adminPage);
     }
 

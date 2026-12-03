@@ -44,11 +44,11 @@ function validSlot(slot) {
     [1, 2].some(offset => localFormat(new Date(utc - offset * 3600000)) === slot);
 }
 
-async function payload(request) {
+async function payload(request, limit = 9000) {
   if (!request.headers.get("content-type")?.startsWith("application/json") ||
-      Number(request.headers.get("content-length")) > 9000) return null;
+      Number(request.headers.get("content-length")) > limit) return null;
   const body = await request.text();
-  if (body.length > 9000) return null;
+  if (body.length > limit) return null;
   try { return JSON.parse(body); } catch { return null; }
 }
 
@@ -190,6 +190,39 @@ async function bookingRoute(db, user, staff, id, body, now) {
   return error("La richiesta è stata aggiornata oppure l’orario è già occupato.", 409);
 }
 
+async function sendContact(db, body, now) {
+  const name = text(body.name, 100);
+  const email = text(body.email, 254).toLowerCase();
+  const phone = text(body.phone, 32);
+  const message = text(body.message, 3000);
+  const plan = body.plan;
+  if (!name || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email) || !message ||
+      !["", "Essential", "Professional", "Elite"].includes(plan) ||
+      (body.phone !== "" && (!/^\+?[0-9 (.)-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))) ||
+      !uuid.test(String(body.key)) || body.website !== "") {
+    return error("Controlla i dati del modulo e riprova.", 400);
+  }
+  const result = await db.prepare(
+    "INSERT OR IGNORE INTO contact_requests (id, name, email, phone, plan, message, created_at) " +
+    "SELECT ?, ?, ?, ?, ?, ?, ? WHERE " +
+    "(SELECT COUNT(*) FROM contact_requests WHERE email = ? AND created_at >= ?) < 5 AND " +
+    "(SELECT COUNT(*) FROM contact_requests WHERE created_at >= ?) < 120"
+  ).bind(body.key, name, email, phone, plan, message, now, email, now - 3600000, now - 3600000).run();
+  if (result.meta.changes) return json({ ok: true }, 201);
+  const previous = await db.prepare(
+    "SELECT id FROM contact_requests WHERE id = ? AND name = ? AND email = ? AND phone = ? AND plan = ? AND message = ?"
+  ).bind(body.key, name, email, phone, plan, message).first();
+  return previous ? json({ ok: true }) : error("Troppe richieste. Riprova più tardi.", 429);
+}
+
+async function contactInbox(db, url) {
+  const offset = Math.min(30000, Math.max(0, Number.parseInt(url.searchParams.get("offset"), 10) || 0));
+  const { results } = await db.prepare(
+    "SELECT id, name, email, phone, plan, message, created_at FROM contact_requests ORDER BY created_at DESC, id LIMIT ? OFFSET ?"
+  ).bind(pageSize + 1, offset).all();
+  return json({ contacts: results.slice(0, pageSize), moreContacts: results.length > pageSize, pageSize });
+}
+
 export async function supportRequest(request, env, adminPage) {
   const url = new URL(request.url);
   const user = identity(request);
@@ -201,21 +234,25 @@ export async function supportRequest(request, env, adminPage) {
     if (!staff) return new Response("Area riservata ai gestori di ELVORA.", { status: 403, headers: { "Cache-Control": "no-store" } });
     return new Response(adminPage, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
-  if (!user.id || !user.email) return error(authRequired, 401);
+  const publicContact = url.pathname === "/api/contatti";
+  if (!publicContact && (!user.id || !user.email)) return error(authRequired, 401);
+  if (publicContact && request.method !== "POST") return error("Metodo non consentito.", 405);
   if (staffApi && !staff) return error("Area riservata ai gestori.", 403);
   if (!env.DB) return error("Servizio temporaneamente non disponibile.", 503);
   if (!["GET", "POST"].includes(request.method)) return error("Metodo non consentito.", 405);
   let body;
   if (request.method === "POST") {
     if (request.headers.get("origin") !== url.origin) return error("Richiesta non autorizzata.", 403);
-    body = await payload(request);
+    body = await payload(request, publicContact ? 22000 : undefined);
     if (!body || typeof body !== "object" || Array.isArray(body)) return error("Richiesta non valida.", 400);
   }
-  const route = url.pathname.replace(/^\/api\/(?:supporto|gestione)/, "");
+  const route = url.pathname.replace(/^\/api\/(?:supporto|gestione|contatti)/, "");
   const [, collection, id, extra] = route.split("/");
   if (extra || (id && !uuid.test(id))) return error(notFound, 404);
   const now = Date.now();
   try {
+    if (publicContact) return await sendContact(env.DB, body, now);
+    if (staffApi && collection === "contatti" && !id && request.method === "GET") return await contactInbox(env.DB, url);
     if (!staffApi && collection === "assistente" && !id && request.method === "POST") {
       return await answerAssistant(env, user.id, body, now);
     }

@@ -166,13 +166,14 @@
       <div class="section-intro">
         <p class="eyebrow">Contattaci</p>
         <h2>Diamo forma<br> <em>alla tua idea.</em></h2>
-        <p>Raccontaci cosa vuoi realizzare e scarica il riepilogo del tuo progetto.</p>
+        <p>Raccontaci cosa vuoi realizzare. Ti risponderemo all’indirizzo email che indichi.</p>
         <button class="button outline" type="button" id="book-consultation" hidden>Prenota una consulenza</button>
       </div>
       <div class="experience-stage" aria-hidden="true"><canvas></canvas></div>
-      <form id="project-form">
-        <div class="form-pair"><label>Nome<input name="nome" autocomplete="name" placeholder="Il tuo nome" required></label><label>Email<input name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required></label></div>
-        <label>Telefono <span class="field-optional">(facoltativo)</span><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567"></label>
+      <form id="project-form" method="post" action="/api/contatti">
+        <div hidden><label>Sito web<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <div class="form-pair"><label>Nome<input name="nome" maxlength="100" autocomplete="name" placeholder="Il tuo nome" required></label><label>Email<input name="email" maxlength="254" type="email" autocomplete="email" placeholder="nome@esempio.it" required></label></div>
+        <label>Telefono <span class="field-optional">(facoltativo)</span><input name="telefono" maxlength="32" type="tel" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567"></label>
         <div class="package-picker">
           <label for="contact-package" id="contact-package-label">Pacchetto di interesse</label>
           <select name="pacchetto" id="contact-package"><option value="">Da definire</option><option value="Essential">Essential</option><option value="Professional">Professional</option><option value="Elite">Elite</option></select>
@@ -181,9 +182,10 @@
           </button>
           <div class="package-options" id="package-options" role="listbox" aria-labelledby="contact-package-label" hidden></div>
         </div>
-        <label>Cosa vorresti realizzare?<textarea name="progetto" rows="4" placeholder="Parlaci della tua attività e di cosa vorresti ottenere." required></textarea></label>
+        <label>Cosa vorresti realizzare?<textarea name="progetto" maxlength="3000" rows="4" placeholder="Parlaci della tua attività e di cosa vorresti ottenere." required></textarea></label>
         <div class="contact-action">
-          <button class="button primary" type="submit">Scarica il riepilogo</button>
+          <button class="button primary" type="submit" id="project-submit" hidden>Invia la richiesta</button>
+          <a class="button outline" id="project-live" href="https://elvora-digital-studio.flaviapia2003.chatgpt.site/#contatti">Apri il modulo sul sito online</a>
           <p class="form-note" id="project-status" role="status"></p>
         </div>
       </form>

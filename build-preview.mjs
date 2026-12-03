@@ -28,8 +28,8 @@ const three = sourceUrl(${quote(three)}.replaceAll("./three.core.min.js", core))
 const scenes = sourceUrl(${quote(scenes)}.replace("./assets/three.module.min.js", three));
 const ocean = sourceUrl(${quote(oceanSource)}.replace("./assets/three.module.min.js", three).replace("./scenes.js", scenes));
 const experiences = sourceUrl(${quote(experiences)}.replace("./assets/three.module.min.js", three).replace("./scenes.js", scenes).replace("./language.js", language));
-import(sourceUrl(${quote(appSource)}.replace("./scenes.js", scenes).replace("./ocean.js", ocean).replace("./experiences.js", experiences).replace("./language.js", language)));
 const shared = sourceUrl(${quote(shared)});
+import(sourceUrl(${quote(appSource)}.replace("./scenes.js", scenes).replace("./ocean.js", ocean).replace("./experiences.js", experiences).replace("./language.js", language).replace("./support-shared.js", shared)));
 import(sourceUrl(${quote(support)}.replace("./support-shared.js", shared).replace("./language.js", language)));
 `;
 const result = posters.reduce((source, [path, data]) => source.replace(path, data), html)
