@@ -1,5 +1,7 @@
 import { answerAssistant } from "./assistant.mjs";
 
+export const githubPagesOrigin = "https://elvoradigitalstudio.github.io";
+
 const identity = request => ({
   id: request.headers.get("oai-authenticated-user-id"),
   email: request.headers.get("oai-authenticated-user-email")?.trim().toLowerCase()
@@ -242,7 +244,10 @@ export async function supportRequest(request, env, adminPage) {
   if (!["GET", "POST"].includes(request.method)) return error("Metodo non consentito.", 405);
   let body;
   if (request.method === "POST") {
-    if (request.headers.get("origin") !== url.origin) return error("Richiesta non autorizzata.", 403);
+    const origin = request.headers.get("origin");
+    if (origin !== url.origin && !(publicContact && origin === githubPagesOrigin)) {
+      return error("Richiesta non autorizzata.", 403);
+    }
     body = await payload(request, publicContact ? 22000 : undefined);
     if (!body || typeof body !== "object" || Array.isArray(body)) return error("Richiesta non valida.", 400);
   }

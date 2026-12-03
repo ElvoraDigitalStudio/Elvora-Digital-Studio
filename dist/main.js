@@ -1,4 +1,4 @@
-import { bindAttribute, bindText, language } from "./language.js";
+import { bindText } from "./language.js";
 import { api, retryKey, withButton } from "./support-shared.js";
 import { createLaptop } from "./scenes.js";
 import { createOcean } from "./ocean.js";
@@ -266,29 +266,25 @@ projectForm.addEventListener("pointermove", event => {
 });
 const experiences = mountExperiences(reducedMotion, projectForm);
 const projectSubmit = document.querySelector("#project-submit");
-const projectLive = document.querySelector("#project-live");
 const projectStatus = document.querySelector("#project-status");
-const onSite = document.documentElement.hasAttribute("data-contact-api");
+const onGitHubPages = location.origin === "https://elvoradigitalstudio.github.io";
+const contactEndpoint = document.documentElement.hasAttribute("data-contact-api") ? "/api/contatti"
+  : onGitHubPages ? "https://elvora-digital-studio.flaviapia2003.chatgpt.site/api/contatti" : null;
 const contactKey = retryKey();
-projectForm.hidden = !onSite;
-projectSubmit.hidden = !onSite;
-document.querySelector("#project-options").hidden = onSite;
-const formUrl = new URL(projectLive.href);
-bindAttribute(projectLive, "href", () => {
-  formUrl.searchParams.set("lang", language);
-  return formUrl.href;
-});
+projectForm.hidden = !contactEndpoint;
+projectSubmit.hidden = !contactEndpoint;
+document.querySelector("#project-options").hidden = Boolean(contactEndpoint);
 
 projectForm.addEventListener("submit", event => {
   event.preventDefault();
-  if (!onSite) return;
+  if (!contactEndpoint) return;
   const data = Object.fromEntries(new FormData(projectForm));
   const request = { name: data.nome.trim(), email: data.email.trim(), phone: data.telefono.trim(),
     plan: data.pacchetto, message: data.progetto.trim(), website: data.website };
   withButton(projectSubmit, async () => {
     bindText(projectStatus, "Invio della richiesta…");
     const key = contactKey(JSON.stringify(request));
-    const result = await api("/api/contatti", { ...request, key });
+    const result = await api(contactEndpoint, { ...request, key });
     if (result.ok !== true) throw new Error("Impossibile inviare la richiesta. Riprova tra poco.");
     contactKey.clear(key);
     const current = Object.fromEntries(new FormData(projectForm));

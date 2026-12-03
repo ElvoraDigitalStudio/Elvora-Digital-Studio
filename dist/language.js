@@ -1,10 +1,7 @@
 const english = Object.freeze({
   "Raccontaci cosa vuoi realizzare. Ti risponderemo all’indirizzo email che indichi.": "Tell us what you want to build. We’ll reply to the email address you provide.",
   "Invia la richiesta": "Send your request",
-  "Apri il modulo sul sito online": "Open the form on the live site",
-  "Apri il modulo sul sito ELVORA oppure scrivi direttamente allo studio.": "Open the form on the ELVORA website or email the studio directly.",
-  "Scrivici via email": "Email us",
-  "Per accedere al modulo su Sites potrebbe essere richiesto l’accesso con ChatGPT.": "You may need to sign in with ChatGPT to open the form on Sites.",
+  "L’invio delle richieste è disponibile sul sito pubblicato.": "You can submit a request on the published website.",
   "Richiesta inviata. Ti risponderemo via email.": "Request sent. We’ll reply by email.",
   "Controlla i dati del modulo e riprova.": "Check the form details and try again.",
   "Troppe richieste. Riprova più tardi.": "Too many requests. Please try again later.",

@@ -1,10 +1,26 @@
-import { supportRequest } from "./support.mjs";
+import { githubPagesOrigin, supportRequest } from "./support.mjs";
 import { assets, adminPage } from "./site-content.mjs";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (/^\/(?:api\/(?:supporto|gestione|contatti)|gestione)(?:\/|$)/.test(url.pathname)) {
+    if (url.pathname === "/api/contatti") {
+      const fromGitHubPages = request.headers.get("Origin") === githubPagesOrigin;
+      const headers = new Headers({ Vary: "Origin", "Cache-Control": "no-store" });
+      if (fromGitHubPages) headers.set("Access-Control-Allow-Origin", githubPagesOrigin);
+      if (request.method === "OPTIONS") {
+        if (!fromGitHubPages || request.headers.get("Access-Control-Request-Method") !== "POST") {
+          return new Response(null, { status: 403, headers });
+        }
+        headers.set("Access-Control-Allow-Methods", "POST");
+        headers.set("Access-Control-Allow-Headers", "Content-Type");
+        return new Response(null, { status: 204, headers });
+      }
+      const response = await supportRequest(request, env, adminPage);
+      for (const [name, value] of headers) response.headers.set(name, value);
+      return response;
+    }
+    if (/^\/(?:api\/(?:supporto|gestione)|gestione)(?:\/|$)/.test(url.pathname)) {
       return supportRequest(request, env, adminPage);
     }
 

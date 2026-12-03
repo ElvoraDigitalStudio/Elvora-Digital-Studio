@@ -305,7 +305,6 @@ textarea{resize:vertical}
 .contact.scene-section form :is(input,textarea)::placeholder{color:#A49AAF;opacity:1}
 .contact.scene-section form :is(input,textarea,select):focus{outline:2px solid rgba(180,154,245,.85);outline-offset:1px}
 .contact-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.contact-options .form-note{margin:14px 0 0}
 .contact.scene-section form .button{
   min-height:49px;min-width:177px;padding-inline:20px;background:#C8B2FF;color:#171020;
   border-color:#D7C6FF;box-shadow:0 6px 26px rgba(128,84,233,.17)
