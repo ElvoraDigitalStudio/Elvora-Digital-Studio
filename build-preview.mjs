@@ -15,6 +15,7 @@ const previewImages = await Promise.all([
   ["assets/medusa-mobile.webp", "image/webp"],
   ["assets/medusa-wide.webp", "image/webp"],
   ["assets/cuoio-pelle-demo.jpg", "image/jpeg"],
+  ["assets/unethical-roleplay-demo.jpg", "image/jpeg"],
 ].map(async ([name, mimeType]) => {
   const image = await readFile(new URL(name, root));
   return [`./${name}`, `data:${mimeType};base64,${image.toString("base64")}`];
