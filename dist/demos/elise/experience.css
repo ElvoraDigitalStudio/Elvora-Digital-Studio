@@ -1,0 +1,70 @@
+/* ÉLISE V2 — immersive gallery, editorial cards and virtual tour */
+#galleria .globe-layout{position:relative;overflow:hidden;gap:14px!important;background:radial-gradient(ellipse at 50% 56%,#e3d8c55e,transparent 66%);padding:35px 0 65px}
+#photo-globe{width:min(100%,840px,80vh);max-width:none;aspect-ratio:1.05;isolation:isolate;perspective:none;overflow:visible;touch-action:pan-y}
+.globe-world{position:absolute;inset:0;transform:none!important;transform-style:flat!important}
+.orbit-halo{position:absolute;left:50%;top:50%;width:82%;height:82%;border:1px solid #9f9b7c33;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) rotate(-18deg) scaleY(.64);box-shadow:0 0 48px #d1bc9250}
+.orbit-halo.second{transform:translate(-50%,-50%) rotate(24deg) scaleY(.76);width:92%;height:92%}
+.globe-tile{left:0;top:0;position:absolute;border-radius:6px;overflow:hidden;backface-visibility:visible;will-change:transform,opacity;box-shadow:0 6px 16px #152a2940;border:1px solid #fcf5e9;transform-origin:center;transition:filter .17s;outline-offset:3px}
+.globe-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.globe-tile:hover,.globe-tile:focus-visible{filter:brightness(1.12)!important;outline:2px solid #c2a16a}
+.orbit-instructions{margin:8px auto 0;color:#667f76;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.immersive-overlay{position:fixed;z-index:1000;inset:0;background:#192e2bd4;backdrop-filter:blur(18px);opacity:0;transition:opacity .42s;display:grid;place-items:center;pointer-events:auto}
+.immersive-overlay.open{opacity:1}
+.immersive-flight{position:fixed;z-index:1001;object-fit:cover;box-shadow:0 20px 70px #0c1d1c80;border-radius:12px;pointer-events:auto;transform-origin:top left}
+.immersive-caption{position:fixed;z-index:1002;left:5vw;right:5vw;bottom:18px;text-align:center;color:#fff6e3;opacity:0;font-size:13px;transition:opacity .25s}
+.immersive-overlay.open .immersive-caption{opacity:1}
+#esperienze{position:relative;background:radial-gradient(ellipse at 65% 46%,#e1d4b869,transparent 72%),#f4eee5}
+.coastal-stage{position:relative;perspective:1200px;min-height:560px;overflow:hidden;margin-top:18px;isolation:isolate;touch-action:pan-y;cursor:grab}
+.coastal-stage:active{cursor:grabbing}
+.coastal-rail{position:absolute;inset:0;display:block;overflow:visible;padding:0;scroll-snap-type:none}
+.coastal-card{position:absolute;top:50%;left:50%;width:clamp(180px,29vw,330px);flex:none;max-width:75vw;transform-origin:center center;will-change:transform,opacity;transition:filter .2s;box-shadow:0 22px 42px #55493845;background:#fffef8;padding:12px 12px 22px;border-radius:2px}
+.coastal-card img{aspect-ratio:4/4.4;object-fit:cover}
+.coastal-card strong{font-size:clamp(22px,2.5vw,32px);line-height:1.05;margin-top:8px;white-space:normal}
+.coastal-card small{font-size:12px}
+.coastal-card:focus-visible{outline:3px solid #b49d73}
+.coastal-controls{align-items:center;justify-content:center;gap:15px;margin-top:0}
+.coastal-progress{font-variant-numeric:tabular-nums;color:#667f76;font-size:11px;letter-spacing:.2em;width:90px;text-align:center}
+.coastal-track-line{position:absolute;top:50%;width:100%;height:1px;background:linear-gradient(90deg,transparent,#bca78455,transparent);z-index:-1}
+.tour-viewport{background:#243d39;cursor:grab;overflow:hidden}
+.tour-viewport canvas{opacity:0;transition:opacity .45s;display:block;width:100%;height:100%;touch-action:none}
+.tour-viewport.ready canvas{opacity:1}
+.tour-hint{z-index:4}
+.tour-cover{position:absolute;inset:0;background-size:cover;background-position:center;z-index:3;pointer-events:none;opacity:1;transform:scale(1);transition:opacity .6s,transform 1.05s cubic-bezier(.14,.68,.22,1)}
+.tour-cover.entered{opacity:0;transform:scale(1.22)}
+.tour-loading{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:1;transition:opacity .25s}
+.tour-loading.hide{opacity:0}
+.tour-loading span{border:1px solid #fff6;border-radius:40px;padding:10px 16px;background:#233b37bc;color:#fff9ed;font-size:12px;backdrop-filter:blur(10px);letter-spacing:.06em}
+.tour-transition{position:fixed;inset:0;z-index:9999;background:#1d302d;pointer-events:none;opacity:0}
+.tour-hotspot{position:absolute;z-index:5;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:9px 14px;background:#263d3bba;backdrop-filter:blur(9px);border:1px solid #fff9;border-radius:80px;color:#fff7df;font-size:12px;box-shadow:0 4px 16px #13221d60;white-space:nowrap}
+.tour-hotspot::before{content:"↗";border-radius:50%;background:#dfc392;color:#213631;font-size:17px;width:26px;height:26px;display:grid;place-items:center}
+.tour-hotspot:hover{background:#d8bc88;color:#253b39}
+.tour-status{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#dfc392;white-space:nowrap}
+.tour-nav button{display:flex;align-items:center;gap:7px}.tour-nav img{width:32px;height:26px;object-fit:cover;border-radius:5px}
+.tour-angle{position:absolute;top:14px;right:14px;z-index:5;border-radius:80px;background:#243d39bd;color:white;padding:9px 12px;font-size:11px;letter-spacing:.1em}
+.tour-fallback{z-index:7}
+@media(max-width:640px){#galleria .globe-layout{padding:10px 0 28px}#photo-globe{width:100%;aspect-ratio:1.02}.coastal-stage{min-height:390px}.coastal-card{width:clamp(178px,56vw,255px);padding:9px 9px 18px}.coastal-card strong{font-size:24px}.coastal-card small{font-size:10px}.tour-nav img{display:none}.tour-status{display:none}.tour-hotspot{font-size:10px;padding:6px 8px}.tour-hotspot::before{width:22px;height:22px}.tour-angle{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.immersive-overlay,.immersive-caption,.tour-cover,.tour-viewport canvas,.tour-loading{transition:none}}
+.tour-hotspot[hidden]{display:none!important}
+#tour-dialog{max-width:100%;max-height:100%;height:100%;width:100%;margin:0}#tour-dialog .tour-viewport{min-height:0}
+
+
+
+/* Continuous textile border: one uninterrupted background for each light chapter. */
+@media(min-width:1024px){
+ .elise-frame-group{--frame-width:clamp(46px,5.2vw,94px);padding-inline:var(--frame-width);background-color:#e1d4bd;background-image:url('immagini/embroidery-tile.jpg'),url('immagini/embroidery-tile.jpg');background-position:left top,right top;background-repeat:repeat-y,repeat-y;background-size:var(--frame-width) calc(var(--frame-width)*2.45),var(--frame-width) calc(var(--frame-width)*2.45);display:flow-root}
+ .elise-frame-group>section{min-width:0}
+ .elise-frame-group>.bg-ivory{background-color:#faf7f0}
+ .elise-frame-group>.bg-sand-light{background-color:#f7f2ea}
+ #esperienze{background-color:#f7f2ea}
+}
+@media(min-width:768px) and (max-width:1023px){.elise-frame-group{border-inline:12px solid #cfbc98}}
+
+.elise-frame-group > div.bg-ivory > svg > path{fill:#f7f2ea}
+
+/* Full-bleed hero transition; no exposed sliver of photograph at either edge. */
+#hero-divider{position:absolute;left:0!important;right:0!important;bottom:-2px!important;width:100%!important;height:clamp(42px,5vw,76px);margin:0;z-index:30;pointer-events:none;line-height:0}
+#hero-divider svg{display:block;position:relative;width:100%!important;height:100%!important;max-width:none;overflow:visible}
+#top + .elise-frame-group{position:relative}
+@media(min-width:768px){#top + .elise-frame-group::before{content:'';position:absolute;left:0;right:0;top:0;height:47px;background:linear-gradient(to bottom,#faf7f0 0%,#faf7f0b0 22%,#faf7f000 100%);z-index:2;pointer-events:none}}
+/* Clean galleries: controls available through drag and keyboard; no visible arrows or helper rows. */
+.orbital-controls,.globe-controls,.orbit-instructions,.coastal-controls{display:none!important}

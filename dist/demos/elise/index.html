@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Élise — Boutique Stay | ELVORA Demo</title>
+  <meta name="description" content="Élise — Boutique Stay. Progetto dimostrativo di ELVORA Digital Studio, ispirato alla Costiera Amalfitana.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#263D3B">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="layout.css">
+  <!-- Three.js for Interactive 3D Sky & Day-to-Night Scroll Atmosphere -->
+  
+  
+
+  <style>
+    :root {
+      --navy: #263D3B;
+      --turquoise: #A4B8AD;
+      --gold: #D8BC88;
+      --sand: #E7DDCD;
+      --ivory: #FAF7F0;
+    }
+
+    body {
+      background-color: var(--ivory);
+      color: var(--navy);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--ivory);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4B49A;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--navy);
+    }
+
+    /* Gold brushstroke underline */
+    .gold-brush {
+      position: relative;
+      display: inline-block;
+    }
+    .gold-brush::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -10px;
+      width: 68%;
+      height: 8px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' fill='none'%3E%3Cpath d='M3 10.5C58 4.2 145 2.5 217 8.8' stroke='%23F5CE54' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      pointer-events: none;
+    }
+
+    /* Linen Curtain Sway Animation */
+    @keyframes curtainSwayLeft {
+      0%, 100% { transform: skewX(0deg) scaleX(1) translateX(0); }
+      50% { transform: skewX(1.8deg) scaleX(1.03) translateX(6px); }
+    }
+    @keyframes curtainSwayRight {
+      0%, 100% { transform: skewX(0deg) scaleX(1) translateX(0); }
+      50% { transform: skewX(-2deg) scaleX(1.03) translateX(-7px); }
+    }
+    .animate-curtain-left {
+      transform-origin: top left;
+      animation: curtainSwayLeft 9s ease-in-out infinite;
+    }
+    .animate-curtain-right {
+      transform-origin: top right;
+      animation: curtainSwayRight 10.5s ease-in-out infinite;
+    }
+
+    /* Sailboat Drift */
+    @keyframes sailboatGlide {
+      0% { transform: translateX(0px) translateY(0px) rotate(0deg); }
+      25% { transform: translateX(14px) translateY(-1.5px) rotate(0.6deg); }
+      50% { transform: translateX(28px) translateY(0.5px) rotate(-0.4deg); }
+      75% { transform: translateX(14px) translateY(-1px) rotate(0.4deg); }
+      100% { transform: translateX(0px) translateY(0px) rotate(0deg); }
+    }
+    .animate-sailboat {
+      animation: sailboatGlide 26s ease-in-out infinite;
+    }
+
+    /* Lemon Branch Breeze */
+    @keyframes leafBreeze {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(2.2deg); }
+    }
+    .animate-breeze {
+      transform-origin: bottom left;
+      animation: leafBreeze 7s ease-in-out infinite;
+    }
+
+    /* Twinkling Stars in Night Mode */
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 0.95; transform: scale(1.15); }
+    }
+    .star-twinkle {
+      animation: starTwinkle 4s ease-in-out infinite;
+    }
+
+    /* Orbital Carousel 3D Stage */
+    .orbital-stage {
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+    .orbital-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .orbital-card:active {
+      cursor: grabbing;
+    }
+
+    /* Reveal on Scroll */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Ticket Perforation Notch */
+    .ticket-perforation {
+      background-image: radial-gradient(circle at 0 50%, transparent 12px, #FAF7F0 13px),
+                        radial-gradient(circle at 100% 50%, transparent 12px, #FAF7F0 13px);
+    }
+
+    /* Isometric Map Pin Pulse */
+    @keyframes pinPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pin-pulse {
+      animation: pinPulse 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* Pause offscreen animations */
+    .offscreen-paused * {
+      animation-play-state: paused !important;
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+<style>
+#hero-sky-layer{visibility:hidden} #hero-foreground-layer{z-index:1!important} #hero-stars{z-index:3!important} #top:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,45,.45),transparent 80%);pointer-events:none;z-index:4}
+#photo-globe{position:relative;width:min(100%,900px,82vh);aspect-ratio:1;margin:auto;perspective:1100px;touch-action:pan-y;cursor:grab;isolation:isolate}
+#photo-globe:active{cursor:grabbing}
+.globe-world{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.globe-tile{position:absolute;left:50%;top:50%;width:var(--tile-w);height:var(--tile-h);border-radius:7%;overflow:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.65);padding:0;background:#e7dcc9;box-shadow:0 2px 6px #0e17421a;transform-style:preserve-3d}
+.globe-tile img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.globe-world{transition:scale .65s cubic-bezier(.2,.8,.2,1)}
+#photo-globe.is-preview .globe-world{scale:1.48}
+.globe-flight{position:fixed;z-index:9999;overflow:hidden;border-radius:18px;box-shadow:0 18px 65px #0e174245;pointer-events:auto;cursor:default;object-fit:cover;transition:none;margin:0}
+.globe-flight-close{position:fixed;z-index:10000;width:44px;height:44px;border-radius:50%;background:#0e1742;color:white;border:1px solid #ffffff80;cursor:pointer;box-shadow:0 4px 15px #0003}
+.globe-tile:focus-visible{outline:3px solid #c89d38;outline-offset:2px}
+.globe-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;text-align:center;gap:12px;padding:24px 0 46px}
+#gallery-grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:8px 4px 22px;scrollbar-width:thin}
+#gallery-grid>button{flex:0 0 clamp(245px,30vw,380px);scroll-snap-align:start}
+.globe-layout > div:first-child p{margin-left:auto;margin-right:auto}.globe-layout > div:first-child h2{max-width:900px;margin:10px auto 0} .globe-controls{display:flex;justify-content:center;gap:12px;margin:10px 0 24px}
+.globe-controls button{border:1px solid #b6a88c;border-radius:999px;width:42px;height:42px;background:#faf7f0;color:#0e1742}
+@media(max-width:760px){.globe-layout{grid-template-columns:1fr;gap:10px}#photo-globe{max-width:440px}#gallery-grid>button{flex-basis:78%}}
+@media(prefers-reduced-motion:reduce){.globe-world{transition:none} *{scroll-behavior:auto!important}.reveal-up{opacity:1!important;transform:none!important}}
+</style><style>
+#main-navbar{top:14px;left:clamp(12px,3vw,48px);right:clamp(12px,3vw,48px);max-width:1460px;margin-inline:auto;border:1px solid rgba(255,255,255,.32);border-radius:32px;background:linear-gradient(135deg,rgba(30,47,91,.78),rgba(13,23,56,.64));backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);box-shadow:0 12px 35px rgba(8,17,43,.23),inset 0 1px 1px rgba(255,255,255,.26),inset 0 -1px 1px rgba(255,255,255,.08);transition:background .35s,box-shadow .35s}
+#main-navbar>div:first-child{height:76px;padding-inline:clamp(14px,2vw,32px)}
+#main-navbar nav a{border-radius:999px;transition:background .25s,color .25s;white-space:nowrap}
+#main-navbar nav a:hover{background:rgba(255,255,255,.09)}
+#main-navbar #mobile-drawer{border-radius:0 0 31px 31px;background:rgba(15,25,59,.42);max-height:65vh;overflow:auto}
+#main-navbar #lang-menu{box-shadow:0 12px 35px #0e174240}
+html{scroll-padding-top:110px}
+@media(min-width:1024px) and (max-width:1250px){#main-navbar nav{gap:12px;font-size:13px}#main-navbar>div:first-child{gap:8px}#main-navbar a[href="#prenota"]{padding-inline:12px;font-size:13px}}
+@media(max-width:640px){#main-navbar{top:8px;left:8px;right:8px;border-radius:24px}#main-navbar>div:first-child{height:66px;padding-inline:10px;gap:5px}#main-navbar>div:first-child>a{gap:5px;min-width:0}#main-navbar>div:first-child>a svg{width:32px;height:32px}#main-navbar>div:first-child>a .font-script{font-size:16px;white-space:nowrap}#main-navbar>div:first-child>a .uppercase{font-size:7px;letter-spacing:.08em}#main-navbar>div:first-child>div:last-child{gap:5px}#theme-toggle{gap:2px;padding:3px}#theme-toggle svg{width:12px;height:12px}#lang-btn{padding:5px 7px}#mobile-menu-btn{padding:4px}#main-navbar #mobile-drawer{border-radius:0 0 24px 24px}}
+@supports not (backdrop-filter:blur(1px)){#main-navbar{background:rgba(14,23,66,.95)}}
+</style><style>
+#esperienze article{position:relative;background:#fffdf7;border:1px solid #e6dfd3;border-radius:3px;padding:13px 13px 28px;box-shadow:2px 5px 7px #483d2c15,8px 18px 30px #483d2c20;transition:rotate .45s,translate .45s,box-shadow .45s;rotate:-2deg;translate:0 5px}
+#esperienze article:nth-child(2){rotate:1.7deg;translate:0 17px}
+#esperienze article:nth-child(3){rotate:-1.6deg;translate:0 8px}
+#esperienze article:nth-child(4){rotate:2.3deg;translate:0 15px}
+#esperienze article:hover{rotate:0deg;translate:0 -9px;box-shadow:5px 22px 40px #483d2c30;z-index:2}
+#esperienze article>div:first-child{border-radius:0;height:auto;aspect-ratio:1.12; margin-bottom:20px;background:#e8e2d7;border:1px solid #beb7ab}
+#esperienze article>div:first-child img{filter:saturate(.94) contrast(.97);object-fit:cover}
+#esperienze article>div:first-child>span{border-radius:2px;background:#fdfaf1ed;box-shadow:0 2px 5px #0002;top:9px;left:9px}
+#esperienze article>span{display:block;text-align:center;font-size:1.45rem;line-height:1.15;margin:0 2px 10px}
+#esperienze article>h3{font-size:1.45rem;line-height:1.25;margin:0 4px 13px}
+#esperienze article>p{border-top:1px solid #e7dfd3;padding:10px 4px 0;line-height:1.6}
+@media(max-width:767px){#esperienze article:nth-child(n){rotate:0deg;translate:0 0;max-width:390px;margin-inline:auto;width:100%}}
+@media(prefers-reduced-motion:reduce){#esperienze article{transition:none}}
+</style><style>
+#top{isolation:isolate;background:#10254a;padding-top:110px}
+#hero-foreground-layer{inset:-22px!important;z-index:1!important}
+#hero-foreground-img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+#hero-sky-layer,#three-sky-canvas{display:none!important}
+#hero-sky,#hero-stars{inset:0!important}
+#hero-sky{mix-blend-mode:normal!important}
+#hero-stars{mask-image:linear-gradient(#000 0%,#000 12%,transparent 43%);-webkit-mask-image:linear-gradient(#000 0%,#000 12%,transparent 43%)}
+@media(max-width:640px){#top{padding-top:88px}}
+</style><style>
+#top{height:clamp(620px, min(94vh, 66.67vw), 980px);min-height:0}
+#hero-foreground-layer{inset:0!important;transform:none!important}
+#hero-foreground-img{object-position:center bottom!important;object-fit:cover}
+@media(max-width:640px){#top{height:76vh;min-height:500px}#hero-foreground-img{object-position:72% bottom!important}}
+</style><style>
+#top{height:auto!important;aspect-ratio:1536 / 1024;min-height:0!important;max-height:none!important}
+#hero-foreground-layer{inset:0!important;transform:none!important}
+#hero-foreground-img{object-fit:contain!important;object-position:center!important}
+@media(max-width:640px){#top{aspect-ratio:auto;height:auto!important;min-height:0!important;padding-top:85px;padding-bottom:0;background:#173458}#hero-foreground-layer{position:relative!important;width:100%;aspect-ratio:1536 / 1024;margin-top:16px}#hero-foreground-img{position:absolute;inset:0}#top:after{display:none}}
+</style><style>
+#host-regole{background:linear-gradient(145deg,#faf7ef,#f0e8da 65%,#faf7ef)}
+#host-regole .lg\:col-span-6:first-child>div:first-child{background:#fffdf6;color:#0e1742;border:1px solid #ded2bd;border-radius:4px;box-shadow:5px 12px 32px #493a2220;position:relative;isolation:isolate}
+#host-regole .lg\:col-span-6:first-child>div:first-child:before{content:"";position:absolute;inset:8px;border:1px solid #cbb78b;pointer-events:none;z-index:-1}
+#host-regole [data-i18n="host.eyebrow"]{color:#92702d}
+#host-regole [data-i18n="host.title"],#host-regole [data-i18n="host.role"]{color:#0e1742}
+#host-regole blockquote{color:#52687b}
+#host-regole [data-i18n="host.role"]{opacity:.8}
+#host-regole [data-i18n="host.role"]+p{color:#0e1742}
+#host-regole .border-white\/15{border-color:#dbceb5}
+#host-regole .border-white\/15>div:first-child{display:none}
+#host-regole .border-white\/15>div>p:first-child{font-family:"Caveat","Dancing Script",cursive;font-size:2.8rem;color:#0e1742;line-height:1.1;transform:rotate(-4deg);transform-origin:left center;margin-bottom:8px}
+#host-regole .lg\:col-span-6:first-child>div:nth-child(2){background:transparent;border:0;padding:12px 0}
+#host-regole .grid.sm\:grid-cols-2>div{position:relative;min-height:122px;background:#fffdf7;border:1px solid #decfb2;box-shadow:0 5px 16px #493a2210;padding:20px 18px}
+#host-regole .grid.sm\:grid-cols-2>div:nth-child(-n+2){border-radius:5px;border-bottom:2px dashed #c9b894;padding-bottom:27px}
+#host-regole .grid.sm\:grid-cols-2>div:nth-child(-n+2):after{content:"";position:absolute;bottom:7px;left:18px;width:55px;height:9px;background:repeating-linear-gradient(90deg,#0e1742 0 1px,transparent 1px 3px,#0e1742 3px 5px,transparent 5px 8px);opacity:.35}
+#host-regole .grid.sm\:grid-cols-2>div:nth-child(n+3){border-radius:20px;background:linear-gradient(145deg,#fffdf7,#f7f0e4)}
+#faq-accordion{counter-reset:questions}
+#faq-accordion>div{counter-increment:questions;background:rgba(255,253,247,.85);border:1px solid #dfd5c3;border-radius:12px;transition:border-color .3s,box-shadow .3s}
+#faq-accordion>div:has(button[aria-expanded="true"]){border-left:3px solid #c5a154;box-shadow:0 5px 18px #493a220c}
+#faq-accordion button{justify-content:flex-start}
+#faq-accordion button:before{content:counter(questions,decimal-leading-zero);font:600 12px system-ui;color:#a4864a;min-width:23px;letter-spacing:.08em}
+#faq-accordion .faq-icon{margin-left:auto}
+#faq-accordion .faq-body{overflow:hidden}
+@media(prefers-reduced-motion:reduce){#faq-accordion>div{transition:none}}
+</style><style>
+#host-regole{background:#f1e8d8!important}
+#host-regole .welcome-letter{position:relative;padding:44px 36px;background:#fffdf4!important;color:#152343!important;border:1px solid #cdbb94;border-radius:3px;box-shadow:5px 14px 0 #e4d7bf,8px 20px 30px #1a24451a}
+.welcome-letter:before{content:"";position:absolute;inset:10px;border:1px solid #d9c6a0;pointer-events:none}
+.welcome-letter:after{content:"ÉLISE";position:absolute;right:20px;top:19px;border:2px solid #ae935c;color:#ae935c;border-radius:50%;font:600 9px system-ui;letter-spacing:1px;padding:14px 7px;rotate:12deg}
+#host-regole .welcome-letter h2{color:#152343!important;max-width:88%}
+#host-regole .welcome-letter blockquote{color:#526577!important}
+#host-regole .welcome-letter [data-i18n="host.role"]{color:#41516c!important}
+#host-regole .welcome-letter .welcome-signature{font-family:"Dancing Script",cursive;font-size:40px;color:#152343!important;rotate:-4deg;width:max-content}
+#host-regole .welcome-rules{padding:20px 0;background:transparent!important}
+#host-regole .welcome-tickets>div{background:#fffdf6!important;border:1px solid #d7c6a6;padding:20px;border-radius:4px;box-shadow:0 5px 12px #15234312}
+#host-regole .welcome-tickets>div:nth-child(-n+2){border-bottom:3px dashed #bfa36e;padding-bottom:32px;position:relative}
+#host-regole .welcome-tickets>div:nth-child(-n+2):after{content:"";position:absolute;bottom:8px;left:20px;width:70px;height:12px;background:repeating-linear-gradient(90deg,#26375b 0 2px,transparent 2px 4px,#26375b 4px 5px,transparent 5px 8px)}
+#host-regole .welcome-tickets>div:nth-child(n+3){border-radius:18px}
+#host-regole .welcome-faq{padding:28px;background:#fffdf6;border:1px solid #d7c6a6;border-radius:3px;box-shadow:5px 12px 25px #15234312}
+#host-regole #faq-accordion>div{background:transparent;border:0;border-bottom:1px solid #d7c6a6;border-radius:0}
+#host-regole #faq-accordion>div:has(button[aria-expanded="true"]){background:#f7f0e2;border-left:3px solid #bfa36e}
+@media(max-width:640px){#host-regole .welcome-letter{padding:36px 24px}#host-regole .welcome-faq{padding:18px}}
+</style><style>
+#host-regole{background:radial-gradient(ellipse at 15% 10%,#537e84 0%,transparent 65%),linear-gradient(135deg,#38656e,#274b58 75%,#315962)!important}
+#host-regole .welcome-rules>h3,#host-regole .welcome-rules>[data-i18n="rules.extraNote"]{color:#fff7e7!important}
+#host-regole .welcome-letter,#host-regole .welcome-faq{box-shadow:5px 12px 28px #102c3855}
+#host-regole .welcome-tickets>div{box-shadow:0 6px 18px #102c3833}
+</style><style>
+#prenota{background:radial-gradient(ellipse at 20% 5%,#effaff,#d9e8eb 70%,#c9dce1)!important;overflow:hidden}
+#inquiry-form{background:rgba(255,255,255,.66);border:1px solid #fff9;box-shadow:0 18px 52px #17384b19,inset 0 1px 0 #fff;backdrop-filter:blur(22px);border-radius:28px}
+#inquiry-form input:not([type=checkbox]),#inquiry-form select{background:#ffffff80;border:1px solid #b7ccd5;transition:box-shadow .2s,border-color .2s}
+#inquiry-form input:focus,#inquiry-form select:focus{border-color:#568e9c;box-shadow:0 0 0 4px #568e9c25}
+.booking-pass{position:relative;border-radius:12px!important;background:#fffdf6!important;box-shadow:0 18px 40px #17384b25}
+.booking-seaview{height:120px;overflow:hidden}.booking-seaview img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.booking-pass:after{content:"";display:block;height:13px;margin:0 28px 16px;background:repeating-linear-gradient(90deg,#152343 0 2px,transparent 2px 4px,#152343 4px 7px,transparent 7px 10px);opacity:.5}
+.booking-stage{position:relative}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){
+.booking-stage.booking-ready:not(.booking-entered) #inquiry-form{opacity:0;transform:translateX(-42px);pointer-events:none}
+.booking-stage.booking-ready:not(.booking-entered) .booking-pass-column{transform:translateX(var(--pass-offset,0px))}
+.booking-stage.booking-ready #inquiry-form{transition:opacity .65s .2s,transform .8s .2s cubic-bezier(.2,.8,.2,1)}
+.booking-stage.booking-ready .booking-pass-column{transition:transform .85s cubic-bezier(.2,.8,.2,1)}
+.booking-stage:focus-within #inquiry-form{opacity:1!important;transform:none!important;pointer-events:auto!important}
+}
+</style><style>
+.amenity-marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);padding:12px 0 25px}
+.amenity-track{display:flex;gap:24px;width:max-content;align-items:stretch}
+.amenity-track>.amenity-card{flex:0 0 clamp(250px,29vw,370px);width:clamp(250px,29vw,370px);min-height:205px}
+.amenity-marquee.running .amenity-track{animation:amenity-loop 95s linear infinite}
+.amenity-marquee:hover .amenity-track,.amenity-marquee:focus-within .amenity-track,.amenity-marquee.paused .amenity-track{animation-play-state:paused}
+@keyframes amenity-loop{from{transform:translateX(calc(-50% - 12px))}to{transform:translateX(0)}}
+.amenity-pause{display:block;margin:8px auto 0;padding:8px 16px;border:1px solid #ffffff40;color:#fff;border-radius:999px;font-size:12px}
+@media(prefers-reduced-motion:reduce){.amenity-marquee{overflow:auto;mask-image:none}.amenity-marquee .amenity-track{animation:none!important}.amenity-card[aria-hidden=true]{display:none}}
+</style><style>
+.amenity-marquee{cursor:grab;touch-action:pan-y;user-select:none}
+.amenity-marquee.dragging{cursor:grabbing}
+.amenity-track{will-change:transform;animation:none!important}
+.amenity-marquee:focus-visible{outline:2px solid #68c5da;outline-offset:4px}
+</style>
+<style>
+#main-navbar{background:linear-gradient(110deg,rgba(24,42,74,.38),rgba(45,70,105,.27))!important;backdrop-filter:blur(19px) saturate(145%);-webkit-backdrop-filter:blur(19px) saturate(145%);border:1px solid #ffffff39;box-shadow:0 8px 26px #0e17421f,inset 0 1px 0 #ffffff30}
+#main-navbar>div:first-child>a .font-script{font-size:32px;font-weight:400;letter-spacing:0;white-space:nowrap;font-style:italic;text-transform:none;color:#f5ce54}
+#main-navbar>div:first-child>a>svg{width:48px;height:48px}
+#main-navbar>div:first-child>a{gap:14px}
+@media(max-width:640px){#main-navbar>div:first-child>a .font-script{font-size:20px}#main-navbar>div:first-child>a>svg{width:30px;height:30px}#main-navbar>div:first-child>a{gap:5px}}
+</style><link rel="stylesheet" href="elise.css"><link rel="stylesheet" href="experience.css"></head>
+<body class="bg-ivory text-navy selection:bg-turquoise/30 selection:text-navy">
+
+  <!-- =====================================================================
+       1. ANIMATED NAVIGATION BAR
+  ====================================================================== -->
+  <header id="main-navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-navy/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-3">
+      
+      <!-- Brand Logo (Official Sun & Waves Emblem + Script/Serif Typography) -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none" aria-label="Élise Home"><svg class="w-12 h-12 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#D8BC88" stroke-width="1.65" stroke-linecap="round"><path d="M20 30a12 12 0 0 1 24 0M10 37q11-7 22 0t22 0M10 44q11-7 22 0t22 0"/></g></svg><div class="elise-brand"><span>ÉLISE</span><small>BOUTIQUE STAY</small></div></a>
+
+      <!-- Vertical Divider (Desktop) -->
+      <div class="hidden xl:block h-7 w-px bg-white/15"></div>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-7 text-[15px] font-serif tracking-wide text-ivory/90" aria-label="Menu principale">
+        <a href="#la-casa" data-i18n="nav.apartment" class="hover:text-gold transition-colors py-1">Le suite</a>
+        <a href="#esperienze" data-i18n="nav.experiences" class="hover:text-gold transition-colors py-1">Esperienze</a>
+        <a href="#galleria" data-i18n="nav.gallery" class="hover:text-gold transition-colors py-1">Galleria</a>
+        <a href="#posizione" data-i18n="nav.location" class="hover:text-gold transition-colors py-1">La costa</a>
+        <a href="#contatti" data-i18n="nav.contact" class="hover:text-gold transition-colors py-1">Contatti</a>
+      </nav>
+
+      <!-- Right Controls: Day/Night Switch, Language Dropdown, Check Availability CTA -->
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        
+        <!-- Day / Night Interactive Toggle -->
+        <button hidden style="display:none" id="theme-toggle" type="button" aria-label="Cambia atmosfera giorno o notte" title="Giorno / Notte"
+          class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 transition-all cursor-pointer">
+          <!-- Sun Icon -->
+          <svg id="sun-icon" class="w-4 h-4 text-gold transition-opacity duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <!-- Pill Switch Track -->
+          <span class="relative inline-flex items-center w-9 h-5 rounded-full bg-navy-deep border border-gold/40 p-0.5">
+            <span id="theme-knob" class="w-3.5 h-3.5 rounded-full bg-gold shadow transition-transform duration-500 translate-x-0"></span>
+          </span>
+          <!-- Moon Icon -->
+          <svg id="moon-icon" class="w-4 h-4 text-ivory/50 transition-opacity duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <!-- Language Selector Dropdown (6 Languages: IT, EN, FR, DE, ES, PT) -->
+        <div class="relative" id="lang-dropdown-wrapper">
+          <button id="lang-btn" type="button" aria-expanded="false" aria-haspopup="listbox"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 hover:border-gold/70 bg-navy-light/60 text-ivory text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+            <span id="current-lang-flag" class="text-sm">◎</span>
+            <span id="current-lang-code" class="tracking-wider">IT</span>
+            <svg class="w-3.5 h-3.5 text-ivory/70 transition-transform duration-200" id="lang-chevron" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div id="lang-menu" role="listbox"
+            class="hidden absolute right-0 mt-2.5 w-44 rounded-2xl bg-ivory text-navy shadow-editorial border border-sand py-1.5 z-50 overflow-hidden">
+            <button type="button" data-lang="it" class="lang-option w-full px-4 py-2 text-left text-sm flex items-center justify-between hover:bg-sand/50 transition-colors cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🇮🇹</span> <span class="font-serif text-base">Italiano</span></span>
+              <span class="lang-check text-navy font-bold text-xs">✓</span>
+            </button>
+            <button type="button" data-lang="en" class="lang-option w-full px-4 py-2 text-left text-sm flex items-center justify-between hover:bg-sand/50 transition-colors cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>🇬🇧</span> <span class="font-serif text-base">English</span></span>
+              <span class="lang-check hidden text-navy font-bold text-xs">✓</span>
+            </button>
+            
+            
+            
+            
+          </div>
+        </div>
+
+        <!-- Check Availability CTA Pill -->
+        <a href="#prenota"
+          class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold hover:bg-gold-warm text-navy font-serif font-semibold text-[15px] shadow-gold-glow transition-all duration-300 hover:-translate-y-0.5">
+          <svg class="w-4 h-4 text-navy/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span data-i18n="nav.cta">Simula un soggiorno</span>
+        </a>
+
+        <!-- Mobile Menu Hamburger -->
+        <button id="mobile-menu-btn" type="button" aria-label="Menu" class="lg:hidden p-2 rounded-lg text-ivory hover:bg-white/10">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden lg:hidden bg-navy border-t border-white/10 px-6 py-5 space-y-4">
+      <nav class="flex flex-col space-y-3 font-serif text-xl text-ivory">
+        <a href="#la-casa" data-i18n="nav.apartment" class="mobile-link hover:text-gold py-1">Le suite</a>
+        <a href="#esperienze" data-i18n="nav.experiences" class="mobile-link hover:text-gold py-1">Esperienze</a>
+        <a href="#galleria" data-i18n="nav.gallery" class="mobile-link hover:text-gold py-1">Galleria</a>
+        <a href="#posizione" data-i18n="nav.location" class="mobile-link hover:text-gold py-1">La costa</a>
+        <a href="#contatti" data-i18n="nav.contact" class="mobile-link hover:text-gold py-1">Contatti</a>
+      </nav>
+      <div class="pt-2 border-t border-white/10">
+        <a href="#prenota" class="mobile-link w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gold text-navy font-serif font-semibold text-lg">
+          <span data-i18n="nav.cta">Simula un soggiorno</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- =====================================================================
+       2. CINEMATIC MEDITERRANEAN BALCONY HERO SECTION (REAL LAYERED COMPOSITE)
+  ====================================================================== -->
+  <section id="top" class="relative w-full h-[94vh] min-h-[660px] max-h-[980px] pt-20 overflow-hidden select-none bg-[#5FA3D8]">
+    
+    <!-- LAYER 0: Three.js WebGL Interactive 3D Sky Dome & Stars (Full Viewport Coverage) -->
+    <canvas id="three-sky-canvas" class="absolute inset-0 top-20 w-full h-[calc(100%-5rem)] z-[1] pointer-events-none block"></canvas>
+
+    <!-- LAYER 1: Real Cutout Sky (`immagini/elise3.jpg`) Full Bleed -->
+    <div id="hero-sky-layer" class="absolute -inset-x-6 top-20 bottom-0 z-[2] pointer-events-none will-change-transform">
+      <img id="hero-sky-img"
+        src="immagini/hero.jpg"
+        data-alt-src="immagini/hero.jpg"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.altSrc;}else{this.style.opacity='0';}"
+        alt="Cielo mediterraneo sopra Costiera Amalfitana"
+        style="-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 72%); mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 72%);"
+        class="w-full h-full object-cover object-center" />
+    </div>
+
+    <!-- Full-Viewport Atmospheric Tint (No Boxes, No Cutoffs) -->
+    <div id="hero-sky" class="absolute inset-0 top-20 z-[2] pointer-events-none mix-blend-multiply opacity-0"></div>
+
+    <!-- LAYER 2: Night Stars Across the Entire Sky -->
+    <div id="hero-stars" class="absolute inset-0 top-20 opacity-0 pointer-events-none z-[3]">
+      <svg class="w-full h-full" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice">
+        <circle cx="140" cy="70" r="1.4" fill="#FAF7F0" class="star-twinkle"/>
+        <circle cx="320" cy="110" r="1.2" fill="#D8BC88" class="star-twinkle" style="animation-delay: 1s;"/>
+        <circle cx="490" cy="55" r="1.5" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 2.1s;"/>
+        <circle cx="670" cy="95" r="1.3" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 0.6s;"/>
+        <circle cx="840" cy="60" r="1.4" fill="#D8BC88" class="star-twinkle" style="animation-delay: 1.7s;"/>
+        <circle cx="1010" cy="120" r="1.2" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 2.8s;"/>
+        <circle cx="1180" cy="75" r="1.5" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 0.4s;"/>
+        <circle cx="240" cy="210" r="1.2" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 1.3s;"/>
+        <circle cx="580" cy="195" r="1.4" fill="#D8BC88" class="star-twinkle" style="animation-delay: 2.4s;"/>
+        <circle cx="930" cy="220" r="1.3" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 0.9s;"/>
+        <circle cx="1290" cy="185" r="1.4" fill="#FAF7F0" class="star-twinkle" style="animation-delay: 1.9s;"/>
+      </svg>
+    </div>
+
+    <!-- LAYER 3: Editorial Title Positioned Directly Inside the Open Sky Above the Sea Horizon -->
+    <div class="relative z-[20] max-w-[1360px] mx-auto px-6 sm:px-14 pt-4 sm:pt-7 pointer-events-auto">
+      <div class="max-w-xl">
+        <span data-i18n="hero.badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navy/45 backdrop-blur-md border border-ivory/35 text-ivory text-[11px] uppercase tracking-[0.22em] mb-3">BOUTIQUE STAY · CONCEPT MEDITERRANEO</span>
+        <h1 data-i18n="hero.title" class="font-editorial text-ivory text-4xl sm:text-5xl md:text-[64px] font-normal leading-[1.02] tracking-tight drop-shadow-[0_4px_22px_rgba(14,23,66,0.45)]">L’eleganza ha<br>il profumo del mare.</h1>
+        <!-- Signature Gold Brushstroke -->
+        <div class="w-44 sm:w-60 h-2.5 mt-2 mb-3">
+          <svg viewBox="0 0 260 14" fill="none" class="w-full h-full">
+            <path d="M3 10.5C72 3.8 175 2.5 256 9.2" stroke="#D8BC88" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="text-ivory text-lg mt-3 drop-shadow-lg">Un rifugio immaginario tra cielo e Mediterraneo.</p>
+
+        <!-- Action Buttons -->
+        <div class="mt-4 flex flex-wrap items-center gap-3.5">
+          <a href="#prenota" class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-gold hover:bg-gold-warm text-navy font-serif font-semibold text-base sm:text-lg shadow-gold-glow transition-all duration-300 hover:-translate-y-0.5">
+            <span data-i18n="hero.ctaPrimary">Scopri il soggiorno</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="#la-casa" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-navy/60 hover:bg-navy/85 backdrop-blur-md border border-ivory/35 text-ivory font-serif text-base sm:text-lg transition-all duration-300">
+            <span data-i18n="hero.ctaSecondary">Esplora le suite</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 4: Real Cutout Foreground (`immagini/elise3.jpg` — Mountains, Sea, Beach & Balcony) -->
+    <div id="hero-foreground-layer" class="absolute -inset-x-6 top-20 bottom-0 z-[15] will-change-transform pointer-events-none">
+      <img id="hero-foreground-img"
+        src="immagini/hero.jpg"
+        data-alt-src="immagini/hero.jpg"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.altSrc;}else{this.style.opacity='0';}"
+        alt="Visualizzazione di un boutique stay immaginario"
+        class="w-full h-full object-cover object-center" />
+
+      <!-- Subtle Night Lighting Filter over Sea & Balcony -->
+      <div id="hero-night-overlay" class="absolute inset-0 bg-[#071033]/0 pointer-events-none"></div>
+    </div>
+
+    
+
+    <!-- Real Balcony View Badge -->
+    <p data-i18n="hero.sceneNote" class="absolute bottom-14 right-6 sm:right-12 z-30 text-[11px] text-ivory bg-navy/60 backdrop-blur-sm px-3.5 py-1 rounded-full border border-white/15">ÉLISE · Visual concept</p>
+
+    <!-- Curved Organic Ivory Horizon Divider -->
+    <div id="hero-divider" class="absolute bottom-0 inset-x-0 z-30 pointer-events-none leading-none" aria-hidden="true">
+      <svg class="w-full h-10 sm:h-14" viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path d="M0 43 C360 10 1080 10 1440 43 L1440 72 L0 72 Z" fill="#FAF7F0"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       3. SIGNATURE ORBITAL PHOTO CAROUSEL SECTION (STATIONARY LEFT / 3D ORBIT RIGHT)
+  ====================================================================== -->
+  <div class="elise-frame-group">
+<section id="panoramica" class="relative bg-ivory pt-8 pb-20 sm:py-24 overflow-hidden">
+    <!-- Subtle Mediterranean Paper Texture & Ambient Glow -->
+    <div class="max-w-[1360px] mx-auto px-6 sm:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- LEFT COLUMN: COMPLETELY STATIONARY INTRODUCTION & KEY PROPERTY STATS -->
+        <div class="lg:col-span-5 z-20">
+          <p data-i18n="orbital.eyebrow" class="text-xs uppercase tracking-[0.25em] text-turquoise-deep font-semibold mb-3">ÉLISE · L’ARTE DI RALLENTARE</p>
+          <h2 data-i18n="orbital.headline" class="font-editorial text-navy text-4xl sm:text-5xl lg:text-[54px] font-normal leading-[1.06]">Il Mediterraneo,<br>da vivere.</h2>
+          <!-- Gold Brush Underline -->
+          <div class="w-44 h-3 mt-3 mb-6">
+            <svg viewBox="0 0 200 14" fill="none" class="w-full h-full">
+              <path d="M3 10.5C55 4.2 135 2.5 196 8.8" stroke="#D8BC88" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p data-i18n="orbital.description" class="text-navy/80 text-base sm:text-[17px] leading-relaxed mb-9 max-w-md">Materiali naturali, dettagli essenziali e panorami infiniti. Un boutique stay immaginario dove ogni spazio invita a rallentare.</p>
+
+          <!-- 3 Stationary Key Metrics (Exact Match to Mockup) -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-6 pt-2 border-t border-sand-dark/60 max-w-md">
+            <!-- Stat 1: 75 m² -->
+            <div class="flex flex-col items-center text-center pt-4">
+              <svg class="w-8 h-8 text-gold-warm mb-2.5" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="5" y="5" width="22" height="22" rx="2"/>
+                <path d="M5 15H14V27M19 5V12H27"/>
+              </svg>
+              <span class="font-editorial text-2xl sm:text-[26px] font-semibold text-navy leading-none">Design</span>
+              <span data-i18n="orbital.stat1Label" class="text-xs text-navy/65 mt-1">design</span>
+            </div>
+
+            <!-- Stat 2: 5 ospiti -->
+            <div class="flex flex-col items-center text-center pt-4 border-x border-sand-dark/60 px-2">
+              <svg class="w-8 h-8 text-gold-warm mb-2.5" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="16" cy="11" r="4"/>
+                <path d="M9 25c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5"/>
+                <circle cx="7.5" cy="13" r="2.8"/>
+                <path d="M3.5 24c0-2.5 1.8-4.5 4.2-4.5"/>
+                <circle cx="24.5" cy="13" r="2.8"/>
+                <path d="M28.5 24c0-2.5-1.8-4.5-4.2-4.5"/>
+              </svg>
+              <span data-i18n="orbital.stat2Value" class="font-editorial text-2xl sm:text-[26px] font-semibold text-navy leading-none">Suite</span>
+              <span data-i18n="orbital.stat2Label" class="text-xs text-navy/65 mt-1">private</span>
+            </div>
+
+            <!-- Stat 3: Concept -->
+            <div class="flex flex-col items-center text-center pt-4">
+              <svg class="w-8 h-8 text-gold-warm mb-2.5" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 12c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 6-2.5"/>
+                <path d="M4 18c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 6-2.5"/>
+                <path d="M4 24c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 6-2.5"/>
+              </svg>
+              <span data-i18n="orbital.stat3Value" class="font-editorial text-2xl sm:text-[26px] font-semibold text-navy leading-none">360°</span>
+              <span data-i18n="orbital.stat3Label" class="text-xs text-navy/65 mt-1">tour immersivo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 3D ELLIPTICAL ORBITAL PHOTOGRAPHIC POSTCARDS -->
+        <div class="lg:col-span-7 relative">
+          <div id="orbital-carousel" tabindex="0" class="orbital-stage relative w-full h-[350px] sm:h-[430px] md:h-[460px] flex items-center justify-center touch-pan-y"
+            aria-label="Carosello fotografico interattivo degli ambienti">
+            <!-- Postcards injected & animated via JS at 60 FPS -->
+          </div>
+
+          <!-- Interactive Orbital Controls & Hint -->
+          <div class="orbital-controls mt-3 flex items-center justify-center gap-4 text-xs text-navy/65">
+            <button id="orbital-prev" type="button" aria-label="Foto precedente"
+              class="w-9 h-9 rounded-full border border-sand-dark bg-ivory-pure hover:bg-navy hover:text-ivory flex items-center justify-center transition-colors cursor-pointer">
+              ←
+            </button>
+            <span data-i18n="orbital.hint" class="tracking-wide">Trascina o clicca una cartolina per ingrandire</span>
+            <button id="orbital-next" type="button" aria-label="Foto successiva"
+              class="w-9 h-9 rounded-full border border-sand-dark bg-ivory-pure hover:bg-navy hover:text-ivory flex items-center justify-center transition-colors cursor-pointer">
+              →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Wave Section Divider -->
+  <div class="w-full overflow-hidden leading-none bg-ivory">
+    <svg class="w-full h-8 sm:h-12" viewBox="0 0 1440 48" preserveAspectRatio="none">
+      <path d="M0 24 C240 48 480 0 720 24 C960 48 1200 0 1440 24 L1440 48 L0 48 Z" fill="#F4EEE5"/>
+    </svg>
+  </div>
+
+
+  <!-- =====================================================================
+       4. APARTMENT EXPLORATION (ROOM-BY-ROOM EDITORIAL SHOWCASE)
+  ====================================================================== -->
+  <section id="la-casa" class="bg-sand-light py-20 sm:py-28"><div class="max-w-[1320px] mx-auto px-6 sm:px-12"><div class="reveal-up max-w-3xl mb-14"><span class="text-xs uppercase tracking-[.25em] text-turquoise-deep font-semibold">GLI AMBIENTI · 01 — 04</span><h2 class="font-editorial text-navy text-5xl sm:text-6xl mt-2">Un rifugio, stanza dopo stanza.</h2><p class="text-navy/80 mt-4 text-lg">Una collezione di spazi in pietra naturale, lino e legno. Clicca per entrare nel nostro tour immersivo.</p></div><div class="flex flex-wrap gap-2.5 mb-12" role="tablist"><button type="button" data-room="all" class="room-tab active bg-navy text-ivory px-5 py-2.5 rounded-full text-sm border border-sand-dark">Tutti</button><button type="button" data-room="balcone" class="room-tab bg-ivory text-navy px-5 py-2.5 rounded-full text-sm border border-sand-dark">Terrazza</button><button type="button" data-room="living" class="room-tab bg-ivory text-navy px-5 py-2.5 rounded-full text-sm border border-sand-dark">Living</button><button type="button" data-room="camere" class="room-tab bg-ivory text-navy px-5 py-2.5 rounded-full text-sm border border-sand-dark">Suite</button><button type="button" data-room="bagno" class="room-tab bg-ivory text-navy px-5 py-2.5 rounded-full text-sm border border-sand-dark">Spa</button></div><div id="rooms-grid" class="space-y-16 sm:space-y-24"><article data-category="balcone" class="room-card reveal-up grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"><div class="lg:col-span-7 "><button type="button" data-tour="terrace" class="room-tour-card"><img src="immagini/elise3.jpg" alt="Terrazza panoramica" loading="lazy"><span class="room-enter">◉ &nbsp; ENTRA IN 3D <b>↗</b></span></button></div><div class="lg:col-span-5 space-y-4"><span class="font-serif italic text-2xl text-turquoise-deep">01.</span><h3 class="font-editorial text-4xl text-navy">Terrazza panoramica</h3><p class="text-navy/80">Il tempo si ferma davanti al mare.</p><button data-tour="terrace" class="px-6 py-3 rounded-full bg-navy text-ivory">Esplora in 3D ↗</button></div></article><article data-category="living" class="room-card reveal-up grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"><div class="lg:col-span-7 lg:order-2"><button type="button" data-tour="living" class="room-tour-card"><img src="immagini/elise5.jpg" alt="Living mediterraneo" loading="lazy"><span class="room-enter">◉ &nbsp; ENTRA IN 3D <b>↗</b></span></button></div><div class="lg:col-span-5 space-y-4"><span class="font-serif italic text-2xl text-turquoise-deep">02.</span><h3 class="font-editorial text-4xl text-navy">Living mediterraneo</h3><p class="text-navy/80">Un luogo di calma, in armonia con la luce.</p><button data-tour="living" class="px-6 py-3 rounded-full bg-navy text-ivory">Esplora in 3D ↗</button></div></article><article data-category="camere" class="room-card reveal-up grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"><div class="lg:col-span-7 "><button type="button" data-tour="suite" class="room-tour-card"><img src="immagini/elise10.jpg" alt="Suite Élise" loading="lazy"><span class="room-enter">◉ &nbsp; ENTRA IN 3D <b>↗</b></span></button></div><div class="lg:col-span-5 space-y-4"><span class="font-serif italic text-2xl text-turquoise-deep">03.</span><h3 class="font-editorial text-4xl text-navy">Suite Élise</h3><p class="text-navy/80">Lino, travertino e una vista da sogno.</p><button data-tour="suite" class="px-6 py-3 rounded-full bg-navy text-ivory">Esplora in 3D ↗</button></div></article><article data-category="bagno" class="room-card reveal-up grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"><div class="lg:col-span-7 lg:order-2"><button type="button" data-tour="bath" class="room-tour-card"><img src="immagini/elise16.jpg" alt="Spa privata" loading="lazy"><span class="room-enter">◉ &nbsp; ENTRA IN 3D <b>↗</b></span></button></div><div class="lg:col-span-5 space-y-4"><span class="font-serif italic text-2xl text-turquoise-deep">04.</span><h3 class="font-editorial text-4xl text-navy">Spa privata</h3><p class="text-navy/80">Una parentesi di serenità.</p><button data-tour="bath" class="px-6 py-3 rounded-full bg-navy text-ivory">Esplora in 3D ↗</button></div></article></div></div></section>
+
+
+  <!-- =====================================================================
+       5. CURATED GALLERY SECTION (18 AUTHENTIC CAPTIONS & LIGHTBOX)
+  ====================================================================== -->
+  <section id="galleria" class="bg-ivory py-20 sm:py-28">
+    <div class="max-w-[1320px] mx-auto px-6 sm:px-12">
+      <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span data-i18n="gallery.eyebrow" class="text-xs uppercase tracking-[0.25em] text-turquoise-deep font-semibold">Galleria fotografica</span>
+          <h2 data-i18n="gallery.title" class="font-editorial text-navy text-4xl sm:text-5xl font-normal mt-2">Memorie di un luogo immaginario.</h2>
+        </div>
+        <!-- Category Pills -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-gal-filter="all" class="gal-filter active px-4 py-2 rounded-full text-xs uppercase tracking-wider bg-navy text-ivory transition-colors cursor-pointer">
+            <span data-i18n="gallery.filterAll">Tutte (18)</span>
+          </button>
+          <button type="button" data-gal-filter="mare" class="gal-filter px-4 py-2 rounded-full text-xs uppercase tracking-wider bg-sand-light hover:bg-sand text-navy transition-colors cursor-pointer">
+            <span data-i18n="gallery.filterSea">Vista mare</span>
+          </button>
+          <button type="button" data-gal-filter="giorno" class="gal-filter px-4 py-2 rounded-full text-xs uppercase tracking-wider bg-sand-light hover:bg-sand text-navy transition-colors cursor-pointer">
+            <span data-i18n="gallery.filterLiving">Zona giorno</span>
+          </button>
+          <button type="button" data-gal-filter="camere" class="gal-filter px-4 py-2 rounded-full text-xs uppercase tracking-wider bg-sand-light hover:bg-sand text-navy transition-colors cursor-pointer">
+            <span data-i18n="gallery.filterRooms">Camere e comfort</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="globe-layout">
+ <div>
+ <span class="text-xs uppercase tracking-[.22em] text-turquoise-deep">ÉLISE · PHOTO ORBIT</span>
+ <h2 class="font-editorial text-navy text-4xl sm:text-6xl leading-tight" data-globe-text="title">Élise, da ogni prospettiva.</h2>
+ <p class="mt-5 text-navy/75 max-w-sm" data-globe-text="desc">Ruota il mosaico fotografico e scopri il concept.</p>
+ </div>
+ <div>
+ <div id="photo-globe" tabindex="0" role="group" aria-label="Galleria fotografica tridimensionale"><div class="globe-world"></div></div>
+ <div class="globe-controls"><button type="button" id="globe-left" aria-label="Previous">←</button><button type="button" id="globe-right" aria-label="Next">→</button></div>
+ </div>
+</div><!-- Gallery Grid -->
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated cleanly via JavaScript -->
+      </div>
+    </div>
+  </section>
+</div>
+
+
+  <!-- =====================================================================
+       6. VERIFIED AMENITIES & FACILITIES (CUSTOM MINIMALIST MEDITERRANEAN ICONS)
+  ====================================================================== -->
+  <section id="comfort" class="bg-navy text-ivory py-20 sm:py-28 relative overflow-hidden">
+    <!-- Decorative subtle golden arc -->
+    <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full border border-gold/15 pointer-events-none"></div>
+    <div class="absolute -bottom-48 -left-32 w-[500px] h-[500px] rounded-full border border-turquoise/10 pointer-events-none"></div>
+
+    <div class="max-w-[1320px] mx-auto px-6 sm:px-12 relative z-10">
+      <div class="reveal-up max-w-2xl mb-14">
+        <span data-i18n="amenities.eyebrow" class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Comfort e dotazioni</span>
+        <h2 data-i18n="amenities.title" class="font-editorial text-ivory text-4xl sm:text-5xl font-normal mt-2">L’ospitalità, nei dettagli.</h2>
+        <p data-i18n="amenities.subtitle" class="text-ivory/75 text-base sm:text-lg mt-4 leading-relaxed">
+          Climatizzazione, Wi-Fi gratuito, cucina attrezzata e lavasciuga rendono il soggiorno pratico e rilassante, anche quando resti più di un weekend.
+        </p>
+      </div>
+
+      <!-- 9 Verified Amenities Grid -->
+      <div class="amenity-marquee"><div class="amenity-track">
+        
+        <!-- 1. Free Wi-Fi -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-turquoise mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
+          </svg>
+          <h3 data-i18n="amenities.wifiTitle" class="font-editorial text-2xl text-ivory mb-1.5">Wi-Fi gratuito</h3>
+          <p data-i18n="amenities.wifiDesc" class="text-sm text-ivory/70 leading-relaxed">Connessione wireless gratuita in tutto l'appartamento durante l'intero soggiorno.</p>
+        </div>
+
+        <!-- 2. Air Conditioning -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-turquoise mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+          </svg>
+          <h3 data-i18n="amenities.acTitle" class="font-editorial text-2xl text-ivory mb-1.5">Aria condizionata</h3>
+          <p data-i18n="amenities.acDesc" class="text-sm text-ivory/70 leading-relaxed">Climatizzazione regolabile per il massimo benessere durante i mesi estivi più caldi.</p>
+        </div>
+
+        <!-- 3. Heating -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-gold mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+          </svg>
+          <h3 data-i18n="amenities.heatTitle" class="font-editorial text-2xl text-ivory mb-1.5">Riscaldamento</h3>
+          <p data-i18n="amenities.heatDesc" class="text-sm text-ivory/70 leading-relaxed">Impianto di riscaldamento per soggiornare comodamente a Costiera Amalfitana anche fuori stagione.</p>
+        </div>
+
+        <!-- 4. Equipped Kitchen -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-gold mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+          </svg>
+          <h3 data-i18n="amenities.kitchenTitle" class="font-editorial text-2xl text-ivory mb-1.5">Cucina attrezzata</h3>
+          <p data-i18n="amenities.kitchenDesc" class="text-sm text-ivory/70 leading-relaxed">Frigorifero, piano cottura, utensili completi e macchina per caffè espresso.</p>
+        </div>
+
+        <!-- 5. TV in Both Bedrooms -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-turquoise mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/>
+          </svg>
+          <h3 data-i18n="amenities.tvTitle" class="font-editorial text-2xl text-ivory mb-1.5">TV in ogni camera</h3>
+          <p data-i18n="amenities.tvDesc" class="text-sm text-ivory/70 leading-relaxed">Televisore dedicato presente in entrambe le camere matrimoniali.</p>
+        </div>
+
+        <!-- 6. Washer-Dryer -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-turquoise mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M10 6h.01"/>
+          </svg>
+          <h3 data-i18n="amenities.washerTitle" class="font-editorial text-2xl text-ivory mb-1.5">Lavasciuga</h3>
+          <p data-i18n="amenities.washerDesc" class="text-sm text-ivory/70 leading-relaxed">Ideale per gestire costumi, teli mare e biancheria in piena autonomia.</p>
+        </div>
+
+        <!-- 7. Elevator -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-gold mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M8 10l2-2 2 2M14 14l2 2 2-2"/>
+          </svg>
+          <h3 data-i18n="amenities.elevatorTitle" class="font-editorial text-2xl text-ivory mb-1.5">Ascensore</h3>
+          <p data-i18n="amenities.elevatorDesc" class="text-sm text-ivory/70 leading-relaxed">L'edificio è comodamente servito da ascensore per raggiungere l'appartamento.</p>
+        </div>
+
+        <!-- 8. Public Street Parking (Honest, accurate wording) -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-turquoise mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>
+          </svg>
+          <h3 data-i18n="amenities.parkingTitle" class="font-editorial text-2xl text-ivory mb-1.5">Parcheggio su strada</h3>
+          <p data-i18n="amenities.parkingDesc" class="text-sm text-ivory/70 leading-relaxed">Parcheggio pubblico gratuito su strada nelle vicinanze, non riservato e soggetto a disponibilità.</p>
+        </div>
+
+        <!-- 9. Nearby Beach Access -->
+        <div class="amenity-card p-7 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-turquoise/50 transition-colors">
+          <svg class="w-8 h-8 text-gold mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M2 18c3-2 6-2 9 0s6 2 9 0"/><path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 11v7"/>
+          </svg>
+          <h3 data-i18n="amenities.beachTitle" class="font-editorial text-2xl text-ivory mb-1.5">Vista sul mare</h3>
+          <p data-i18n="amenities.beachDesc" class="text-sm text-ivory/70 leading-relaxed">Il Mediterraneo è protagonista del concept.</p>
+        </div>
+
+      </div>
+    </div></div>
+  </section>
+
+
+  <!-- =====================================================================
+       7. INTERACTIVE ISOMETRIC SALERNO MAP + LIVE GOOGLE MAPS DIRECTIONS
+  ====================================================================== -->
+  <section id="posizione" class="elise-coast"><div class="coast-photo"></div><div class="coast-content"><span>DESTINAZIONE · MEDITERRANEO</span><h2>Una costa.<br><i>Mille emozioni.</i></h2><p>Ispirato ai borghi sospesi tra il blu del mare e le terrazze di limoni della Costiera Amalfitana.</p><a href="#esperienze">Esplora le esperienze ↓</a></div></section>
+
+
+  <!-- =====================================================================
+       8. MEDITERRANEAN EXPERIENCES (SCROLL-ENTERING TRAVEL POSTCARDS)
+  ====================================================================== -->
+  <div class="elise-frame-group">
+<section id="esperienze" class="bg-sand-light py-20 sm:py-28 overflow-hidden"><div class="max-w-[1320px] mx-auto px-6 sm:px-12"><div class="reveal-up"><span class="text-xs uppercase tracking-[.25em] text-turquoise-deep">COASTAL CARDS · 01 — 06</span><h2 class="font-editorial text-navy text-6xl mt-2">Cartoline dal Mediterraneo.</h2><p class="text-navy/70 mt-4">Trascina per sfogliare la nostra collezione di momenti.</p></div><div id="coastal-rail" class="coastal-rail" tabindex="0" aria-label="Cartoline: scorri orizzontalmente"><button class="coastal-card" data-card="7" style="--tilt:-3deg"><img src="immagini/elise7.jpg" loading="lazy" alt="La costa"><span class="coastal-num">ELISE · 01</span><strong>La costa</strong><small>Borghi e scogliere</small></button><button class="coastal-card" data-card="8" style="--tilt:3deg"><img src="immagini/elise8.jpg" loading="lazy" alt="Dolce risveglio"><span class="coastal-num">ELISE · 02</span><strong>Dolce risveglio</strong><small>Colazione vista mare</small></button><button class="coastal-card" data-card="9" style="--tilt:-3deg"><img src="immagini/elise9.jpg" loading="lazy" alt="Acqua cristallina"><span class="coastal-num">ELISE · 03</span><strong>Acqua cristallina</strong><small>Un tuffo nel blu</small></button><button class="coastal-card" data-card="12" style="--tilt:3deg"><img src="immagini/elise12.jpg" loading="lazy" alt="Giardino segreto"><span class="coastal-num">ELISE · 04</span><strong>Giardino segreto</strong><small>Profumo di limoni</small></button><button class="coastal-card" data-card="13" style="--tilt:-3deg"><img src="immagini/elise13.jpg" loading="lazy" alt="L’arte del dettaglio"><span class="coastal-num">ELISE · 05</span><strong>L’arte del dettaglio</strong><small>Architettura e luce</small></button><button class="coastal-card" data-card="15" style="--tilt:3deg"><img src="immagini/elise15.jpg" loading="lazy" alt="Golden hour"><span class="coastal-num">ELISE · 06</span><strong>Golden hour</strong><small>Aperitivo al tramonto</small></button></div><div class="coastal-controls"><button id="cards-prev" aria-label="Cartolina precedente">←</button><button id="cards-next" aria-label="Cartolina successiva">→</button></div></div></section>
+
+
+  <!-- =====================================================================
+       9. HOST INTRODUCTION (SERENA) & PROPERTY RULES + FAQ ACCORDION
+  ====================================================================== -->
+  <section id="host-regole" class="bg-ivory py-20 sm:py-28"><div class="max-w-[1320px] mx-auto px-6 sm:px-12 grid lg:grid-cols-2 gap-10"><div class="welcome-letter reveal-up"><span class="text-xs uppercase tracking-widest">UNA NOTA DA ÉLISE</span><h2 class="font-editorial text-5xl mt-4">La bellezza<br>dei piccoli gesti.</h2><p class="mt-5">Élise nasce come concept di ospitalità mediterranea. È una dimostrazione di ciò che un sito web può diventare: un viaggio, prima ancora di partire.</p><p class="welcome-signature">Élise</p></div><div class="welcome-faq reveal-up"><h2 class="font-editorial text-4xl text-navy mb-8">Sul progetto</h2><div id="faq-accordion" class="space-y-3.5"></div></div></div></section>
+
+
+  <!-- =====================================================================
+       10. INTERACTIVE MEDITERRANEAN BOOKING TICKET & DIRECT CHANNELS
+  ====================================================================== -->
+  <section id="prenota" class="bg-sand-light py-20 sm:py-28">
+    <div class="max-w-[1320px] mx-auto px-6 sm:px-12">
+      <div class="reveal-up max-w-2xl mb-12">
+        <span data-i18n="ticket.eyebrow" class="text-xs uppercase tracking-[0.25em] text-turquoise-deep font-semibold">Contatti e disponibilità</span>
+        <h2 data-i18n="ticket.title" class="font-editorial text-4xl sm:text-5xl text-navy mt-2 leading-tight">Immagina il tuo<br>prossimo soggiorno.</h2>
+        <p data-i18n="ticket.subtitle" class="text-navy/80 text-base sm:text-lg mt-4 leading-relaxed">Prova il nostro biglietto animato. Questo è un sito dimostrativo: non invia richieste e non effettua prenotazioni.</p>
+      </div>
+
+      <div class="booking-stage grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left 7 Cols: Interactive Inquiry Form -->
+        <form id="inquiry-form" novalidate class="lg:col-span-7 p-8 sm:p-10 rounded-3xl bg-ivory shadow-editorial border border-sand space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="input-checkin" data-i18n="ticket.labelCheckin" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Arrivo *</label>
+              <input id="input-checkin" type="date" required class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy"/>
+            </div>
+            <div>
+              <label for="input-checkout" data-i18n="ticket.labelCheckout" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Partenza *</label>
+              <input id="input-checkout" type="date" required class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy"/>
+            </div>
+            <div>
+              <label for="input-guests" data-i18n="ticket.labelGuests" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Ospiti (max 5) *</label>
+              <select id="input-guests" class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-name" data-i18n="ticket.labelName" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Nome e cognome *</label>
+              <input id="input-name" type="text" required placeholder="Mario Rossi" class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy"/>
+            </div>
+            <div>
+              <label for="input-email" data-i18n="ticket.labelEmail" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Email *</label>
+              <input id="input-email" type="email" required placeholder="nome@esempio.it" class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy"/>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-phone" data-i18n="ticket.labelPhone" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Telefono (facoltativo)</label>
+              <input id="input-phone" type="tel" placeholder="+39 ..." class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy"/>
+            </div>
+            <div>
+              <label for="input-message" data-i18n="ticket.labelMessage" class="block text-xs uppercase tracking-wider text-navy/75 font-semibold mb-1.5">Messaggio (facoltativo)</label>
+              <input id="input-message" type="text" placeholder="Orario indicativo di arrivo o domande" class="w-full px-4 py-3 rounded-xl bg-sand-light/60 border border-sand-dark text-navy text-sm focus:outline-none focus:border-navy"/>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 pt-1">
+            <input id="input-privacy" type="checkbox" required class="mt-1 w-4 h-4 rounded border-sand-dark text-navy focus:ring-navy cursor-pointer"/>
+            <label for="input-privacy" class="text-xs text-navy/75 leading-relaxed cursor-pointer">
+              <span data-i18n="ticket.privacyConsent">Dichiaro di aver letto l'</span><button type="button" id="open-privacy-inline" class="underline font-semibold text-navy hover:text-turquoise-deep cursor-pointer" data-i18n="ticket.privacyLink">informativa privacy</button>.
+            </label>
+          </div>
+
+          <div id="form-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" class="px-7 py-3.5 rounded-full bg-navy hover:bg-navy-light text-ivory font-serif text-lg shadow-card transition-all cursor-pointer">
+              <span data-i18n="ticket.submitBtn">Genera anteprima</span>
+            </button>
+            <button type="button" id="whatsapp-ticket-btn" class="px-6 py-3.5 rounded-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-navy border border-[#25D366]/40 font-serif text-lg transition-all cursor-pointer">
+              <span data-i18n="ticket.whatsappBtn">Azzera anteprima</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Right 5 Cols: Live Mediterranean Boarding-Pass / Travel Ticket Preview & Official Channels -->
+        <div class="booking-pass-column lg:col-span-5 space-y-6">
+          <div class="booking-pass rounded-3xl overflow-hidden shadow-editorial border border-sand bg-ivory">
+            <div class="bg-navy text-ivory px-7 py-5 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase tracking-[0.25em] text-gold block">Pass di Soggiorno · Costiera Amalfitana</span>
+                <span class="font-script text-2xl text-ivory">ÉLISE</span>
+              </div>
+              <span class="px-3 py-1 rounded-full border border-turquoise/40 text-turquoise text-xs">DEMO</span>
+            </div>
+
+            <div class="booking-seaview"><img src="immagini/elise3.jpg" alt="Vista dal balcone" loading="lazy"></div><div class="p-7 space-y-5 relative">
+              <div class="grid grid-cols-2 gap-4 pb-4 border-b border-dashed border-sand-dark">
+                <div>
+                  <span data-i18n="ticket.passCheckin" class="text-[10px] uppercase tracking-widest text-navy/55 block">Arrivo (15:00–19:00)</span>
+                  <span id="ticket-preview-checkin" class="font-editorial text-xl text-navy font-semibold">— / — / —</span>
+                </div>
+                <div>
+                  <span data-i18n="ticket.passCheckout" class="text-[10px] uppercase tracking-widest text-navy/55 block">Partenza (09:00–10:00)</span>
+                  <span id="ticket-preview-checkout" class="font-editorial text-xl text-navy font-semibold">— / — / —</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 pb-4 border-b border-dashed border-sand-dark">
+                <div>
+                  <span data-i18n="ticket.passGuest" class="text-[10px] uppercase tracking-widest text-navy/55 block">Ospite</span>
+                  <span id="ticket-preview-name" class="font-editorial text-lg text-navy">Ospite Élise</span>
+                </div>
+                <div>
+                  <span data-i18n="ticket.passParty" class="text-[10px] uppercase tracking-widest text-navy/55 block">Viaggiatori</span>
+                  <span id="ticket-preview-guests" class="font-editorial text-lg text-navy">2 ospiti</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-navy/70">
+                <span>Concept mediterraneo</span>
+                <span id="ticket-preview-nights" class="font-semibold text-turquoise-deep">Concept</span>
+              </div>
+            </div>
+          </div>
+
+          
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+
+  <!-- =====================================================================
+       11. WAVE FOOTER & OFFICIAL CONTACT / CIN / LEGAL
+  ====================================================================== -->
+  <footer id="contatti" class="bg-navy text-ivory relative">
+    <!-- Animated Wave Divider -->
+    <div class="w-full overflow-hidden leading-none bg-sand-light">
+      <svg class="w-full h-10 sm:h-14" viewBox="0 0 1440 56" preserveAspectRatio="none">
+        <path d="M0 28 C320 56 640 0 960 28 C1200 48 1340 20 1440 28 L1440 56 L0 56 Z" fill="#263D3B"/>
+      </svg>
+    </div>
+
+    <div class="max-w-[1320px] mx-auto px-6 sm:px-12 py-16 sm:py-20">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        
+        <!-- Brand Column -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <svg class="w-10 h-10 shrink-0" viewBox="0 0 64 64" fill="none">
+              <path d="M20 31C20 24.3726 25.3726 19 32 19C38.6274 19 44 24.3726 44 31" stroke="#D8BC88" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M12 36C15.5 33.5 19 33.5 22.5 36C26 38.5 29.5 38.5 33 36C36.5 33.5 40 33.5 43.5 36C47 38.5 50.5 38.5 52 37" stroke="#A4B8AD" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M14 42C17.5 39.5 21 39.5 24.5 42C28 44.5 31.5 44.5 35 42C38.5 39.5 42 39.5 45.5 42" stroke="#A4B8AD" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <span class="font-script text-gold text-2xl block leading-none">ÉLISE</span>
+              <span class="text-turquoise text-[10px] tracking-[0.24em] uppercase">Boutique Stay · Costiera Amalfitana</span>
+            </div>
+          </div>
+          <p data-i18n="footer.desc" class="text-sm text-ivory/75 leading-relaxed">Un boutique stay immaginario, ideato per mostrare le possibilità del design digitale.</p>
+        </div>
+
+        <!-- Navigation Links -->
+        <div>
+          <h4 data-i18n="footer.exploreTitle" class="font-editorial text-xl text-gold mb-4">Esplora</h4>
+          <ul class="space-y-2.5 text-sm text-ivory/80">
+            <li><a href="#la-casa" data-i18n="nav.apartment" class="hover:text-gold transition-colors">Le suite</a></li>
+            <li><a href="#galleria" data-i18n="nav.gallery" class="hover:text-gold transition-colors">Galleria</a></li>
+            <li><a href="#comfort" data-i18n="footer.comfort" class="hover:text-gold transition-colors">Comfort</a></li>
+            <li><a href="#posizione" data-i18n="nav.location" class="hover:text-gold transition-colors">La costa</a></li>
+            <li><a href="#host-regole" data-i18n="footer.hostRules" class="hover:text-gold transition-colors">Il concept</a></li>
+          </ul>
+        </div>
+
+        <!-- Official Contacts -->
+        <div>
+          <h4 data-i18n="footer.contactsTitle" class="font-editorial text-xl text-gold mb-4">Progetto dimostrativo</h4>
+          <ul class="space-y-2.5 text-sm text-ivory/80"><li>Élise è un concept, non una struttura ricettiva reale.</li><li>Design by ELVORA Digital Studio.</li></ul>
+        </div>
+
+        <!-- Legal & CIN -->
+        <div>
+          <h4 data-i18n="footer.legalTitle" class="font-editorial text-xl text-gold mb-4">Informazioni</h4>
+          <ul class="space-y-2.5 text-sm text-ivory/80">
+            <li class="text-xs text-turquoise">DEMO · NON PRENOTABILE</li>
+            <li><button type="button" id="open-privacy-footer" data-i18n="footer.privacyBtn" class="hover:text-gold transition-colors underline cursor-pointer">Informazioni sulla demo</button></li>
+            
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/60">
+        <p>© 2026 Élise. Tutti i diritti riservati.</p>
+        <p>Mediterraneo · Costiera Amalfitana, Campania</p>
+      </div>
+    </div>
+        <div class="border-t border-white/10 py-5 px-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-ivory/70">
+        <p>&copy; 2026 ELVORA Digital Studio &middot; Tutti i diritti riservati.</p>
+        <a href="https://elvoradigitalstudio.github.io/Elvora-Digital-Studio/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-ivory hover:bg-white/10 transition-colors">ELVORA Digital Studio &nearr;</a>
+      </div>
+  </footer>
+
+
+  <!-- =====================================================================
+       12. FULL-SCREEN PHOTO LIGHTBOX & PRIVACY POLICY MODAL
+  ====================================================================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-navy-deep/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true">
+    <button id="lightbox-close" type="button" aria-label="Chiudi" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-ivory text-xl flex items-center justify-center cursor-pointer">✕</button>
+    <button id="lightbox-prev" type="button" aria-label="Precedente" class="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-ivory text-xl flex items-center justify-center cursor-pointer">←</button>
+    <div class="max-w-5xl w-full flex flex-col items-center">
+      <img id="lightbox-img" src="" alt="" class="max-h-[78vh] w-auto rounded-2xl shadow-2xl border border-white/15 object-contain"/>
+      <div class="mt-4 text-center text-ivory">
+        <p id="lightbox-caption" class="font-editorial text-2xl"></p>
+        <p id="lightbox-counter" class="text-xs text-ivory/65 mt-1"></p>
+      </div>
+    </div>
+    <button id="lightbox-next" type="button" aria-label="Successiva" class="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-ivory text-xl flex items-center justify-center cursor-pointer">→</button>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacy-modal" class="hidden fixed inset-0 z-50 bg-navy-deep/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-ivory text-navy max-w-2xl w-full max-h-[85vh] overflow-y-auto rounded-3xl p-7 sm:p-10 shadow-2xl border border-sand relative">
+      <button id="privacy-close" type="button" aria-label="Chiudi informativa" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-sand-light hover:bg-sand text-navy flex items-center justify-center cursor-pointer">✕</button>
+      <span class="text-xs uppercase tracking-widest text-turquoise-deep font-semibold">Informativa essenziale · Aggiornata al 6 luglio 2026</span>
+      <h3 class="font-editorial text-3xl text-navy mt-1 mb-4">Privacy e cookie — Élise</h3>
+      <div class="space-y-4 text-sm text-navy/80"><p>Il modulo è inattivo verso l’esterno: nessun dato viene inviato o salvato. Le immagini e i panorami sono elementi di un concept dimostrativo.</p></div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       13. APPLICATION SCRIPT: DIRECT FOLDER PHOTO LOADER, 3D ORBIT, I18N, DAY/NIGHT
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Cartella locale delle fotografie (caricamento diretto automatico senza pulsanti)
+      const PHOTO_FOLDER = 'immagini/';
+      const PHOTO_BASE_NAME = 'elise';
+      const PHOTO_EXT = '.jpg';
+
+      function getPhotoUrl(num) {
+        return `${PHOTO_FOLDER}${encodeURIComponent(PHOTO_BASE_NAME + num + PHOTO_EXT)}`;
+      }
+
+      // Fallback intelligente multi-variante (spazi codificati, spazi normali, senza spazi, maiuscola/minuscola)
+      window.handlePhotoFallback = function (img) {
+        const num = img.dataset.photoNum;
+        const step = Number(img.dataset.fallbackStep || '0');
+        const candidates = [
+          `immagini/elise${num}.jpg`,
+          `immagini/elise${num}.jpg`,
+          `immagini/elise${num}.jpg`,
+          `immagini/elise${num}.jpg`,
+          `./immagini/elise${num}.jpg`
+        ];
+        if (num && step < candidates.length) {
+          img.dataset.fallbackStep = String(step + 1);
+          img.src = candidates[step];
+        } else {
+          img.onerror = null;
+          img.src = `https://placehold.co/800x600/E8DCC9/0E1742?text=immagini%2Felise${num || ''}.jpg`;
+        }
+      };
+
+      // 18 Fotografie reali dell'appartamento: Élise3.jpg ... Élise18.jpg
+      const APARTMENT_PHOTOS = [{"num":1,"src":"immagini/elise1.jpg","cat":"mare","tag":"Élise","caption":"Vista sulla costa"},{"num":2,"src":"immagini/elise2.jpg","cat":"mare","tag":"Élise","caption":"Cucina e living"},{"num":3,"src":"immagini/elise3.jpg","cat":"mare","tag":"Élise","caption":"Terrazza sul mare"},{"num":4,"src":"immagini/elise4.jpg","cat":"mare","tag":"Élise","caption":"Terrazza privata"},{"num":5,"src":"immagini/elise5.jpg","cat":"giorno","tag":"Élise","caption":"Living mediterraneo"},{"num":6,"src":"immagini/elise6.jpg","cat":"giorno","tag":"Élise","caption":"Caffè e quiete"},{"num":7,"src":"immagini/elise7.jpg","cat":"mare","tag":"Élise","caption":"Borghi sul mare"},{"num":8,"src":"immagini/elise8.jpg","cat":"giorno","tag":"Élise","caption":"Colazione panoramica"},{"num":9,"src":"immagini/elise9.jpg","cat":"mare","tag":"Élise","caption":"Spiaggia cristallina"},{"num":10,"src":"immagini/elise10.jpg","cat":"camere","tag":"Élise","caption":"Suite Élise"},{"num":11,"src":"immagini/elise11.jpg","cat":"camere","tag":"Élise","caption":"Suite, seconda prospettiva"},{"num":12,"src":"immagini/elise12.jpg","cat":"camere","tag":"Élise","caption":"Giardino di limoni"},{"num":13,"src":"immagini/elise13.jpg","cat":"camere","tag":"Élise","caption":"Ingresso boutique"},{"num":14,"src":"immagini/elise14.jpg","cat":"camere","tag":"Élise","caption":"Tessuti naturali"},{"num":15,"src":"immagini/elise15.jpg","cat":"mare","tag":"Élise","caption":"Aperitivo al tramonto"},{"num":16,"src":"immagini/elise16.jpg","cat":"camere","tag":"Élise","caption":"Spa privata"},{"num":17,"src":"immagini/elise17.jpg","cat":"camere","tag":"Élise","caption":"Dettagli in pietra"},{"num":18,"src":"immagini/elise18.jpg","cat":"camere","tag":"Élise","caption":"Lavabi in travertino"}];
+
+      // Cartoline selezionate per il carosello orbitale 3D
+      const ORBITAL_ITEMS = [
+        APARTMENT_PHOTOS[0],
+        APARTMENT_PHOTOS[3],
+        APARTMENT_PHOTOS[9],
+        APARTMENT_PHOTOS[4],
+        APARTMENT_PHOTOS[12],
+        APARTMENT_PHOTOS[15]
+      ];
+
+      // =====================================================================
+      // B. THREE.JS 3D SKY DOME, WHEEL/SCROLL DAY-TO-NIGHT & SEA SHIMMER
+      // =====================================================================
+      let isNight = false;
+      let manualOverride = null; // null = guided by wheel/scroll, true/false = manual toggle
+      let nightFactor = 0; // 0 = full day, 1 = full night
+      let targetNightFactor = 0;
+
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeKnob = document.getElementById('theme-knob');
+      const sunIcon = document.getElementById('sun-icon');
+      const moonIcon = document.getElementById('moon-icon');
+      const heroSky = document.getElementById('hero-sky');
+      const heroSkyImg = document.getElementById('hero-sky-img');
+      const heroForegroundImg = document.getElementById('hero-foreground-img');
+      const heroNightOverlay = document.getElementById('hero-night-overlay');
+      const heroStars = document.getElementById('hero-stars');
+      const heroSkyLayer = document.getElementById('hero-sky-layer');
+      const heroForegroundLayer = document.getElementById('hero-foreground-layer');
+
+      // Remove fixed CSS transitions on sky filters so wheel/scroll updates smoothly at 60 FPS
+      heroSkyImg.classList.remove('transition-all', 'duration-1000');
+      heroForegroundImg.classList.remove('transition-all', 'duration-1000');
+
+      // --- THREE.JS 3D SKY SCENE SETUP (CLEAN SKY DOME + 3D STARS ONLY) ---
+      const threeCanvas = document.getElementById('three-sky-canvas');
+      let threeScene = null;
+      let threeCamera = null;
+      let threeRenderer = null;
+      let skyShaderUniforms = null;
+      let starPoints = null;
+
+      if (false && window.THREE && threeCanvas && threeCanvas.offsetWidth > 0) {
+        threeScene = new THREE.Scene();
+        threeCamera = new THREE.PerspectiveCamera(55, threeCanvas.offsetWidth / Math.max(1, threeCanvas.offsetHeight), 0.1, 1000);
+        threeCamera.position.set(0, 0, 12);
+
+        try { threeRenderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: true }); } catch (e) { threeRenderer=null; }
+        threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        threeRenderer.setSize(threeCanvas.offsetWidth, threeCanvas.offsetHeight);
+
+        // Custom GLSL Sky Shader (Day Azure -> Golden Sunset -> Midnight Costiera Amalfitana Sky)
+        skyShaderUniforms = {
+          uNight: { value: 0.0 }
+        };
+
+        const skyGeo = new THREE.PlaneGeometry(140, 80, 1, 1);
+        const skyMat = new THREE.ShaderMaterial({
+          uniforms: skyShaderUniforms,
+          depthWrite: false,
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uNight;
+            varying vec2 vUv;
+            void main() {
+              vec3 dayTop = vec3(0.24, 0.56, 0.85);
+              vec3 dayHorizon = vec3(0.68, 0.87, 0.95);
+              vec3 sunsetTop = vec3(0.11, 0.18, 0.42);
+              vec3 sunsetHorizon = vec3(0.92, 0.52, 0.25);
+              vec3 nightTop = vec3(0.02, 0.04, 0.13);
+              vec3 nightHorizon = vec3(0.04, 0.08, 0.22);
+
+              float sunsetMix = sin(uNight * 3.14159265);
+              vec3 topCol = mix(dayTop, nightTop, uNight);
+              topCol = mix(topCol, sunsetTop, sunsetMix * 0.65);
+
+              vec3 horCol = mix(dayHorizon, nightHorizon, uNight);
+              horCol = mix(horCol, sunsetHorizon, sunsetMix * 0.85);
+
+              float h = smoothstep(0.25, 0.85, vUv.y);
+              vec3 skyCol = mix(horCol, topCol, h);
+              gl_FragColor = vec4(skyCol, 1.0);
+            }
+          `
+        });
+        const skyPlane = new THREE.Mesh(skyGeo, skyMat);
+        skyPlane.position.z = -6;
+        threeScene.add(skyPlane);
+
+        // 3D Starfield Particles across full sky height
+        const starCount = 380;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+          starPositions[i * 3] = (Math.random() - 0.5) * 44;
+          starPositions[i * 3 + 1] = (Math.random() - 0.15) * 15.0;
+          starPositions[i * 3 + 2] = -4 - Math.random() * 1.5;
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0xFAF7F0, size: 0.085, transparent: true, opacity: 0.0 });
+        starPoints = new THREE.Points(starGeo, starMat);
+        threeScene.add(starPoints);
+
+        window.addEventListener('resize', () => {
+          if (!threeRenderer || !threeCamera) return;
+          const w = threeCanvas.offsetWidth;
+          const h = Math.max(1, threeCanvas.offsetHeight);
+          threeCamera.aspect = w / h;
+          threeCamera.updateProjectionMatrix();
+          threeRenderer.setSize(w, h);
+        });
+      }
+
+      function renderAtmosphereProgress(t) {
+        // Clamp t between 0 (Day) and 1 (Night)
+        nightFactor = Math.max(0, Math.min(1, t));
+        isNight = nightFactor >= 0.5;
+
+        const sunsetWarmth = Math.sin(nightFactor * Math.PI);
+
+        // Update Three.js 3D Sky uniforms and 3D Stars
+        if (skyShaderUniforms) {
+          skyShaderUniforms.uNight.value = nightFactor;
+        }
+        if (starPoints) {
+          starPoints.material.opacity = Math.max(0, (nightFactor - 0.3) / 0.7) * 0.95;
+          starPoints.rotation.z = nightFactor * 0.05;
+        }
+
+        // Sync navbar Sun/Moon toggle state
+        if (isNight) {
+          themeKnob.classList.add('translate-x-4');
+          sunIcon.classList.add('opacity-40');
+          moonIcon.classList.remove('opacity-50');
+          moonIcon.classList.add('text-gold');
+        } else {
+          themeKnob.classList.remove('translate-x-4');
+          sunIcon.classList.remove('opacity-40');
+          moonIcon.classList.add('opacity-50');
+          moonIcon.classList.remove('text-gold');
+        }
+
+        // 1. Cutout Sky (`cielo senza chillucos sott ja.png`) fades seamlessly into the full-frame 3D night sky
+        const skyOpacity = Math.max(0, 1.0 - nightFactor * 1.05).toFixed(3);
+        const skyBrightness = (1.0 - nightFactor * 0.75).toFixed(3);
+        const skySaturate = (1.02 + sunsetWarmth * 0.45 + nightFactor * 0.2).toFixed(3);
+        const skyHue = (-sunsetWarmth * 16 + nightFactor * 16).toFixed(1);
+        heroSkyImg.style.opacity = skyOpacity;
+        heroSkyImg.style.filter = `brightness(${skyBrightness}) saturate(${skySaturate}) hue-rotate(${skyHue}deg)`;
+
+        // 2. Full-Viewport Atmospheric Tint (no edges, 100% uniform across entire screen)
+        heroSky.style.opacity = '1';
+        heroSky.style.background = `linear-gradient(180deg, rgba(8,17,43,${(nightFactor*.38).toFixed(3)}) 0%, rgba(234,144,79,${(sunsetWarmth*.13).toFixed(3)}) 45%, rgba(10,24,51,${(nightFactor*.12).toFixed(3)}) 100%)`;
+        // 3. Foreground Mountains, Sea & Balcony (`montagna senza cielo.png`)
+        const fgBrightness = (1.0 - nightFactor * 0.35).toFixed(3);
+        const fgContrast = (1.02 + nightFactor * 0.1).toFixed(3);
+        const fgSaturate = (1.0 + sunsetWarmth * 0.15 - nightFactor * 0.18).toFixed(3);
+        heroForegroundImg.style.filter = `brightness(${fgBrightness}) contrast(${fgContrast}) saturate(${fgSaturate})`;
+        heroNightOverlay.style.backgroundColor = `rgba(6, 14, 46, ${(nightFactor * 0.23).toFixed(3)})`;
+
+        // 4. Stars fade in across the entire sky
+        const starsOpacity = Math.max(0, (nightFactor - 0.35) / 0.65).toFixed(3);
+        heroStars.style.opacity = starsOpacity;
+      }
+
+      // Subtle multi-plane parallax
+      const heroSection = document.getElementById('top');
+      heroSection.addEventListener('mousemove', (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        heroSkyLayer.style.transform = `scale(1.04) translate3d(${(-nx * 10).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
+        heroForegroundLayer.style.transform = `scale(1.03) translate3d(${(-nx * 22).toFixed(1)}px, ${(-ny * 12).toFixed(1)}px, 0)`;
+        if (threeCamera) {
+          threeCamera.position.x = nx * 0.45;
+          threeCamera.position.y = -ny * 0.25;
+        }
+      });
+      heroSection.addEventListener('mouseleave', () => {
+        heroSkyLayer.style.transform = 'scale(1.03) translate3d(0, 0, 0)';
+        heroForegroundLayer.style.transform = 'scale(1.02) translate3d(0, 0, 0)';
+        if (threeCamera) {
+          threeCamera.position.x = 0;
+          threeCamera.position.y = 0;
+        }
+      });
+
+      // LOCK PAGE SCROLL ON HERO UNTIL DAY -> NIGHT INTERACTION COMPLETES
+      window.addEventListener('wheel', (e) => {
+        if (manualOverride !== null) return;
+        const sc = window.scrollY;
+
+        // 1. Scrolling DOWN while at top of page: complete Day -> Night first before letting page scroll
+        if (sc <= 8 && e.deltaY > 0 && targetNightFactor < 0.995) {
+          targetNightFactor = 0;
+          return;
+        }
+
+        // 2. Scrolling UP while back at top of page: transition Night -> Day cleanly
+        if (sc <= 8 && e.deltaY < 0 && targetNightFactor > 0.005) {
+          e.preventDefault();
+          targetNightFactor = Math.max(0, targetNightFactor + e.deltaY * 0.0014);
+          return;
+        }
+      }, { passive: false });
+
+      // Touch swipe support on mobile: complete Day -> Night first before scrolling down
+      let touchStartY = 0;
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length) {
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (manualOverride !== null || !e.touches || !e.touches.length) return;
+        const sc = window.scrollY;
+        const currentY = e.touches[0].clientY;
+        const dy = touchStartY - currentY; // positive when swiping down
+        touchStartY = currentY;
+
+        if (sc <= 8 && dy > 0 && targetNightFactor < 0.995) {
+          targetNightFactor = 0;
+        } else if (sc <= 8 && dy < 0 && targetNightFactor > 0.005) {
+          e.preventDefault();
+          targetNightFactor = Math.max(0, targetNightFactor + dy * 0.0032);
+        }
+      }, { passive: false });
+
+      function handleHeroScroll() {
+        const sc = window.scrollY;
+        const heroHeight = heroSection.offsetHeight || window.innerHeight;
+
+        // Subtle parallax depth while scrolling past hero
+        if (sc <= heroHeight * 1.2) {
+          heroSkyLayer.style.transform = `scale(1.03) translate3d(0, ${(sc * 0.14).toFixed(1)}px, 0)`;
+          heroForegroundLayer.style.transform = `scale(1.02) translate3d(0, ${(Math.min(12,sc * 0.04)).toFixed(1)}px, 0)`;
+        }
+
+        // Ensure night stays complete once scrolled down into the page
+        if (manualOverride === null && sc > 20 && targetNightFactor < 1) {
+          targetNightFactor = 0;
+        }
+      }
+
+      window.addEventListener('scroll', handleHeroScroll, { passive: true });
+      renderAtmosphereProgress(0); // Start in bright Mediterranean daylight at top of page
+
+      themeToggle.addEventListener('click', () => {
+        const nextNight = targetNightFactor < 0.5;
+        manualOverride = nextNight;
+        targetNightFactor = nextNight ? 1 : 0;
+      });
+
+      // Three.js 60 FPS Sky Render Loop
+      function animateSkyLoop() {
+        if (Math.abs(targetNightFactor - nightFactor) > 0.0005) {
+          renderAtmosphereProgress(nightFactor + (targetNightFactor - nightFactor) * 0.1);
+        }
+        if (window.scrollY < innerHeight && threeRenderer && threeScene && threeCamera) {
+          threeRenderer.render(threeScene, threeCamera);
+        }
+        requestAnimationFrame(animateSkyLoop);
+      }
+      animateSkyLoop();
+
+      // =====================================================================
+      // C. SIGNATURE 3D ELLIPTICAL ORBITAL PHOTO CAROUSEL (DIRECT FOLDER LOAD)
+      // =====================================================================
+      const stage = document.getElementById('orbital-carousel');
+      const cardEls = ORBITAL_ITEMS.map((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'orbital-card w-[220px] sm:w-[270px] md:w-[300px] rounded-2xl bg-ivory p-2.5 shadow-card border-2 border-white';
+        card.innerHTML = `
+          <div class="relative overflow-hidden rounded-xl aspect-[4/3] bg-sand-light">
+            <img src="${item.src}"
+              data-photo-num="${item.num}"
+              onerror="window.handlePhotoFallback && window.handlePhotoFallback(this)"
+              alt="${item.caption}"
+              class="w-full h-full object-cover pointer-events-none" />
+            <span class="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-full bg-ivory/95 text-navy text-xs font-medium shadow-sm flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold-warm"></span>
+              ${item.tag}
+            </span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (!wasDragged) openLightbox(item.num - 1);
+        });
+        stage.appendChild(card);
+        return card;
+      });
+
+      let orbitAngle = 0;
+      let isPaused = false;
+      let isDragging = false;
+      let wasDragged = false;
+      let startX = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        wasDragged = false;
+        isPaused = true;
+        startX = e.clientX;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) wasDragged = true;
+        orbitAngle += dx * 0.0055;
+        startX = e.clientX;
+      });
+      window.addEventListener('pointerup', () => {
+        if (isDragging) {
+          isDragging = false;
+          isPaused = false;
+        }
+      });
+
+      document.getElementById('orbital-prev').addEventListener('click', () => {
+        orbitAngle -= (Math.PI * 2) / cardEls.length;
+      });
+      document.getElementById('orbital-next').addEventListener('click', () => {
+        orbitAngle += (Math.PI * 2) / cardEls.length;
+      });
+      stage.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();orbitAngle+=(e.key==='ArrowRight'?1:-1)*(Math.PI*2)/cardEls.length}});
+
+      function renderOrbit() {
+        if (!isPaused && !isDragging && document.getElementById("lightbox-modal").classList.contains("hidden")) {
+          orbitAngle += 0.0032;
+        }
+        const total = cardEls.length;
+        const radiusX = stage.offsetWidth < 520 ? 115 : 195;
+        const radiusZ = 140;
+
+        cardEls.forEach((card, i) => {
+          const theta = orbitAngle + (i * Math.PI * 2) / total;
+          const x = Math.sin(theta) * radiusX;
+          const z = Math.cos(theta) * radiusZ;
+          const normDepth = (z + radiusZ) / (2 * radiusZ); // 0 (back) -> 1 (front)
+          const scale = 0.72 + normDepth * 0.34;
+          const rotateY = -Math.sin(theta) * 18;
+          const opacity = 0.55 + normDepth * 0.45;
+
+          card.style.zIndex = String(Math.round(normDepth * 100));
+          card.style.opacity = opacity.toFixed(2);
+          card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${(1 - normDepth) * -10}px, ${z.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        });
+
+        requestAnimationFrame(renderOrbit);
+      }
+      renderOrbit();
+
+      // =====================================================================
+      // D. ROOM FILTER TABS & 18-PHOTO GALLERY + LIGHTBOX
+      // =====================================================================
+      document.querySelectorAll('.room-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.room-tab').forEach((t) => {
+            t.classList.remove('bg-navy', 'text-ivory');
+            t.classList.add('bg-ivory/80', 'text-navy');
+          });
+          tab.classList.add('bg-navy', 'text-ivory');
+          tab.classList.remove('bg-ivory/80', 'text-navy');
+
+          const room = tab.dataset.room;
+          document.querySelectorAll('.room-card').forEach((card) => {
+            card.style.display = (room === 'all' || card.dataset.category === room) ? '' : 'none';
+          });
+        });
+      });
+
+      const galleryGrid = document.getElementById('gallery-grid');
+      function renderGallery(filter = 'all') {
+        galleryGrid.innerHTML = '';
+        APARTMENT_PHOTOS.forEach((photo, idx) => {
+          if (filter !== 'all' && photo.cat !== filter) return;
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'group text-left rounded-2xl overflow-hidden bg-sand-light border border-sand shadow-sm hover:shadow-card transition-all cursor-pointer';
+          item.innerHTML = `
+            <div class="relative aspect-[4/3] overflow-hidden">
+              <img src="${photo.src}"
+                data-photo-num="${photo.num}"
+                onerror="window.handlePhotoFallback && window.handlePhotoFallback(this)"
+                alt="${photo.caption}" loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"/>
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-navy/75 text-ivory text-[11px]">${idx + 1} / 18</span>
+            </div>
+            <div class="p-3.5">
+              <p class="text-xs text-navy/85 line-clamp-2">${photo.caption}</p>
+            </div>
+          `;
+          item.addEventListener('click', () => openLightbox(idx));
+          galleryGrid.appendChild(item);
+        });
+      }
+      renderGallery('all');
+
+      document.querySelectorAll('.gal-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.gal-filter').forEach((b) => {
+            b.classList.remove('bg-navy', 'text-ivory');
+            b.classList.add('bg-sand-light', 'text-navy');
+          });
+          btn.classList.add('bg-navy', 'text-ivory');
+          btn.classList.remove('bg-sand-light', 'text-navy');
+          renderGallery(btn.dataset.galFilter);
+        });
+      });
+
+      // Lightbox
+      let currentLightboxIdx = 0;
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxCounter = document.getElementById('lightbox-counter');
+
+      function openLightbox(idx) {
+        currentLightboxIdx = (idx + APARTMENT_PHOTOS.length) % APARTMENT_PHOTOS.length;
+        const p = APARTMENT_PHOTOS[currentLightboxIdx];
+        lightboxImg.src = p.src;
+        lightboxImg.alt = p.caption;
+        lightboxCaption.textContent = p.caption;
+        lightboxCounter.textContent = `${currentLightboxIdx + 1} / ${APARTMENT_PHOTOS.length}`;
+        lightboxModal.classList.remove('hidden');
+      }
+      document.getElementById('lightbox-close').addEventListener('click', () => lightboxModal.classList.add('hidden'));
+      document.getElementById('lightbox-prev').addEventListener('click', () => openLightbox(currentLightboxIdx - 1));
+      document.getElementById('lightbox-next').addEventListener('click', () => openLightbox(currentLightboxIdx + 1));
+
+      // =====================================================================
+      // E. INTERACTIVE ISOMETRIC SALERNO MAP & VERIFIED DISTANCES
+      // =====================================================================
+      
+      const FAQS = [{q:'Élise esiste davvero?',a:'No, è un progetto dimostrativo di ELVORA Digital Studio.'},{q:'Posso esplorare gli ambienti?',a:'Sì, apri una delle quattro scene panoramiche interattive.'},{q:'Posso prenotare?',a:'No. Il modulo mostra solamente una simulazione locale.'}];
+
+      const faqAccordion = document.getElementById('faq-accordion');
+      FAQS.forEach((item, index) => {
+        const box = document.createElement('div');
+        box.className = 'rounded-2xl bg-sand-light border border-sand overflow-hidden';
+        box.innerHTML = `
+          <button type="button" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-editorial text-xl text-navy cursor-pointer">
+            <span>${item.q}</span>
+            <span class="faq-icon text-turquoise-deep text-lg transition-transform">${index === 0 ? '−' : '+'}</span>
+          </button>
+          <div class="faq-body px-6 pb-5 text-sm text-navy/80 leading-relaxed ${index === 0 ? '' : 'hidden'}">${item.a}</div>
+        `;
+        const btn = box.querySelector('button');
+        const body = box.querySelector('.faq-body');
+        const icon = box.querySelector('.faq-icon');
+        btn.addEventListener('click', () => {
+          const isHidden = body.classList.contains('hidden');
+          btn.setAttribute('aria-expanded',String(isHidden));
+          if(isHidden){body.classList.remove('hidden');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)body.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'ease-out'});}else{body.classList.add('hidden');}
+          icon.textContent = isHidden ? '−' : '+';
+        });
+        btn.setAttribute('aria-expanded',String(index===0));
+        faqAccordion.appendChild(box);
+      });
+
+      // Live Ticket Sync
+      const inCheckin = document.getElementById('input-checkin');
+      const inCheckout = document.getElementById('input-checkout');
+      const inGuests = document.getElementById('input-guests');
+      const inName = document.getElementById('input-name');
+      const inEmail = document.getElementById('input-email');
+      const inPrivacy = document.getElementById('input-privacy');
+      const feedback = document.getElementById('form-feedback');
+
+      function updateTicketPreview() {
+        document.getElementById('ticket-preview-checkin').textContent = inCheckin.value || '— / — / —';
+        document.getElementById('ticket-preview-checkout').textContent = inCheckout.value || '— / — / —';
+        document.getElementById('ticket-preview-name').textContent = inName.value.trim() || 'Ospite Élise';
+        document.getElementById('ticket-preview-guests').textContent = `${inGuests.value} ${Number(inGuests.value) === 1 ? 'ospite' : 'ospiti'}`;
+      }
+      [inCheckin, inCheckout, inGuests, inName].forEach((el) => el.addEventListener('input', updateTicketPreview));
+
+      document.getElementById('inquiry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        feedback.classList.remove('hidden', 'bg-red-100', 'text-red-900', 'bg-turquoise/20', 'text-navy');
+        if (!inCheckin.value || !inCheckout.value || !inName.value.trim() || !inEmail.value.trim() || !inPrivacy.checked) {
+          feedback.classList.add('bg-red-100', 'text-red-900');
+          feedback.textContent = "Compila date di arrivo/partenza, nome, email e accetta l'informativa privacy.";
+          return;
+        }
+        feedback.classList.add('bg-turquoise/20','text-navy'); feedback.textContent='Anteprima pronta. Nessun dato è stato inviato.'; }); document.getElementById('whatsapp-ticket-btn').addEventListener('click',()=>{document.getElementById('inquiry-form').reset();updateTicketPreview();feedback.classList.add('hidden')});
+
+
+      // Privacy Modal
+      const privacyModal = document.getElementById('privacy-modal');
+      document.getElementById('open-privacy-inline').addEventListener('click', () => privacyModal.classList.remove('hidden'));
+      document.getElementById('open-privacy-footer').addEventListener('click', () => privacyModal.classList.remove('hidden'));
+      document.getElementById('privacy-close').addEventListener('click', () => privacyModal.classList.add('hidden'));
+
+      // Scroll Reveal Observer
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('is-visible');
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal-up').forEach((el) => revealObserver.observe(el));
+    })();
+  </script>
+<script>
+(()=>{const stage=document.querySelector('.booking-stage'),pass=document.querySelector('.booking-pass-column'),form=document.querySelector('#inquiry-form');if(!stage||!pass||!form)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduced&&innerWidth>=1024&&stage.getBoundingClientRect().top>innerHeight*.7){const offset=(stage.clientWidth-pass.offsetWidth)/2-(pass.offsetLeft-stage.offsetLeft);stage.style.setProperty('--pass-offset',offset+'px');stage.classList.add('booking-ready');new IntersectionObserver((entries,obs)=>{if(entries.some(e=>e.isIntersecting)){stage.classList.add('booking-entered');obs.disconnect()}},{rootMargin:'0px 0px -25% 0px',threshold:0}).observe(stage);form.addEventListener('focusin',()=>stage.classList.add('booking-entered'))}
+const ids=['checkin','checkout','name','guests','nights'];for(const key of ids){const el=document.getElementById('ticket-preview-'+key);if(!el||reduced)continue;new MutationObserver(()=>{el.animate([{opacity:.45,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'})}).observe(el,{childList:true,characterData:true,subtree:true})}
+})();
+</script><script>
+(()=>{const rail=document.querySelector('.amenity-marquee'),track=rail?.querySelector('.amenity-track');if(!track)return;
+const originals=[...track.children],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(originals.length!==9)return;
+if(reduced){rail.style.overflowX='auto';return}
+const clones=originals.map(card=>{const clone=card.cloneNode(true);clone.setAttribute('aria-hidden','true');track.append(clone);return clone});
+originals.forEach((card,i)=>new MutationObserver(()=>{clones[i].innerHTML=card.innerHTML}).observe(card,{subtree:true,characterData:true,childList:true}));
+let pos=0,span=1,drag=false,lastX=0,lastTime=0,velocity=0,visible=false,hover=false,frame=0;
+function wrap(){pos=((pos%span)+span)%span;track.style.transform='translate3d('+ (pos-span)+'px,0,0)'}
+function measure(){span=clones[0].offsetLeft-originals[0].offsetLeft||1;wrap()}
+new ResizeObserver(measure).observe(track);measure();
+let previous=0;
+function tick(now){frame=0;const dt=Math.min(.05,(now-(previous||now))/1000);previous=now;if(!visible)return;
+if(!drag){pos+=(velocity+(!hover?38:0))*dt;velocity*=Math.exp(-3.6*dt);wrap()}frame=requestAnimationFrame(tick)}
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;previous=0;if(visible&&!frame)frame=requestAnimationFrame(tick)}).observe(rail);
+rail.addEventListener('pointerenter',()=>hover=true);rail.addEventListener('pointerleave',()=>hover=false);
+rail.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=true;lastX=e.clientX;lastTime=performance.now();velocity=0;rail.setPointerCapture(e.pointerId);rail.classList.add('dragging')});
+rail.addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-lastX;pos+=dx;velocity=Math.max(-1300,Math.min(1300,dx/Math.max(.01,(now-lastTime)/1000)));lastX=e.clientX;lastTime=now;wrap()});
+function release(){if(!drag)return;drag=false;rail.classList.remove('dragging');if(performance.now()-lastTime>100)velocity=0;hover=false}
+rail.addEventListener('pointerup',release);rail.addEventListener('pointercancel',release);rail.addEventListener('lostpointercapture',release);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pos+=e.key==='ArrowRight'?180:-180;wrap()}});
+rail.tabIndex=0;rail.setAttribute('aria-label','Carosello comfort: trascina per scorrere, oppure usa le frecce');
+})();
+</script><script src="translations-data.js"></script><script src="experience.js"></script><script src="panoramas.js"></script><script src="panorama-tour.js"></script><script src="localization.js"></script></body>
+</html>

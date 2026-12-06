@@ -480,6 +480,513 @@ function projectScene(root, view, ambient = false) {
   };
 }
 
+
+/* ELVORA crystal helix: faceted, refractive jewelry-like geometry matching reference video. */
+function crystalHelixScene(root, view) {
+  const sculpture = new THREE.Group();
+  root.add(sculpture);
+
+  const makeCrystalMaterial = (isRung = false) => new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    forceSinglePass: true,
+    side: THREE.DoubleSide,
+    uniforms: {
+      tint: { value: new THREE.Color("#7945f2") },
+      clock: { value: 0 },
+      lightMode: { value: 0 },
+      trailMode: { value: 0 },
+      pulse: { value: 0 },
+      wavePhase: { value: -10 },
+      isRung: { value: isRung ? 1.0 : 0.0 }
+    },
+    vertexShader: `
+      varying vec3 viewPoint;
+      varying vec3 localPoint;
+      varying vec3 gemColor;
+      varying float facetSeed;
+      varying float alongT;
+      attribute float aSeed;
+      attribute float aAlong;
+      void main() {
+        vec4 p = vec4(position, 1.0);
+        gemColor = vec3(1.0);
+        facetSeed = aSeed;
+        alongT = aAlong;
+        #ifdef USE_INSTANCING
+          p = instanceMatrix * p;
+          facetSeed = float(gl_InstanceID) * 1.6180339;
+          alongT = (p.x + 2.8) / 5.6;
+        #endif
+        #ifdef USE_INSTANCING_COLOR
+          gemColor = instanceColor;
+        #endif
+        localPoint = p.xyz;
+        vec4 mv = modelViewMatrix * p;
+        viewPoint = mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 viewPoint;
+      varying vec3 localPoint;
+      varying vec3 gemColor;
+      varying float facetSeed;
+      varying float alongT;
+      uniform vec3 tint;
+      uniform float clock, lightMode, trailMode, pulse, wavePhase, isRung;
+
+      float band(float v, float p, float w) {
+        float x = (v - p) * w;
+        return exp(-x * x);
+      }
+
+      vec3 studioEnv(vec3 d) {
+        d = normalize(d);
+        // Sharp studio softboxes & diamond light caustics
+        float key = band(d.y + 0.32 * d.x, 0.52, 16.0) * smoothstep(-0.25, 0.72, d.z);
+        float stripL = band(d.x - 0.18 * d.y, -0.68, 26.0) * smoothstep(-0.7, 0.5, d.y);
+        float stripR = band(d.x + 0.24 * d.y, 0.64, 22.0) * smoothstep(-0.6, 0.6, d.y);
+        float topRim = band(d.y - 0.35 * d.z, 0.76, 18.0);
+        float botRim = band(d.y + 0.42 * d.z, -0.58, 15.0) * smoothstep(-0.5, 0.8, d.x);
+        float soft = band(d.y + 0.15 * d.z, 0.12, 3.4) * smoothstep(-0.6, 0.85, d.x);
+        float glint1 = pow(max(0.0, dot(d, normalize(vec3(-0.58, 0.68, 0.45)))), 64.0);
+        float glint2 = pow(max(0.0, dot(d, normalize(vec3(0.64, -0.45, 0.62)))), 48.0);
+
+        vec3 col = vec3(0.015, 0.012, 0.032) + soft * mix(vec3(0.08, 0.10, 0.18), tint, 0.45);
+        col += vec3(1.0, 0.99, 1.0) * (key * 1.65 + stripL * 1.25 + stripR * 0.95 + topRim * 1.1 + glint1 * 2.4 + glint2 * 1.5);
+        col += vec3(0.62, 0.84, 1.0) * (stripR * 0.65 + glint2 * 0.9);
+        col += mix(vec3(0.66, 0.42, 0.98), tint, 0.55) * (botRim * 1.05 + soft * 0.35);
+        return col;
+      }
+
+      void main() {
+        vec3 v = normalize(-viewPoint);
+        // Flat faceted normal via screen-space derivatives
+        vec3 n = normalize(cross(dFdx(viewPoint), dFdy(viewPoint)));
+        if (dot(n, v) < 0.0) n = -n;
+
+        float facing = clamp(dot(n, v), 0.0, 1.0);
+        float fresnel = pow(1.0 - facing, 2.35);
+
+        // Diamond-like dispersion (high IOR ~ 1.75 - 1.88)
+        vec3 r = reflect(-v, n);
+        vec3 tR = refract(-v, n, 1.0 / 1.72);
+        vec3 tG = refract(-v, n, 1.0 / 1.78);
+        vec3 tB = refract(-v, n, 1.0 / 1.85);
+
+        // Internal facet bounce
+        vec3 facetTilt = normalize(vec3(
+          sin(facetSeed * 12.9898 + n.x * 7.0),
+          cos(facetSeed * 78.233 + n.y * 9.0),
+          sin(facetSeed * 39.425 + n.z * 8.0)
+        ));
+        vec3 internalDir = normalize(refract(-v, normalize(n + facetTilt * 0.22), 1.0 / 1.76));
+
+        vec3 ref = studioEnv(r);
+        vec3 refr = vec3(studioEnv(tR).r, studioEnv(tG).g, studioEnv(tB).b);
+        vec3 internal = studioEnv(internalDir);
+
+        // Prismatic rainbow fire inside facets
+        float fireAngle = dot(n, vec3(0.577)) * 9.0 + facetSeed * 3.1 + clock * 0.35;
+        vec3 prismFire = 0.5 + 0.5 * cos(fireAngle + vec3(0.0, 2.1, 4.2));
+        float fireMask = pow(max(0.0, sin(fireAngle * 1.7 + facing * 5.0)), 6.0);
+
+        // Crisp facet edge highlight
+        float edgeGlow = smoothstep(0.58, 0.98, 1.0 - facing);
+
+        // Base crystal tint: translucent ice-lavender/amethyst for strands, clear quartz-ice for rungs
+        vec3 baseTint = mix(vec3(0.78, 0.84, 0.98), tint, isRung > 0.5 ? 0.32 : 0.52);
+        baseTint = mix(baseTint, gemColor, 0.38);
+
+        vec3 color = vec3(0.012, 0.010, 0.024);
+        // Deep internal refraction
+        color += refr * baseTint * (0.58 + lightMode * 0.22);
+        // Internal facet reflections (gives the crushed-diamond sparkle inside the strands)
+        color += internal * mix(vec3(0.88, 0.92, 1.0), baseTint, 0.45) * (0.48 + 0.28 * fireMask);
+        // Iridescent dispersion fire
+        color += prismFire * fireMask * mix(vec3(0.85, 0.92, 1.0), tint, 0.35) * (0.34 + lightMode * 0.32);
+        // Sharp exterior specular reflection
+        color += ref * (0.55 + fresnel * 1.15 + lightMode * 0.35);
+        // Bright crystal edge rim
+        color += mix(vec3(0.86, 0.90, 1.0), tint, 0.25) * edgeGlow * (0.34 + lightMode * 0.22);
+
+        // Traveling wave luminescence when "Genera un'onda" is clicked
+        float waveDist = abs(alongT - wavePhase);
+        float waveBand = exp(-waveDist * waveDist * 28.0) * pulse;
+        color += mix(vec3(0.95, 0.97, 1.0), tint, 0.35) * waveBand * 1.35;
+        color += tint * pulse * 0.14;
+
+        float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        float opacity = clamp(0.54 + lum * 0.52 + fresnel * 0.32 + edgeGlow * 0.16, 0.52, 0.99);
+        gl_FragColor = vec4(color, opacity);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const material = makeCrystalMaterial(false);
+  const crossMaterial = makeCrystalMaterial(true);
+
+  // Build faceted crystal double-helix strands with sculpted diamond-cut segments
+  const rungs = 20;
+  const spineSteps = 128;
+  const radialSteps = 8; // Octagonal faceted cross-section for sharp light catch
+
+  // Baguette / emerald-cut crystal prism geometry for the rungs
+  const baguetteProfile = [
+    new THREE.Vector2(0.0, -0.50),
+    new THREE.Vector2(0.58, -0.50),
+    new THREE.Vector2(0.96, -0.38),
+    new THREE.Vector2(1.00, -0.10),
+    new THREE.Vector2(1.00, 0.10),
+    new THREE.Vector2(0.96, 0.38),
+    new THREE.Vector2(0.58, 0.50),
+    new THREE.Vector2(0.0, 0.50)
+  ];
+  const gemGeometry = new THREE.LatheGeometry(baguetteProfile, 6);
+  gemGeometry.computeVertexNormals();
+
+  // Central connector collar for each rung pair (like the video's joined crystal rods)
+  const collarGeometry = new THREE.CylinderGeometry(1.05, 1.05, 1.0, 6);
+  const bridges = new THREE.InstancedMesh(gemGeometry, crossMaterial, rungs * 2);
+  bridges.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  bridges.frustumCulled = false;
+  sculpture.add(bridges);
+
+  const collars = new THREE.InstancedMesh(collarGeometry, crossMaterial, rungs);
+  collars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  collars.frustumCulled = false;
+  sculpture.add(collars);
+
+  // Build faceted crystal spine meshes with per-vertex facet seed for genuine gem brilliance
+  const spines = [];
+  for (let s = 0; s < 2; s++) {
+    const geometry = new THREE.BufferGeometry();
+    const vertCount = (spineSteps + 1) * radialSteps;
+    const data = new Float32Array(vertCount * 3);
+    const seeds = new Float32Array(vertCount);
+    const alongs = new Float32Array(vertCount);
+    const indices = [];
+
+    for (let i = 0; i <= spineSteps; i++) {
+      const t = i / spineSteps;
+      for (let j = 0; j < radialSteps; j++) {
+        const idx = i * radialSteps + j;
+        seeds[idx] = ((i * 7 + j * 13 + s * 29) % 37) / 37.0;
+        alongs[idx] = t;
+      }
+    }
+
+    for (let i = 0; i < spineSteps; i++) {
+      for (let j = 0; j < radialSteps; j++) {
+        const a = i * radialSteps + j;
+        const b = i * radialSteps + (j + 1) % radialSteps;
+        const c = a + radialSteps;
+        const d = b + radialSteps;
+        if ((i + j) % 2 === 0) {
+          indices.push(a, b, c, b, d, c);
+        } else {
+          indices.push(a, d, c, a, b, d);
+        }
+      }
+    }
+
+    geometry.setAttribute("position", new THREE.BufferAttribute(data, 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+    geometry.setAttribute("aAlong", new THREE.BufferAttribute(alongs, 1));
+    geometry.setIndex(indices);
+
+    const spine = new THREE.Mesh(geometry, material);
+    spine.frustumCulled = false;
+    sculpture.add(spine);
+    spines.push({ geometry, data });
+  }
+
+  // Secondary inner crystal facet cluster nodes along the strands (recreates the jagged crystal cluster look in the video)
+  const clusterCount = 84;
+  const clusterGeo = new THREE.OctahedronGeometry(1, 0);
+  const clusters = new THREE.InstancedMesh(clusterGeo, material, clusterCount);
+  clusters.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  clusters.frustumCulled = false;
+  sculpture.add(clusters);
+
+  // Floating micro-diamond dust particles
+  const sparkCount = 240;
+  const sparkArray = new Float32Array(sparkCount * 3);
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkArray, 3).setUsage(THREE.DynamicDrawUsage));
+  const sparks = new THREE.Points(
+    sparkGeo,
+    new THREE.PointsMaterial({
+      color: 0xe6dcff,
+      size: 0.015,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  sparks.frustumCulled = false;
+  sculpture.add(sparks);
+
+  // 4-point star specular glints on crystal edges (just like the video's bright white lens flares)
+  const glintCount = 24;
+  const glintGeometry = new THREE.BufferGeometry();
+  const glintPositions = new Float32Array(glintCount * 3);
+  const glintPhases = new Float32Array(glintCount);
+  for (let i = 0; i < glintCount; i++) glintPhases[i] = i * 1.913;
+  glintGeometry.setAttribute("position", new THREE.BufferAttribute(glintPositions, 3).setUsage(THREE.DynamicDrawUsage));
+  glintGeometry.setAttribute("aPhase", new THREE.BufferAttribute(glintPhases, 1));
+
+  const glintMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      glow: { value: 0.85 },
+      tint: { value: new THREE.Color(0xf6f2ff) },
+      clock: { value: 0 }
+    },
+    vertexShader: `
+      attribute float aPhase;
+      varying float shimmer;
+      uniform float clock;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position, 1.0);
+        float s = 0.5 + 0.5 * sin(clock * 2.6 + aPhase);
+        shimmer = pow(s, 5.0);
+        gl_Position = projectionMatrix * p;
+        gl_PointSize = clamp((92.0 * (0.4 + 0.8 * shimmer)) / -p.z, 2.0, 22.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float glow;
+      uniform vec3 tint;
+      varying float shimmer;
+      void main() {
+        vec2 q = abs(gl_PointCoord - 0.5);
+        float starH = exp(-q.x * 52.0) * exp(-q.y * 5.5);
+        float starV = exp(-q.y * 52.0) * exp(-q.x * 5.5);
+        float diag = exp(-abs(q.x - q.y) * 34.0) * exp(-(q.x + q.y) * 14.0) * 0.45;
+        float core = exp(-length(q) * 15.0);
+        float alpha = (starH + starV + diag + core * 0.95) * glow * shimmer;
+        gl_FragColor = vec4(tint, clamp(alpha, 0.0, 1.0));
+      }
+    `
+  });
+  const glints = new THREE.Points(glintGeometry, glintMaterial);
+  glints.frustumCulled = false;
+  sculpture.add(glints);
+
+  const yAxis = new THREE.Vector3(0, 1, 0);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), mid = new THREE.Vector3();
+  const normal = new THREE.Vector3(), binormal = new THREE.Vector3(), vertex = new THREE.Vector3();
+  const direction = new THREE.Vector3(), quat = new THREE.Quaternion(), twist = new THREE.Quaternion();
+  const matrix = new THREE.Matrix4(), scale = new THREE.Vector3();
+  const selectedColor = new THREE.Color("#7945f2"), chosen = new THREE.Color();
+  const ice = new THREE.Color(), accent = new THREE.Color(), paint = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
+
+  const sparklePositions = Array.from({ length: sparkCount }, (_, i) => ({
+    t: (i * 0.61803398875) % 1,
+    phase: i * 2.399963,
+    radius: 0.78 + ((i * 19) % 23) / 23 * 0.78
+  }));
+
+  let focus = 0, trail = 0, spinAngle = 0, spinBoost = 0, waveTravel = -0.3;
+  const activePointer = new THREE.Vector2();
+
+  function point(t, strand, out, spin, pulse, stretch) {
+    const lengthSpan = 5.45 + stretch * 0.62;
+    const x = (t - 0.5) * lengthSpan;
+    const turns = 1.95;
+    const phi = (t * turns - 0.18) * Math.PI * 2 + spin + strand * Math.PI;
+    // Traveling wave crest along the helix when "Genera un'onda" is triggered
+    const waveBump = pulse * Math.exp(-Math.pow((t - waveTravel) * 4.8, 2.0));
+    const swell = 0.64 + 0.045 * Math.sin(t * 10.0 - spin * 0.8) + waveBump * 0.14;
+    const ripple = 0.055 * Math.sin(t * 6.5 - spin * 0.7) + waveBump * 0.16 * Math.sin(t * 18.0 - spin * 2.0);
+    // Subtle cursor magnetic pull
+    const cursorInfluence = Math.exp(-Math.pow((t - 0.5 - activePointer.x * 0.30) * 3.8, 2.0));
+    const py = Math.cos(phi) * swell + ripple + activePointer.y * 0.22 * cursorInfluence;
+    const pz = Math.sin(phi) * swell + activePointer.x * 0.12 * cursorInfluence;
+    out.set(x, py, pz);
+  }
+
+  function setGem(target, index, from, to, width, rotation) {
+    mid.copy(from).add(to).multiplyScalar(0.5);
+    direction.subVectors(to, from);
+    const length = direction.length();
+    if (length < 1e-5) return;
+    quat.setFromUnitVectors(yAxis, direction.normalize());
+    twist.setFromAxisAngle(yAxis, rotation);
+    quat.multiply(twist);
+    scale.set(width, length * 1.04, width);
+    matrix.compose(mid, quat, scale);
+    target.setMatrixAt(index, matrix);
+  }
+
+  function hue(t, out) {
+    out.copy(selectedColor).getHSL(hsl);
+    const shifted = (hsl.h + Math.sin(t * 6.8) * 0.055 + 1.0) % 1.0;
+    return out.setHSL(shifted, Math.max(0.14, hsl.s * 0.65), 0.66 + Math.sin(t * 12.4) * 0.07);
+  }
+
+  return ({ selected, time, delta, still, pointer, pulse, color }) => {
+    const dt = still ? 0 : Math.min(delta, 0.05);
+    const blend = still ? 1 : 1 - Math.exp(-6.0 * dt);
+
+    focus = lerp(focus, selected === 1 ? 1 : 0, blend);
+    trail = lerp(trail, selected === 2 ? 1 : 0, blend);
+    activePointer.lerp(pointer, blend);
+    chosen.set(color);
+    selectedColor.lerp(chosen, blend);
+
+    // Fast spin wave burst matching the reference video when "Genera un'onda" is clicked
+    if (!still) {
+      if (pulse > 0.85) {
+        spinBoost = Math.max(spinBoost, pulse * 7.8);
+        waveTravel = -0.15;
+      }
+      spinBoost *= Math.exp(-2.35 * dt);
+      waveTravel += dt * 1.45;
+      const baseSpeed = 0.52 + focus * 0.22 + trail * 0.18;
+      spinAngle += dt * (baseSpeed + spinBoost);
+    }
+
+    const elapsed = still ? 0 : time;
+
+    // Diagonal orientation matching the video (bottom-left to top-right across the left stage)
+    sculpture.rotation.set(
+      0.16 + activePointer.y * 0.18,
+      -0.14 + Math.sin(elapsed * 0.35) * 0.12 + focus * 0.28 + activePointer.x * 0.24,
+      0.86 + trail * 0.05 - activePointer.x * 0.06
+    );
+    sculpture.scale.setScalar(0.92);
+
+    view.camera.position.z = lerp(view.camera.position.z, selected === 0 ? 7.45 : 7.85, blend);
+    view.camera.position.y = lerp(view.camera.position.y, 0.35, blend);
+
+    for (const mat of [material, crossMaterial]) {
+      mat.uniforms.tint.value.copy(selectedColor);
+      mat.uniforms.clock.value = elapsed;
+      mat.uniforms.lightMode.value = focus;
+      mat.uniforms.trailMode.value = trail;
+      mat.uniforms.pulse.value = pulse;
+      mat.uniforms.wavePhase.value = waveTravel;
+    }
+
+    ice.copy(selectedColor).lerp(new THREE.Color("#e8f8ff"), 0.72);
+    accent.copy(selectedColor).lerp(new THREE.Color("#fff4ff"), 0.82);
+
+    // Update sculpted crystal strands
+    for (let strand = 0; strand < 2; strand++) {
+      const { geometry, data } = spines[strand];
+      for (let i = 0; i <= spineSteps; i++) {
+        const t = i / spineSteps;
+        point(t, strand, mid, spinAngle, pulse, trail);
+        point(Math.max(0, t - 0.002), strand, a, spinAngle, pulse, trail);
+        point(Math.min(1, t + 0.002), strand, b, spinAngle, pulse, trail);
+        direction.subVectors(b, a).normalize();
+
+        const theta = (t * 1.95 - 0.18) * Math.PI * 2 + spinAngle + strand * Math.PI;
+        normal.set(0, Math.cos(theta), Math.sin(theta));
+        normal.addScaledVector(direction, -normal.dot(direction)).normalize();
+        binormal.crossVectors(direction, normal).normalize();
+
+        // Faceted, jewel-cut thickness variation along the strand
+        const facetStep = Math.floor(i / 2);
+        const radius = 0.132 + 0.028 * Math.sin(facetStep * 1.85 + strand * 0.9) ** 2;
+        for (let j = 0; j < radialSteps; j++) {
+          const phi = (j / radialSteps) * Math.PI * 2 + (facetStep % 2) * (Math.PI / radialSteps);
+          const rr = radius * (0.90 + 0.18 * Math.abs(Math.sin(facetStep * 2.31 + j * 1.97)));
+          vertex.copy(mid)
+            .addScaledVector(normal, Math.cos(phi) * rr)
+            .addScaledVector(binormal, Math.sin(phi) * rr);
+          data.set([vertex.x, vertex.y, vertex.z], (i * radialSteps + j) * 3);
+        }
+      }
+      geometry.attributes.position.needsUpdate = true;
+    }
+
+    // Update baguette crystal rungs & center collars
+    for (let j = 0; j < rungs; j++) {
+      const t = (j + 0.5) / rungs;
+      point(t, 0, a, spinAngle, pulse, trail);
+      point(t, 1, b, spinAngle, pulse, trail);
+      const seam = a.clone().lerp(b, 0.5);
+      const leftEnd = a.clone().lerp(seam, 0.94);
+      const rightEnd = b.clone().lerp(seam, 0.94);
+
+      const rodWidth = 0.056 + 0.008 * Math.sin(j * 1.4) ** 2;
+      setGem(bridges, j * 2, a, leftEnd, rodWidth, j * 0.52 + spinAngle * 0.25);
+      setGem(bridges, j * 2 + 1, rightEnd, b, rodWidth, j * 0.74 - spinAngle * 0.25);
+
+      // Center crystal joint sleeve
+      const collarStart = a.clone().lerp(b, 0.465);
+      const collarEnd = a.clone().lerp(b, 0.535);
+      setGem(collars, j, collarStart, collarEnd, rodWidth * 1.24, j * 0.4);
+
+      hue(t, paint).lerp(ice, 0.48);
+      bridges.setColorAt(j * 2, paint);
+      collars.setColorAt(j, paint);
+      hue(t + 0.09, paint).lerp(accent, 0.52);
+      bridges.setColorAt(j * 2 + 1, paint);
+    }
+    bridges.instanceMatrix.needsUpdate = true;
+    if (bridges.instanceColor) bridges.instanceColor.needsUpdate = true;
+    collars.instanceMatrix.needsUpdate = true;
+    if (collars.instanceColor) collars.instanceColor.needsUpdate = true;
+
+    // Update faceted crystal cluster accents along both strands
+    for (let k = 0; k < clusterCount; k++) {
+      const strand = k % 2;
+      const t = ((Math.floor(k / 2) + 0.35) / (clusterCount / 2));
+      point(t, strand, mid, spinAngle, pulse, trail);
+      const angle = k * 2.17 + spinAngle * 0.5;
+      const offsetR = 0.085 + (k % 5) * 0.012;
+      a.set(
+        mid.x + Math.cos(k * 3.1) * 0.03,
+        mid.y + Math.cos(angle) * offsetR,
+        mid.z + Math.sin(angle) * offsetR
+      );
+      quat.setFromEuler(new THREE.Euler(k * 1.1, k * 2.3 + spinAngle * 0.3, k * 0.7));
+      const s = 0.068 + (k % 4) * 0.018;
+      scale.set(s * 1.35, s * 0.85, s * 0.95);
+      matrix.compose(a, quat, scale);
+      clusters.setMatrixAt(k, matrix);
+      hue(t + strand * 0.15, paint).lerp(ice, 0.35);
+      clusters.setColorAt(k, paint);
+    }
+    clusters.instanceMatrix.needsUpdate = true;
+    if (clusters.instanceColor) clusters.instanceColor.needsUpdate = true;
+
+    // Update ambient stardust
+    sparks.material.color.copy(selectedColor).lerp(white, 0.68);
+    sparks.material.opacity = 0.22 + trail * 0.36 + pulse * 0.22;
+    sparklePositions.forEach((p, i) => {
+      const j = i * 3;
+      const t = p.t;
+      const flow = t * 2.0 * Math.PI * 1.95 + spinAngle * 0.65 + p.phase;
+      const r = p.radius * (1.0 + trail * 0.22 + pulse * 0.24);
+      sparkArray[j] = (t - 0.5) * (5.8 + trail * 0.65) + 0.11 * Math.sin(elapsed * 0.65 + p.phase);
+      sparkArray[j + 1] = Math.cos(flow) * r + 0.10 * Math.sin(t * 9.0 - elapsed * 0.7);
+      sparkArray[j + 2] = Math.sin(flow) * r;
+    });
+    sparkGeo.attributes.position.needsUpdate = true;
+
+    // Update 4-point star specular glints along the crystal ridges
+    glintMaterial.uniforms.tint.value.copy(selectedColor).lerp(white, 0.85);
+    glintMaterial.uniforms.clock.value = elapsed + spinAngle * 0.6;
+    glintMaterial.uniforms.glow.value = 0.65 + focus * 0.55 + pulse * 0.55;
+    for (let i = 0; i < glintCount; i++) {
+      const t = (i + 0.5) / glintCount;
+      point(t, i % 2, a, spinAngle, pulse, trail);
+      glintPositions.set([a.x, a.y + 0.04, a.z + 0.12], i * 3);
+    }
+    glintGeometry.attributes.position.needsUpdate = true;
+  };
+}
+
 function planDevice(kind,width,laptop=false) {
   const group=new THREE.Group();
   const height=width*.65;
@@ -675,7 +1182,7 @@ function contactScene(root) {
 }
 
 const models = {
-  services: serviceScene, projects: projectScene, showcase: (root, view) => projectScene(root, view, true),
+  services: serviceScene, projects: crystalHelixScene, showcase: (root, view) => projectScene(root, view, true),
   pricing: pricingScene, studio: processScene, contact: contactScene
 };
 const descriptions = [
@@ -684,9 +1191,9 @@ const descriptions = [
   "Costruiamo il sito e verifichiamo come si usa su desktop, mobile e tastiera."
 ];
 const projectDescriptions = [
-  "Viola profondo, pieghe morbide e riflessi che seguono il tuo gesto.",
-  "Bagliori lilla scorrono sulle pieghe mentre la forma si gira verso la luce.",
-  "La forma si allunga e lascia dietro di sé una scia viola."
+  "Cristalli in movimento, intrecci luminosi e riflessi che seguono il tuo gesto.",
+  "La doppia elica cattura la luce e rivela riflessi iridescenti.",
+  "La forma si allunga e lascia dietro di sé una scia di luce."
 ];
 const planDemos = [
   [["Prenota una consulenza","Scegli l’orario più comodo per te.",""]],

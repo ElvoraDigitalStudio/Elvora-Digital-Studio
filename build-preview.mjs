@@ -17,6 +17,7 @@ const previewImages = await Promise.all([
   ["assets/cuoio-pelle-demo.jpg", "image/jpeg"],
   ["assets/unethical-roleplay-demo.jpg", "image/jpeg"],
   ["assets/aurea-beauty-atelier-demo.jpg", "image/jpeg"],
+  ["assets/elise-demo.jpg", "image/jpeg"],
   ["assets/pokeria-demo.jpg", "image/jpeg"],
   ["assets/scarler-demo.jpg", "image/jpeg"],
   ["assets/morc-demo.jpg", "image/jpeg"],
@@ -40,7 +41,8 @@ const shared = sourceUrl(${quote(shared)});
 import(sourceUrl(${quote(appSource)}.replace("./scenes.js", scenes).replace("./ocean.js", ocean).replace("./experiences.js", experiences).replace("./language.js", language).replace("./support-shared.js", shared)));
 import(sourceUrl(${quote(support)}.replace("./support-shared.js", shared).replace("./language.js", language)));
 `;
-const result = previewImages.reduce((source, [path, data]) => source.replace(path, data), html)
+const result = previewImages.reduce((source, [path, data]) => source.replaceAll(path, data), html)
+  .replaceAll('./demos/elise/index.html', './dist/demos/elise/index.html')
   .replace('<link rel="stylesheet" href="./style.css">', () => `<style>${css}</style>`)
   .replace('href="./assets/elvora-logo.png"', `href="${logoData}"`)
   .replace('<script type="module" src="./main.js"></script>', "")

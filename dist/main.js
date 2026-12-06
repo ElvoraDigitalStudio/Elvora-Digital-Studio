@@ -297,3 +297,63 @@ projectForm.addEventListener("submit", event => {
     bindText(projectStatus, "Richiesta inviata. Ti risponderemo via email.");
   }, failure => bindText(projectStatus, failure.message));
 });
+
+/* Cinematic portfolio: slow automatic concave semicircle with direct drag. */
+{
+ const reel=document.querySelector(".project-reel");
+ if(reel&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const sticky=reel.querySelector(".reel-sticky"),stage=reel.querySelector(".reel-frames"),cards=[...reel.querySelectorAll(".reel-frame")],dots=[...reel.querySelectorAll(".reel-progress button")],number=reel.querySelector("#reel-number");
+  reel.classList.add("is-reel");
+  const pause=document.createElement("button");pause.type="button";pause.className="reel-pause";pause.textContent="Pausa";pause.setAttribute("aria-label","Metti in pausa il carosello");reel.querySelector(".reel-bottom").insertBefore(pause,reel.querySelector(".reel-progress"));
+  const hint=reel.querySelector(".reel-hint");if(hint)hint.textContent="Trascina per esplorare";
+  const accents=cards.map(()=>{const el=document.createElement("li");el.className="reel-orbit-accent";el.setAttribute("aria-hidden","true");stage.append(el);return el;});
+  const tau=2*Math.PI,step=tau/cards.length,wrap=a=>((a+Math.PI)%tau+tau)%tau-Math.PI;
+  let phase=step/2,angle=phase,active=-1,paused=false,keyboardFocus=false,visible=false,previous=0,raf=0,drag=null,suppressClickUntil=0;
+  function render(now){
+    raf=0;
+    const dt=previous?Math.min((now-previous)/1000,.05):0;previous=now;
+    if(!paused&&!drag&&!keyboardFocus)phase+=dt*.115;
+    angle+=(phase-angle)*Math.min(1,dt*(drag?18:10)+.025);
+    const w=stage.clientWidth,h=stage.clientHeight,mobile=w<700;
+    // The viewer is INSIDE the semicircle: center sits furthest away, edges advance.
+    const rx=Math.min(w*.49,1150),depth=Math.min(w*.25,420),rise=Math.min(h*.15,mobile?35:88);
+    const limit=mobile?1.49:1.52; let closest=Infinity,front=0;
+    function place(el,raw,ornament,i){
+      const a=wrap(raw),c=Math.cos(a),s=Math.sin(a),abs=Math.abs(a);
+      if(!ornament&&abs<closest){closest=abs;front=i;}
+      const alpha=Math.max(0,Math.min(1,(limit-abs)/.24)),shown=alpha>.015;
+      const x=rx*s,z=-depth*c,y=rise*(1-c)-rise*.25;
+      const scale=.94+.06*(1-c);
+      el.style.visibility=shown?"visible":"hidden";
+      el.style.opacity=String(alpha*(.83+.17*(1-c)));
+      el.style.transform="translate(-50%,-50%) translate3d("+x+"px,"+y+"px,"+z+"px) rotateY("+(-s*57)+"deg) scale("+scale+")";
+      el.style.zIndex=String(10+Math.round((1-c)*100));
+      if(!ornament){el.inert=!shown||alpha<.3;el.style.pointerEvents=shown&&alpha>=.3?"auto":"none";el.setAttribute("aria-hidden",String(!shown||alpha<.3))}
+    }
+    cards.forEach((el,i)=>place(el,i*step+angle,false,i));
+    accents.forEach((el,i)=>place(el,(i+.5)*step+angle,true,i));
+    if(front!==active){active=front;number.textContent=String(front+1).padStart(2,"0");dots.forEach((d,i)=>i===front?d.setAttribute("aria-current","true"):d.removeAttribute("aria-current"));}
+    if(visible)raf=requestAnimationFrame(render);
+  }
+  function schedule(){if(!raf){previous=0;raf=requestAnimationFrame(render)}}
+  pause.addEventListener("click",()=>{paused=!paused;pause.textContent=paused?"Riproduci":"Pausa";pause.setAttribute("aria-label",paused?"Riprendi la rotazione":"Metti in pausa il carosello");schedule()});
+  stage.addEventListener("dragstart",e=>e.preventDefault());
+  stage.addEventListener("pointerdown",e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,moved:false};schedule()});
+  stage.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+    if(!drag.moved){if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;drag.moved=true;stage.classList.add("is-dragging");stage.setPointerCapture(e.pointerId);}
+    phase+=(e.clientX-drag.lastX)*Math.PI/Math.max(240,stage.clientWidth*.85);drag.lastX=e.clientX;
+    if(e.cancelable)e.preventDefault();schedule();
+  });
+  function finish(e){if(!drag||e.pointerId!==drag.id)return;if(drag.moved){suppressClickUntil=performance.now()+360;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId)}drag=null;stage.classList.remove("is-dragging");schedule()}
+  stage.addEventListener("pointerup",finish);stage.addEventListener("pointercancel",finish);
+  window.addEventListener("pointerup",finish);
+  stage.addEventListener("click",e=>{if(performance.now()<suppressClickUntil){e.preventDefault();e.stopPropagation()}},true);
+  stage.addEventListener("focusin",()=>keyboardFocus=!!document.activeElement?.matches(":focus-visible"));
+  stage.addEventListener("focusout",()=>queueMicrotask(()=>keyboardFocus=stage.contains(document.activeElement)&&!!document.activeElement?.matches(":focus-visible")));
+  dots.forEach((dot,i)=>dot.addEventListener("click",()=>{phase+=wrap(-i*step-phase);schedule()}));
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)schedule();else if(raf){cancelAnimationFrame(raf);raf=0;}}).observe(sticky);
+  addEventListener("resize",schedule,{passive:true});schedule();
+ }
+}
