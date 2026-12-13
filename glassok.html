@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>glassok — Guarda il mondo con stile</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Bodoni Moda e Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Bodoni Moda"', 'Georgia', 'serif'],
+                        sans: ['"Manrope"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            /* Tono ocra/dorato esatto del video (#9E8852) per eliminare qualsiasi bordo nero */
+            --video-bg-color: #9E8852;
+            --ink-color: #111112;
+            --ivory-color: #F6F3EB;
+        }
+
+        body {
+            background-color: var(--video-bg-color);
+            color: var(--ink-color);
+            font-family: 'Manrope', sans-serif;
+            font-weight: 400;
+            overflow-x: hidden;
+            transition: background-color 0.45s ease, color 0.35s ease;
+        }
+
+        /* ==================== GERARCHIA TIPOGRAFICA RIGOROSA ==================== */
+
+        /* 1. Apertura con la statua: Bodoni Moda Semibold (600), grande, bianco avorio */
+        .hero-opening-title {
+            font-family: 'Bodoni Moda', Georgia, serif;
+            font-weight: 600;
+            font-size: clamp(3.2rem, 7.5vw, 6.8rem);
+            line-height: 0.98;
+            letter-spacing: -0.02em;
+            color: var(--ivory-color);
+            text-shadow: 0 8px 32px rgba(0, 0, 0, 0.38);
+        }
+        .hero-opening-title .line-straight {
+            display: block;
+            font-style: normal;
+        }
+        .hero-opening-title .line-italic {
+            display: block;
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        /* 2. Titoli delle sezioni: Bodoni Moda Medium (500), dritto, più raccolto, sola iniziale maiuscola */
+        .section-heading {
+            font-family: 'Bodoni Moda', Georgia, serif;
+            font-weight: 500;
+            font-style: normal;
+            font-size: clamp(2rem, 3.6vw, 3.1rem);
+            line-height: 1.12;
+            letter-spacing: -0.015em;
+            text-transform: none;
+        }
+
+        /* 3. Nomi dei modelli: Manrope Semibold (600), maiuscolo, lettere appena distanziate */
+        .model-name {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-size: 1.12rem;
+            line-height: 1.3;
+        }
+
+        /* 4. Descrizioni e istruzioni: Manrope Regular (400), maiuscole e minuscole */
+        .body-copy {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0.01em;
+            line-height: 1.6;
+        }
+
+        .scroll-instruction {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0.01em;
+            color: var(--ivory-color);
+        }
+
+        /* 5. Menu e pulsanti: Manrope Medium (500), etichette brevi e pulite */
+        .ui-control {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0.02em;
+        }
+
+        /* ==================== STAGE VIDEO FISSO A TUTTO SCHERMO SENZA RIGHE NERE ==================== */
+        #persistent-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--video-bg-color);
+            z-index: 0;
+            pointer-events: none;
+            transition: background-color 0.45s ease;
+        }
+
+        #videoViewportMask {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 2;
+            pointer-events: none;
+            background-color: transparent;
+            opacity: 1;
+            will-change: opacity;
+        }
+
+        #scrollHeroVideo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 14% center;
+            transform: none;
+            transform-origin: center center;
+            pointer-events: none;
+            will-change: opacity, transform;
+            background-color: transparent;
+            backface-visibility: hidden;
+        }
+
+        #fallback3DCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+            will-change: opacity;
+        }
+
+        /* ==================== POSTER A 5 LIVELLI CALIBRATI (PROPORZIONE 3:4) ==================== */
+        .poster-stage-frame {
+            position: relative;
+            width: min(92vw, 560px);
+            aspect-ratio: 3 / 4;
+            margin: 0 auto;
+            user-select: none;
+            overflow: visible;
+            contain: layout style;
+        }
+
+        /* LIVELLO 1 (z-index: 10): SCRITTA GRANDE NERA "EXHALE THE NOISE" — DIETRO IL RAGAZZO CON EFFETTO ONDE */
+        .layer-big-typo {
+            position: absolute;
+            left: 5%;
+            top: 5.5%;
+            width: 65%;
+            height: auto;
+            z-index: 10;
+            pointer-events: none;
+            object-fit: contain;
+            will-change: transform;
+            opacity: 1;
+            filter: url(#typoWaveFilter);
+            animation: bigTypoWaveMotion 7.5s ease-in-out infinite;
+        }
+
+        .poster-stage-frame.is-paused .layer-big-typo,
+        .poster-stage-frame.is-paused .layer-smoke-cinematic,
+        .poster-stage-frame.is-paused .layer-sparkles-cinematic {
+            animation-play-state: paused;
+        }
+
+        @keyframes bigTypoWaveMotion {
+            0%, 100% {
+                transform: translate3d(0px, 0px, 0px) skewX(0deg) scale(1);
+            }
+            25% {
+                transform: translate3d(4px, -5px, 0px) skewX(-1.3deg) scale(1.015, 0.988);
+            }
+            50% {
+                transform: translate3d(0px, 4px, 0px) skewX(0.9deg) scale(0.992, 1.015);
+            }
+            75% {
+                transform: translate3d(-4px, -3px, 0px) skewX(1.3deg) scale(1.012, 0.992);
+            }
+        }
+
+        /* LIVELLO 2 (z-index: 15): SCRITTINE PICCOLE — FERME E IMMOBILI */
+        .layer-small-text {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 15;
+            object-fit: contain;
+            pointer-events: none;
+            transform: none !important;
+            animation: none !important;
+        }
+
+        /* LIVELLO 3 (z-index: 20): IL RAGAZZO (cinede bono.png) — FERMO E IMMOBILE SOPRA LA SCRITTA */
+        .layer-boy-subject {
+            position: absolute;
+            right: 0%;
+            bottom: 0%;
+            width: 92%;
+            height: 92%;
+            z-index: 20;
+            object-fit: contain;
+            object-position: right bottom;
+            pointer-events: none;
+            transform: none !important;
+            animation: none !important;
+            filter: drop-shadow(-8px 12px 24px rgba(0, 0, 0, 0.28));
+        }
+
+        /* LIVELLO 4 (z-index: 30): FUMO BIANCO PURO VOLUMETRICO — DISCESA LENTA E DELICATA */
+        .layer-smoke-cinematic {
+            position: absolute;
+            left: 19%;
+            top: 42%;
+            width: 51%;
+            height: auto;
+            z-index: 30;
+            object-fit: contain;
+            pointer-events: none;
+            will-change: transform, opacity;
+            transform-origin: 45% 20%;
+            filter: url(#smokeFluidFilter) drop-shadow(0 0 12px rgba(255, 255, 255, 0.55)) drop-shadow(0 4px 20px rgba(255, 255, 255, 0.35));
+            animation: smokeGentleDescent 13s ease-in-out infinite;
+        }
+
+        @keyframes smokeGentleDescent {
+            0% {
+                transform: translate3d(0px, -6px, 0px) scale(0.985, 0.99) rotate(-0.5deg);
+                opacity: 0.88;
+            }
+            35% {
+                transform: translate3d(3px, 3px, 0px) scale(1.01, 1.02) rotate(0.4deg);
+                opacity: 0.98;
+            }
+            70% {
+                transform: translate3d(-2px, 11px, 0px) scale(1.025, 1.035) rotate(-0.3deg);
+                opacity: 0.95;
+            }
+            100% {
+                transform: translate3d(0px, -6px, 0px) scale(0.985, 0.99) rotate(-0.5deg);
+                opacity: 0.88;
+            }
+        }
+
+        /* LIVELLO 5 (z-index: 40): STELLINE / BAGLIORI AMPLIATI POSIZIONATI SULLA VISIERA DEGLI OCCHIALI */
+        .layer-sparkles-cinematic {
+            position: absolute;
+            left: 34%;
+            top: 23%;
+            width: 58%;
+            height: auto;
+            z-index: 40;
+            object-fit: contain;
+            pointer-events: none;
+            will-change: transform, opacity, filter;
+            transform-origin: center center;
+            animation: sparklesVisorGlint 4.8s ease-in-out infinite;
+        }
+
+        @keyframes sparklesVisorGlint {
+            0%, 100% {
+                opacity: 0.55;
+                transform: scale(1.02) rotate(0deg);
+                filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75)) brightness(1.15);
+            }
+            30% {
+                opacity: 1;
+                transform: scale(1.12) rotate(1.2deg);
+                filter: drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 6px rgba(255, 255, 255, 1)) brightness(1.65);
+            }
+            60% {
+                opacity: 0.68;
+                transform: scale(1.05) rotate(-0.8deg);
+                filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8)) brightness(1.25);
+            }
+            82% {
+                opacity: 0.98;
+                transform: scale(1.10) rotate(0.7deg);
+                filter: drop-shadow(0 0 16px rgba(255, 255, 255, 1)) brightness(1.55);
+            }
+        }
+
+        /* Superficie vetro scuro raffinata */
+        .glass-hud {
+            background: rgba(14, 14, 16, 0.80);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: var(--ivory-color);
+            border: 1px solid rgba(246, 243, 235, 0.16);
+        }
+
+        /* Marquee editoriale */
+        @keyframes marqueeLoop {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marqueeLoop 32s linear infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-black selection:text-[#F6F3EB]">
+
+    <!-- FILTRI SVG PER ONDULAZIONE MORBIDA DEL FUMO E ONDE LIQUIDE DELLA TIPOGRAFIA -->
+    <svg class="hidden" aria-hidden="true">
+        <defs>
+            <filter id="smokeFluidFilter" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence id="smokeTurbulenceNode" type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="5" result="smokeNoise" />
+                <feDisplacementMap in="SourceGraphic" in2="smokeNoise" scale="4.5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <filter id="typoWaveFilter" x="-12%" y="-12%" width="124%" height="124%">
+                <feTurbulence id="typoWaveTurbulenceNode" type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="11" result="waveNoise" />
+                <feDisplacementMap in="SourceGraphic" in2="waveNoise" scale="8.5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- ==================== 1. SFONDO COLORE PERSISTENTE + VIDEO A TUTTO SCHERMO ==================== -->
+    <div id="persistent-bg" aria-hidden="true"></div>
+    <canvas id="fallback3DCanvas" aria-hidden="true"></canvas>
+
+    <div id="videoViewportMask">
+        <video
+            id="scrollHeroVideo"
+            
+            muted
+            playsinline
+            webkit-playsinline
+            preload="auto"
+            disablePictureInPicture
+            disableRemotePlayback
+        ><source media="(max-aspect-ratio: 1/1)" src="./hero-mobile.mp4" type="video/mp4"><source src="./video (1).mp4" type="video/mp4"></video>
+    </div>
+
+    <!-- ==================== HEADER MINIMALISTA FISSO (Manrope Medium) ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-4 flex items-center justify-between pointer-events-none">
+        <a href="#" class="pointer-events-auto glass-hud px-4 py-2 flex items-center gap-2 shadow-xl rounded-full">
+            <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight lowercase text-[#F6F3EB]">glass<span class="italic font-normal opacity-80">ok</span></span>
+        </a>
+
+        <nav class="pointer-events-auto hidden md:flex items-center gap-7 glass-hud px-6 py-2.5 text-xs ui-control shadow-xl rounded-full">
+            <a href="#scroll-sequence" class="hover:opacity-70 transition-opacity">Visione</a>
+            <a href="#editorial-poster-stage" class="hover:opacity-70 transition-opacity">Manifesto</a>
+            <a href="#collection-stage" class="hover:opacity-70 transition-opacity">Collezione</a>
+        </nav>
+
+        <div class="pointer-events-auto flex items-center gap-2.5">
+            
+
+            <button id="openBagBtn" class="px-4 py-2 bg-[#111112] text-[#F6F3EB] border border-[#F6F3EB]/20 text-xs ui-control hover:bg-zinc-800 transition-colors shadow-xl rounded-full">
+                Carrello (<span id="bagCounter">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- Banner discreto per collegare video e foto da una cartella separata -->
+    
+
+    <!-- ==================== CONTENUTO PRINCIPALE ==================== -->
+    <main class="relative z-10">
+
+        <!-- SEZIONE 1: APERTURA CON LA STATUA E VIDEO 360° (320vh) -->
+        <section id="scroll-sequence" style="height:320svh" aria-label="GLASSOK"></section>
+
+        <!-- SEZIONE 2: POSTER EDITORIALE A 5 LIVELLI SUL COLORE PURO DELLO SFONDO DEL VIDEO -->
+        <section id="editorial-poster-stage" class="relative min-h-screen w-full pt-8 pb-24 px-4 sm:px-8 overflow-x-clip">
+            
+            <!-- Slogan scorrevole in Bodoni Moda / Manrope -->
+            <div class="w-full overflow-hidden border-y border-black/15 py-3.5 mb-12">
+                <div class="animate-marquee text-sm body-copy flex items-center gap-12">
+                    <span class="font-serif italic text-base">Guarda il mondo con stile.</span>
+                    <span>•</span>
+                    <span>Exhale the noise — Quiet mode on</span>
+                    <span>•</span>
+                    <span>Silenzia il rumore, accendi la visione</span>
+                    <span>•</span>
+                    <span class="model-name text-xs">DRV 302 CORE</span>
+                    <span>•</span>
+                    <span class="font-serif italic text-base">Guarda il mondo con stile.</span>
+                    <span>•</span>
+                    <span>Exhale the noise — Quiet mode on</span>
+                    <span>•</span>
+                    <span>Silenzia il rumore, accendi la visione</span>
+                    <span>•</span>
+                    <span class="model-name text-xs">DRV 302 CORE</span>
+                    <span>•</span>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                
+                <!-- Colonna Sinistra: Manifesto editoriale -->
+                <div class="lg:col-span-5 space-y-6 order-2 lg:order-1">
+                    <p class="text-xs ui-control opacity-75">Edizione limitata</p>
+
+                    <h2 class="section-heading">
+                        Il manifesto
+                    </h2>
+
+                    <p class="model-name text-sm pt-1">
+                        DRV 302 CORE
+                    </p>
+
+                    <p class="body-copy text-sm sm:text-base opacity-85 max-w-md">
+                        Una lente ambrata scalda la luce del pomeriggio. Una montatura scura disegna il profilo. Trova il paio che ti somiglia.
+                    </p>
+
+                    <div class="pt-3 flex flex-wrap items-center gap-3">
+                        <a href="#collection-stage" class="px-6 py-3 bg-[#111112] text-[#F6F3EB] rounded-full text-xs sm:text-sm ui-control hover:bg-zinc-800 transition-colors">
+                            Collezione
+                        </a>
+                        
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: COMPOSIZIONE ESATTA DEI 5 LIVELLI DEL POSTER (3:4) -->
+                <div class="lg:col-span-7 order-1 lg:order-2 flex items-center justify-center w-full">
+                    <div id="posterStageFrame" class="poster-stage-frame is-revealed">
+                        
+                        <!-- LIVELLO 1 (z-index: 10): SCRITTA GRANDE NERA "EXHALE THE NOISE" (DIETRO IL RAGAZZO, EFFETTO ONDE) -->
+                        <img
+                            id="layerBigTypo"
+                            src="./Tipografia nera_ Exhale the Noise.png"
+                            alt="Exhale the noise"
+                            class="layer-big-typo"
+                        />
+
+                        <!-- LIVELLO 2 (z-index: 15): SCRITTINE PICCOLE (FERME E IMMOBILI) -->
+                        <img
+                            id="layerSmallText"
+                            src="./scrittine.png"
+                            alt="Quiet mode on"
+                            class="layer-small-text"
+                        />
+
+                        <!-- LIVELLO 3 (z-index: 20): IL RAGAZZO (cinede bono.png — FERMO E IMMOBILE SOPRA LA SCRITTA) -->
+                        <img
+                            id="layerBoy"
+                            src="./cinede bono.png"
+                            alt="Modello glassok DRV 302 CORE"
+                            class="layer-boy-subject"
+                        />
+
+                        <!-- LIVELLO 4 (z-index: 30): VOLUTE DI FUMO (BIANCO PURO, DISCESA LENTA E DELICATA) -->
+                        <img
+                            id="layerSmoke"
+                            src="./Volute di fumo traslucide.png"
+                            alt="Volute di fumo traslucide"
+                            class="layer-smoke-cinematic"
+                        />
+
+                        <!-- LIVELLO 5 (z-index: 40): STELLINE / BAGLIORI SULLA VISIERA DEGLI OCCHIALI -->
+                        <img
+                            id="layerSparkles"
+                            src="./Bagliori di luce sullo zigomo.png"
+                            alt="Bagliori di luce sulla visiera"
+                            class="layer-sparkles-cinematic"
+                        />
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEZIONE 3: LA COLLEZIONE -->
+        
+
+        <!-- FOOTER -->
+        <style>
+#collection-stage{height:100svh;background:transparent;color:#111a21}
+#lens-stage{position:relative;top:0;height:100svh;overflow:hidden;background:transparent}
+#lens-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#lens-tools,#lens-detail{position:absolute;display:flex;align-items:center;gap:4px;padding:5px;border-radius:28px;background:#ffffffed;font:500 13px system-ui}
+#lens-tools{top:max(76px,10%);right:4%}#lens-tools button,#lens-detail button{border:0;background:transparent;padding:8px 11px;border-radius:24px;color:inherit;cursor:pointer}
+#lens-tools button[aria-pressed=true],#lens-detail button:first-of-type{background:#334b61;color:white}
+#lens-detail{bottom:9%;left:50%;transform:translateX(-50%);padding:10px 16px;max-width:95%;width:max-content}#lens-detail[hidden]{display:none}
+@media(max-width:700px){#lens-tools{right:50%;transform:translateX(50%)}#lens-tools button{padding:7px}#lens-detail{font-size:12px}}
+#lens-tools{background:transparent;border-radius:0;padding:0 0 5px;border-bottom:1px solid currentColor;gap:6px;color:inherit}
+#lens-tools button{border-radius:0;font:inherit;padding:7px 5px;background:transparent;color:inherit;border-bottom:2px solid transparent}
+#lens-tools button[aria-pressed=true]{background:transparent;color:inherit;border-bottom-color:currentColor;font-weight:700}
+#lens-tools button:last-child{margin-left:5px;border-left:1px solid currentColor;padding-left:12px}
+#lens-tools button:hover{text-decoration:underline;text-underline-offset:4px}
+</style>
+<section id="collection-stage" aria-label="Esposizione interattiva degli occhiali"><div id="lens-stage">
+<canvas id="lens-canvas" tabindex="0" aria-label="Catalogo occhiali. Usa le frecce per esplorare e Invio per vedere un modello."></canvas>
+<div id="lens-tools" aria-label="Filtri"></div><div id="lens-detail" hidden><span></span><button type="button">Aggiungi alla bag</button><button type="button" aria-label="Chiudi dettaglio">×</button></div>
+</div></section>
+<script>
+(()=>{
+const models=[["0","Vela Round 48 Havana Green","$78","0","63","69","843","341","R C"],["1","Orla Round 55 Dark Havana","$258","0","1021","71","843","340","R C"],["2","Nimo Round 53 Honey Green","$248","0","1986","72","836","336","R C"],["3","Seren Round 51 Black Smoke","$238","0","2942","67","831","344","R C"],["4","Arlo Round 49 Crystal Green","$228","0","63","501","839","350","R C"],["5","Juno Round 56 Smoke Crystal","$218","0","1023","502","837","345","R C"],["6","Kite Round 54 Steel Blue","$208","0","1983","506","836","348","R C"],["7","Lumen Round 52 Champagne Fade","$198","0","2942","504","833","352","R C"],["8","Rhea Round 50 Cream Brown","$188","0","64","925","842","352","R C"],["9","Tova Round 48 Tortoise Green","$178","0","1028","933","835","335","R C"],["10","Ines Round 55 Espresso Oval","$168","0","1984","953","841","298","R C"],["11","Calder Round 53 Black Oval","$158","0","2943","962","832","285","R C"],["12","Mara Round 51 Slate Oval","$148","0","63","1369","843","309","R C"],["13","Vela Round 49 Honey Oval","$138","0","1022","1369","843","312","R C"],["14","Orla Round 56 Crystal Blue Fade","$128","0","1982","1358","841","338","R C"],["15","Nimo Round 54 Olive Green","$118","0","2942","1366","834","331","R C"],["16","Seren Round 52 Havana Fade","$108","0","64","1758","843","339","R C"],["17","Arlo Round 50 Grey Crystal","$98","0","1021","1767","846","327","R C"],["18","Juno Round 48 Cream Green","$88","0","1982","1770","840","332","R C"],["19","Kite Round 55 Dark Tortoise","$78","0","2945","1770","831","333","R C"],["20","Lumen Pilot 53 Silver Smoke","$258","1","53","80","854","313","A M"],["21","Rhea Pilot 51 Gunmetal Green","$248","1","1011","77","867","311","A M"],["22","Tova Pilot 49 Gold Octagon","$238","1","1987","92","838","289","M"],["23","Ines Pilot 56 Rose Gold Fade","$228","1","2958","99","838","291","R M"],["24","Calder Pilot 54 Black Browline","$218","1","56","521","853","294","M"],["25","Mara Pilot 52 Steel Shield","$208","1","1014","530","874","301","M"],["26","Vela Pilot 50 Silver Octagon Fade","$198","1","1987","533","866","304","A M"],["27","Orla Pilot 48 Mirror Shield","$188","1","2950","545","850","290","M"],["28","Nimo Pilot 55 Gold Green","$178","1","44","936","882","328","A M"],["29","Seren Pilot 53 Gunmetal Fade","$168","1","990","947","893","313","A M"],["30","Arlo Pilot 51 Gold Round Green","$158","1","1992","954","849","305","R M"],["31","Juno Pilot 49 Steel Rectangle","$148","1","2950","984","850","266","A M"],["32","Kite Pilot 56 Black Hexagon","$138","1","52","1396","852","285","M"],["33","Lumen Pilot 54 Silver Mirror","$128","1","1006","1377","865","309","A M"],["34","Rhea Pilot 52 Havana Browline","$118","1","1967","1386","859","295","M"],["35","Tova Pilot 50 Gunmetal Blue","$108","1","2960","1390","838","295","R A M"],["36","Ines Pilot 48 Gold Shield Fade","$98","1","54","1781","853","303","M"],["37","Calder Pilot 55 Gold Hexagon Fade","$88","1","1008","1787","874","306","M"],["38","Mara Pilot 53 Gunmetal Pilot Blue","$78","1","1987","1793","842","296","A M"],["39","Vela Pilot 51 Silver Oval Smoke","$258","1","2949","1809","851","257","R A M"],["40","Orla Frame 49 Black Square","$248","2","66","77","831","331","C"],["41","Nimo Frame 56 Havana Slim","$238","2","1013","135","850","249","C"],["42","Seren Frame 54 Steel Blue Square","$228","2","1988","87","840","319","C"],["43","Arlo Frame 52 Tortoise Oversize","$218","2","2971","64","816","356","C"],["44","Juno Frame 50 Black Cat-Eye","$208","2","64","476","840","344","C"],["45","Kite Frame 48 Ivory Cat-Eye","$198","2","1023","501","839","322","C"],["46","Lumen Frame 55 Olive Cat-Eye","$188","2","1991","501","837","336","C"],["47","Rhea Frame 53 Wine Butterfly","$178","2","2963","488","821","356","C"],["48","Tova Frame 51 Black Two-Tone","$168","2","62","902","838","323","C"],["49","Ines Frame 49 Crystal Square","$158","2","1023","903","841","338","C"],["50","Calder Frame 56 Havana Square","$148","2","1984","908","847","327","C"],["51","Mara Frame 54 Slate Rectangle","$138","2","2950","934","839","282","C"],["52","Vela Frame 52 Ivory Square","$128","2","68","1305","834","338","C"],["53","Orla Frame 50 Crystal Cat-Eye","$118","2","1027","1330","833","321","C"],["54","Nimo Frame 48 Black Bold","$108","2","1986","1303","847","348","C"],["55","Seren Frame 55 Tortoise Cat-Eye","$98","2","2955","1311","839","345","C"],["56","Arlo Frame 53 Olive Square","$88","2","55","1723","848","336","C"],["57","Juno Frame 51 Wine Rectangle","$78","2","1018","1745","852","316","C"],["58","Kite Frame 49 Ivory Two-Tone","$258","2","1986","1718","846","352","C"],["59","Lumen Frame 56 Champagne Crystal","$248","2","2961","1723","832","362","C"],["60","Rhea Edit 54 Ice Mirror Shield","$238","3","85","66","797","359","–"],["61","Tova Edit 52 Black Sport Wrap","$228","3","1037","94","806","288","–"],["62","Ines Edit 50 Navy Square","$218","3","2000","87","799","330","C"],["63","Calder Edit 48 Silver Oval","$208","3","2950","113","822","286","R M"],["64","Mara Edit 55 Black Clubline","$198","3","68","502","821","326","C"],["65","Vela Edit 53 White Ice Shield","$188","3","1039","484","810","356","–"],["66","Orla Edit 51 Tortoise Block","$178","3","1987","494","817","344","C"],["67","Nimo Edit 49 Amber Rimless","$168","3","2949","511","824","313","M"],["68","Seren Edit 56 Graphite Shield","$158","3","77","914","811","342","–"],["69","Arlo Edit 54 Grey Ice Sport","$148","3","1035","951","815","287","–"],["70","Juno Edit 52 Black Butterfly","$138","3","1996","915","804","354","C"],["71","Kite Edit 50 Black Green Shield","$128","3","2953","912","820","362","–"],["72","Lumen Edit 48 Blue Oval","$118","3","57","1339","840","331","R C"],["73","Rhea Edit 55 Gunmetal Half-Rim","$108","3","1034","1351","816","304","M"],["74","Tova Edit 53 White Fire Shield","$98","3","2002","1339","801","352","–"],["75","Ines Edit 51 Matte Grey Square","$88","3","2951","1367","825","320","C"],["76","Calder Edit 49 Tortoise Kitten","$78","3","67","1744","829","324","C"],["77","Mara Edit 56 Graphite Mirror","$258","3","1031","1748","821","335","–"],["78","Vela Edit 54 Silver Ice Pilot","$248","3","2000","1769","794","319","A M"],["79","Orla Edit 52 Sand Square","$238","3","2957","1765","817","331","C"]];
+const sheetUrls=["https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_071427_37674baf-49d2-4843-ba36-ec950b721853.png&w=3840&q=85","https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_072038_69d2fb68-588a-4346-b90b-8aef7a23605c.png&w=3840&q=85","https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_072039_4871323d-ce73-4288-91b6-947d2b798f8f.png&w=3840&q=85","https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261201_072041_a66a9de9-b1cb-4245-ad4f-5486caba45f4.png&w=3840&q=85"]; const sheets=sheetUrls.map(()=>new Image());
+const section=document.querySelector('#collection-stage'),stage=section.firstElementChild,canvas=stage.querySelector('canvas'),ctx=canvas.getContext('2d'),tools=stage.querySelector('#lens-tools'),detail=stage.querySelector('#lens-detail');
+const loadSheets=()=>sheets.forEach((img,i)=>{img.decoding='async';img.src=sheetUrls[i]});
+if('IntersectionObserver' in window){
+ const loader=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loader.disconnect();loadSheets()}},{rootMargin:'650px'});
+ loader.observe(section);
+}else loadSheets();
+let items=models,focus=null,ox=0,oy=0,grid=false,hits=[],pointer=null,hover=null,previous=0,w=1,h=1,compact=false;
+detail.lastElementChild.onclick=()=>select(null);
+detail.children[1].onclick=()=>{document.dispatchEvent(new CustomEvent('lens-bag',{detail:{name:focus[1],lens:'Standard',price:Number(focus[2].slice(1))}}));select(null)};
+for(const [label,tag] of Object.entries({Tutti:'',Tondi:'R',Aviator:'A',Metallo:'M',Acetato:'C','Griglia':null})){
+const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(label==='Tutti'));
+b.onclick=()=>{if(flight){select(null);return}if(tag===null){compact=!compact;b.textContent=compact?'Sfera':'Griglia';b.setAttribute('aria-pressed',String(compact));return}
+items=models.filter(m=>m[8].includes(tag));for(const other of tools.children)if(other!==tools.lastChild)other.setAttribute('aria-pressed',String(other===b))};tools.append(b)}
+function resize(){w=stage.clientWidth;h=stage.clientHeight;let d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(stage);
+function drawModel(m,x,y,size,sy=1){const img=sheets[m[3]],height=size*m[7]/m[6]*sy;if(img.naturalWidth){ctx.drawImage(img,+m[4],+m[5],+m[6],+m[7],x-size/2,y-height/2,size,height);return}
+ctx.save();ctx.translate(x,y);ctx.scale(size/100,height/40);const colors=['#44372d','#566066','#282729','#625050'];ctx.strokeStyle=colors[m[3]];ctx.lineWidth=m[8].includes('M')?1.8:4;const tint=['#374640','#514239','#36434f','#595059'][Number(m[0])%4];ctx.fillStyle=tint;
+for(const sign of [-1,1]){ctx.beginPath();if(m[8].includes('R'))ctx.ellipse(sign*24,1,18,16,0,0,7);else ctx.roundRect(sign*24-19,-13,38,28,[4,5,12,10]);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(sign*41,-8);ctx.lineTo(sign*49,-13);ctx.stroke()}ctx.beginPath();ctx.moveTo(-6,-4);ctx.quadraticCurveTo(0,-9,6,-4);ctx.stroke();ctx.restore()}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let flight=null, hero=null, yaw=0, pitch=-.12, speedX=0, speedY=0;
+function select(hit){
+ if(!hit){if(flight)flight.returning=true;detail.hidden=true;return}
+ if(flight)return;
+ focus=hit.m; flight={key:hit.key,home:hit,t:0,returning:false};
+ detail.firstElementChild.textContent=focus[1]+' · € '+focus[2].slice(1);
+ detail.hidden=false;
+}
+function spherePoints(r,cx,cy){
+ const points=[], count=Math.max(160,items.length);
+ const cosY=Math.cos(yaw),sinY=Math.sin(yaw),cosP=Math.cos(pitch),sinP=Math.sin(pitch);
+ for(let i=0;i<count;i++){
+  const y=1-2*(i+.5)/count, ring=Math.sqrt(1-y*y),angle=i*Math.PI*(3-Math.sqrt(5));
+  const ax=ring*Math.cos(angle),az=ring*Math.sin(angle);
+  const x=ax*cosY+az*sinY,z0=az*cosY-ax*sinY;
+  const z=z0*cosP+y*sinP, py=y*cosP-z0*sinP;
+  const scale=3/(3-z);
+  points.push({m:items[i%items.length],key:i,x:cx+r*x*scale,y:cy+r*py*scale,z,size:r*.35*scale,alpha:.14+.86*((z+1)/2)**1.8});
+ }
+ return points.sort((a,b)=>a.z-b.z);
+}
+function gridPoints(cx,cy){ const top=tools.offsetTop+tools.offsetHeight+32;
+ const dx=w/(w<700?3.2:6),dy=dx*.53,points=[];
+ for(let j=-Math.ceil(h/dy);j<=Math.ceil(h/dy);j++)for(let i=-Math.ceil(w/dx);i<=Math.ceil(w/dx);i++){
+  const col=i-Math.floor(ox),row=j-Math.floor(oy);
+  const rowY=top+dy*.5+(row+oy)*dy;
+  if(rowY-dx*.18<top || rowY-dx*.18>h) continue;
+  const idx=((col+row*13)%items.length+items.length)%items.length;
+  points.push({m:items[idx],key:col+','+row,x:cx+(col+ox)*dx,y:rowY,size:dx*.66,alpha:1});
+ }
+ return points;
+}
+function render(time){
+ requestAnimationFrame(render);
+ const dt=Math.min(48,time-previous);previous=time;
+ const box=section.getBoundingClientRect();if((box.bottom<0||box.top>innerHeight)&&!flight)return;
+ const r=Math.min(w*.45,h*.39),cx=w/2,cy=h*.53;grid=compact;
+ if(!grid&&!pointer&&!flight&&!reduced.matches){
+  yaw+=dt*(.00014+speedX);pitch+=dt*speedY;
+  speedX*=Math.exp(-dt/240);speedY*=Math.exp(-dt/240);
+ }
+ ctx.clearRect(0,0,w,h);
+ hits=grid?gridPoints(cx,cy):spherePoints(r,cx,cy);
+ if(!grid){ctx.save();ctx.translate(cx,cy+r*1.17);ctx.scale(r*.75,r*.085);
+ const shadow=ctx.createRadialGradient(0,0,0,0,0,1);shadow.addColorStop(0,'rgba(40,28,12,.23)');shadow.addColorStop(1,'rgba(40,28,12,0)');ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore()}
+ if(flight)flight.t=Math.max(0,Math.min(1,flight.t+(flight.returning?-1:1)*dt/(reduced.matches?1:flight.returning?850:680)));
+ const t=flight?flight.t:0,u=t*t*(3-2*t);
+ for(const p of hits){
+  if(flight&&p.key===flight.key){flight.home=p;continue}
+  ctx.globalAlpha=p.alpha*(1-.73*u);drawModel(p.m,p.x,p.y,p.size);
+ }
+ ctx.globalAlpha=1;
+ if(flight){
+  const home=flight.home,arc=reduced.matches?0:Math.sin(Math.PI*u);
+  hero={m:focus,x:home.x+(cx-home.x)*u,y:home.y+(cy-home.y)*u-arc*r*(grid?.06:.23),size:home.size+((grid?Math.min(w*.59,390):Math.min(w*.79,630))-home.size)*u};
+  ctx.save();ctx.translate(hero.x,hero.y);ctx.rotate(arc*(home.x<cx?.065:-.065));ctx.globalAlpha=home.alpha+(1-home.alpha)*u;drawModel(focus,0,0,hero.size);ctx.restore();
+  if(!t&&flight.returning){flight=null;focus=null;hero=null}
+ }
+}
+requestAnimationFrame(render);
+function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function inside(p,v){return v&&Math.abs(p.x-v.x)<=v.size/2&&Math.abs(p.y-v.y)<=v.size*v.m[7]/v.m[6]/2+3}
+canvas.onpointerdown=e=>{const p=pos(e);pointer={...p,start:p};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!pointer||flight)return;const p=pos(e),dx=p.x-pointer.x,dy=p.y-pointer.y;
+ if(grid){ox+=dx/(w/4);oy+=dy/(w/8)}else{yaw+=dx*.007;pitch-=dy*.007;speedX=Math.max(-.003,Math.min(.003,dx*.00019));speedY=Math.max(-.003,Math.min(.003,-dy*.00019))}
+ Object.assign(pointer,p)};
+canvas.onpointerup=e=>{const p=pos(e);if(pointer&&Math.hypot(p.x-pointer.start.x,p.y-pointer.start.y)<7){
+ if(flight){if(!inside(p,hero))select(null)}else{const hit=hits.slice().reverse().find(v=>inside(p,v));if(hit)select(hit)}
+ }pointer=null};
+canvas.onpointercancel=()=>pointer=null;
+document.addEventListener('click',e=>{if(flight&&e.target!==canvas&&!detail.contains(e.target))select(null)});
+canvas.onkeydown=e=>{if(e.key==='Escape')select(null);if(flight)return;
+ if(e.key==='Enter'&&hits.length)select(hits.reduce((a,b)=>Math.hypot(a.x-w/2,a.y-h*.52)<Math.hypot(b.x-w/2,b.y-h*.52)?a:b));
+ if(e.key.startsWith('Arrow')){e.preventDefault();const x=(e.key==='ArrowLeft')-(e.key==='ArrowRight'),y=(e.key==='ArrowUp')-(e.key==='ArrowDown');if(grid){ox+=x;oy+=y}else{yaw+=x*.22;pitch+=y*.22}}};
+})();
+</script>
+<footer class="py-12 px-4 sm:px-8 border-t border-black/15">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div>
+                    <span class="font-serif text-2xl font-semibold tracking-tight lowercase">glass<span class="italic font-normal opacity-75">ok</span></span>
+                    <p class="body-copy text-xs opacity-75 mt-1">
+                        Guarda il mondo con stile.
+                    </p>
+                </div>
+                <div class="flex items-center gap-6 text-xs ui-control">
+                    <a href="#scroll-sequence" class="hover:underline">Torna all'inizio</a>
+                    
+                </div>
+            </div>
+        <p style="text-align:center;margin:2.5rem 1rem 0;font-size:.78rem">© 2026 <a href="https://elvoradigitalstudio.github.io/Elvora-Digital-Studio/#home" style="text-decoration:underline;text-underline-offset:3px">ELVORA Digital Studio</a>. Tutti i diritti riservati.</p></footer>
+
+    </main>
+
+    <!-- ==================== MODALE DETTAGLIO MODELLO ==================== -->
+    <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#141416] text-[#F6F3EB] border border-white/15 rounded-2xl max-w-lg w-full p-6 sm:p-8 relative shadow-2xl">
+            <button id="closeProductModalBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-zinc-400 hover:text-white">✕</button>
+            
+            <p class="text-xs ui-control text-amber-300/90 mb-2">Scheda tecnica</p>
+            <h3 id="modalModelName" class="model-name text-xl mb-3">DRV 302 CORE</h3>
+            <p id="modalModelDesc" class="body-copy text-sm text-zinc-300 mb-6">
+                Descrizione del modello.
+            </p>
+
+            <div class="p-4 rounded-xl bg-black/40 border border-white/10 mb-6 space-y-2 text-xs body-copy text-zinc-300">
+                <div class="flex justify-between">
+                    <span class="text-zinc-400">Protezione</span>
+                    <span>UV400 polarizzata antiriflesso</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-400">Materiale</span>
+                    <span>Acetato scolpito e titanio leggero</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-400">Finitura lente</span>
+                    <span id="modalModelLens">Obsidian</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <span id="modalModelPrice" class="font-serif text-2xl font-medium">€ 245</span>
+                <button id="modalAddToBagBtn" class="px-6 py-3 bg-[#F6F3EB] text-black rounded-full text-xs ui-control hover:bg-white transition-colors">
+                    Aggiungi al carrello
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE CARICAMENTO CARTELLA MEDIA ==================== -->
+    <div id="folderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#141416] text-[#F6F3EB] border border-white/15 rounded-2xl max-w-xl w-full p-6 sm:p-8 relative shadow-2xl">
+            <button id="closeFolderModalBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-zinc-400 hover:text-white">✕</button>
+            
+            <h3 class="section-heading text-2xl mb-2">Cartella media</h3>
+            <p class="body-copy text-xs text-zinc-300 mb-5">
+                Seleziona insieme il video (<code class="text-amber-300">video (1).mp4</code>) e le 5 immagini dalla cartella in cui li hai salvati, oppure scegli direttamente l'intera cartella:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <label class="p-4 border border-dashed border-white/30 hover:border-white rounded-xl bg-black/50 cursor-pointer flex flex-col items-center justify-center text-center transition-colors">
+                    <span class="text-xs ui-control text-[#F6F3EB] mb-1">Seleziona i file</span>
+                    <span class="text-[11px] body-copy text-zinc-400">Video e 5 immagini insieme</span>
+                    <input type="file" id="multiFilesInput" multiple accept="video/*,image/*" class="hidden" />
+                </label>
+
+                <label class="p-4 border border-dashed border-amber-300/40 hover:border-amber-300 rounded-xl bg-black/50 cursor-pointer flex flex-col items-center justify-center text-center transition-colors">
+                    <span class="text-xs ui-control text-amber-300 mb-1">Seleziona la cartella</span>
+                    <span class="text-[11px] body-copy text-zinc-400">Carica automaticamente tutti i file</span>
+                    <input type="file" id="directoryInput" webkitdirectory directory multiple class="hidden" />
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs body-copy text-zinc-400 mb-6">
+                <div id="status-video" class="p-2.5 rounded-lg border border-white/10">○ Video: video (1).mp4</div>
+                <div id="status-boy" class="p-2.5 rounded-lg border border-white/10">○ Modello: cinede bono.png</div>
+                <div id="status-small" class="p-2.5 rounded-lg border border-white/10">○ Dettagli: scrittine.png</div>
+                <div id="status-typo" class="p-2.5 rounded-lg border border-white/10">○ Scritta: Tipografia...</div>
+                <div id="status-smoke" class="p-2.5 rounded-lg border border-white/10">○ Fumo: Volute di fumo...</div>
+                <div id="status-spark" class="p-2.5 rounded-lg border border-white/10">○ Bagliori: Bagliori...</div>
+            </div>
+
+            <div class="flex justify-end">
+                <button id="applyFolderModalBtn" class="px-6 py-2.5 bg-[#F6F3EB] text-black rounded-full text-xs ui-control hover:bg-white">
+                    Conferma
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER CARRELLO ==================== -->
+    <div id="bagDrawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
+        <div class="bg-[#141416] text-[#F6F3EB] border-l border-white/15 w-full max-w-md h-full p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                    <h3 class="section-heading text-2xl">Il carrello</h3>
+                    <button id="closeBagBtn" class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-zinc-400 hover:text-white">✕</button>
+                </div>
+                <div id="bagList" class="mt-6 space-y-3 max-h-[60vh] overflow-y-auto">
+                    <p class="body-copy text-xs text-zinc-400">Il carrello è vuoto.</p>
+                </div>
+            </div>
+            <div class="border-t border-white/15 pt-4 space-y-4">
+                <div class="flex justify-between items-baseline">
+                    <span class="body-copy text-xs text-zinc-400">Totale</span>
+                    <span id="bagTotal" class="font-serif text-xl font-medium">€ 0,00</span>
+                </div>
+                <button id="checkoutBtn" class="w-full py-3.5 bg-[#F6F3EB] text-black rounded-full text-xs ui-control hover:bg-white">
+                    Completa ordine
+                </button>
+                <p id="bagConfirmMsg" class="hidden body-copy text-xs text-emerald-400 text-center">Ordine confermato.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MOTORE VIDEO OTTIMIZZATO + COMPOSIZIONE POSTER + CATALOGO ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoViewportMask = document.getElementById('videoViewportMask');
+            const video = document.getElementById('scrollHeroVideo');
+            const fallbackCanvas = document.getElementById('fallback3DCanvas');
+            const fCtx = fallbackCanvas.getContext('2d', { alpha: true });
+
+            const videoScrollStage = document.getElementById('scroll-sequence');
+            const posterStageFrame = document.getElementById('posterStageFrame');
+
+            const layerBigTypo = document.getElementById('layerBigTypo');
+            const layerSmallText = document.getElementById('layerSmallText');
+            const layerBoy = document.getElementById('layerBoy');
+            const layerSmoke = document.getElementById('layerSmoke');
+            const layerSparkles = document.getElementById('layerSparkles');
+
+            const hudAngle = document.getElementById('hudAngle');
+            const scrollProgressBar = document.getElementById('scrollProgressBar');
+            const heroSloganBox = document.getElementById('heroSloganBox');
+            const heroLineOne = document.getElementById('heroLineOne');
+            const heroLineTwo = document.getElementById('heroLineTwo');
+            const heroSubSlogan = document.getElementById('heroSubSlogan');
+            const scrollCueText = document.getElementById('scrollCueText');
+            const videoStatusDot = document.getElementById('videoStatusDot');
+            const videoStatusLabel = document.getElementById('videoStatusLabel');
+            const localMediaPromptBanner = document.getElementById('localMediaPromptBanner');
+
+            let hasRealVideoLoaded = false;
+            let isPosterVisible = true;
+            let isVideoStageVisible = true;
+
+            // ==================== A. RIMOZIONE AUTOMATICA SFONDO BIANCO VIA CANVAS ====================
+            function processLayerImage(imgEl, mode) {
+                const applyProcessing = () => {
+                    const run = () => {
+                        try {
+                            if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+                            if (imgEl.dataset.processedSrc === imgEl.src) return;
+
+                            const maxDim = 1200;
+                            const scale = Math.min(1, maxDim / Math.max(imgEl.naturalWidth, imgEl.naturalHeight));
+                            const off = document.createElement('canvas');
+                            off.width = Math.round(imgEl.naturalWidth * scale);
+                            off.height = Math.round(imgEl.naturalHeight * scale);
+                            const ctx = off.getContext('2d', { willReadFrequently: true });
+                            ctx.drawImage(imgEl, 0, 0, off.width, off.height);
+
+                            const imgData = ctx.getImageData(0, 0, off.width, off.height);
+                            const d = imgData.data;
+
+                            if (mode === 'black-ink') {
+                                for (let i = 0; i < d.length; i += 4) {
+                                    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+                                    if (a === 0) continue;
+                                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                                    if (lum > 240) {
+                                        d[i + 3] = 0;
+                                    } else {
+                                        const inkStrength = Math.min(255, Math.max(0, (245 - lum) * 1.45));
+                                        d[i] = 10;
+                                        d[i + 1] = 10;
+                                        d[i + 2] = 12;
+                                        d[i + 3] = Math.round((inkStrength / 255) * a);
+                                    }
+                                }
+                            } else if (mode === 'white-glow') {
+                                for (let i = 0; i < d.length; i += 4) {
+                                    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+                                    if (a === 0) continue;
+                                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                                    const darkness = 255 - lum;
+                                    if (darkness <= 4) {
+                                        d[i + 3] = 0;
+                                    } else {
+                                        const normalized = Math.min(1, darkness / 195);
+                                        const smoothAlpha = Math.pow(normalized, 0.82) * 255;
+                                        d[i] = 255;
+                                        d[i + 1] = 255;
+                                        d[i + 2] = 255;
+                                        d[i + 3] = Math.min(255, Math.round((smoothAlpha / 255) * a));
+                                    }
+                                }
+                            } else if (mode === 'subject') {
+                                for (let i = 0; i < d.length; i += 4) {
+                                    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+                                    if (a < 250) continue;
+                                    if (r > 250 && g > 250 && b > 250) {
+                                        d[i + 3] = 0;
+                                    }
+                                }
+                            }
+
+                            ctx.putImageData(imgData, 0, 0);
+                            const processedUrl = off.toDataURL('image/png');
+                            imgEl.dataset.processedSrc = processedUrl;
+                            imgEl.src = processedUrl;
+                        } catch (err) {
+                            if (mode === 'black-ink') {
+                                imgEl.style.mixBlendMode = 'multiply';
+                            } else if (mode === 'white-glow') {
+                                imgEl.style.filter = 'invert(1) brightness(1.45)';
+                                imgEl.style.mixBlendMode = 'screen';
+                            }
+                        }
+                    };
+
+                    if ('requestIdleCallback' in window) {
+                        requestIdleCallback(run, { timeout: 600 });
+                    } else {
+                        setTimeout(run, 16);
+                    }
+                };
+
+                if (imgEl.complete && imgEl.naturalWidth > 0) {
+                    applyProcessing();
+                } else {
+                    imgEl.addEventListener('load', applyProcessing, { once: true });
+                }
+            }
+
+            processLayerImage(layerBigTypo, 'black-ink');
+            processLayerImage(layerSmallText, 'black-ink');
+            processLayerImage(layerBoy, 'subject');
+            processLayerImage(layerSmoke, 'white-glow');
+            processLayerImage(layerSparkles, 'white-glow');
+
+            // ==================== B. SBLOCCO IMMEDIATO VIDEO & ELIMINAZIONE RIGHE NERE ====================
+            const candidateVideoPaths = [
+                './video (1).mp4',
+                'video (1).mp4',
+                './video_1.mp4',
+                'video_1.mp4',
+                './media/video (1).mp4',
+                './assets/video (1).mp4',
+                './media/video_1.mp4',
+                './assets/video_1.mp4'
+            ];
+
+            function sampleVideoBackgroundColor() {
+                try {
+                    if (!video.videoWidth || !video.videoHeight) return;
+                    const c = document.createElement('canvas');
+                    c.width = 16;
+                    c.height = 16;
+                    const cCtx = c.getContext('2d', { willReadFrequently: true });
+                    const sx = Math.floor(video.videoWidth * 0.18);
+                    const sy = Math.floor(video.videoHeight * 0.12);
+                    const sw = Math.max(4, Math.floor(video.videoWidth * 0.12));
+                    const sh = Math.max(4, Math.floor(video.videoHeight * 0.08));
+                    cCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 16, 16);
+
+                    const pixels = cCtx.getImageData(0, 0, 16, 16).data;
+                    let rSum = 0, gSum = 0, bSum = 0, count = 0;
+                    for (let i = 0; i < pixels.length; i += 4) {
+                        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                        if (r + g + b > 105) {
+                            rSum += r;
+                            gSum += g;
+                            bSum += b;
+                            count++;
+                        }
+                    }
+                    if (count === 0) return;
+
+                    const r = Math.round(rSum / count);
+                    const g = Math.round(gSum / count);
+                    const b = Math.round(bSum / count);
+
+                    const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+                    document.documentElement.style.setProperty('--video-bg-color', hex);
+
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    document.documentElement.style.setProperty('--ink-color', lum < 0.42 ? '#F6F3EB' : '#111112');
+                } catch (err) {
+                    // Mantiene #9E8852 come fallback sicuro
+                }
+            }
+
+            const SAFE_START_OFFSET = 0.14;
+
+            function activateVideoPlaybackState() {
+                if (hasRealVideoLoaded) return;
+                hasRealVideoLoaded = true;
+                videoViewportMask.style.display = 'block';
+                videoViewportMask.style.opacity = '1';
+                fallbackCanvas.style.opacity = '0';
+
+
+
+
+                sampleVideoBackgroundColor();
+            }
+
+            function unlockFirstVideoFrame() { activateVideoPlaybackState(); video.pause(); }
+            let candidateIdx = 1;
+            function tryNextVideoCandidate() {
+                if (hasRealVideoLoaded || candidateIdx >= candidateVideoPaths.length) return;
+                const src = candidateVideoPaths[candidateIdx++];
+                video.src = src;
+                video.load();
+            }
+
+            video.addEventListener('loadedmetadata', unlockFirstVideoFrame);
+            video.addEventListener('loadeddata', unlockFirstVideoFrame);
+            video.addEventListener('canplay', activateVideoPlaybackState);
+
+            video.addEventListener('error', () => {
+                if (!hasRealVideoLoaded) {
+                    tryNextVideoCandidate();
+                }
+            });
+
+            video.load();
+
+            // ==================== C. FALLBACK VISIVO 3D OCCHIALI ====================
+            function resizeFallbackCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+                fallbackCanvas.width = Math.floor(window.innerWidth * dpr);
+                fallbackCanvas.height = Math.floor(window.innerHeight * dpr);
+            }
+            window.addEventListener('resize', resizeFallbackCanvas, { passive: true });
+            resizeFallbackCanvas();
+
+            let lastDrawnFallbackProgress = -1;
+            let lastDrawnFallbackOpacity = -1;
+
+            function drawFallbackGlasses3D(progress, opacity) {
+                if (hasRealVideoLoaded) return;
+                if (Math.abs(progress - lastDrawnFallbackProgress) < 0.0008 && Math.abs(opacity - lastDrawnFallbackOpacity) < 0.005) {
+                    return;
+                }
+                lastDrawnFallbackProgress = progress;
+                lastDrawnFallbackOpacity = opacity;
+
+                const w = fallbackCanvas.width;
+                const h = fallbackCanvas.height;
+                fCtx.clearRect(0, 0, w, h);
+                if (opacity <= 0.01) return;
+
+                fCtx.save();
+                fCtx.globalAlpha = opacity;
+
+                const cx = w * 0.5;
+                const cy = h * 0.52;
+                const angle = progress * Math.PI * 2;
+                const cosA = Math.cos(angle);
+                const sinA = Math.sin(angle);
+                const baseScale = Math.min(w, h) * 0.0022;
+
+                const grad = fCtx.createRadialGradient(cx, cy + 160 * baseScale, 10, cx, cy + 160 * baseScale, 260 * baseScale);
+                grad.addColorStop(0, 'rgba(0,0,0,0.28)');
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                fCtx.fillStyle = grad;
+                fCtx.beginPath();
+                fCtx.ellipse(cx, cy + 160 * baseScale, 240 * baseScale, 36 * baseScale, 0, 0, Math.PI * 2);
+                fCtx.fill();
+
+                fCtx.translate(cx, cy);
+                fCtx.scale(baseScale, baseScale);
+
+                const templeDepth = sinA * 180;
+                const frontHalfW = 195 * Math.abs(cosA) + 28;
+
+                fCtx.strokeStyle = '#141416';
+                fCtx.lineWidth = 14;
+                fCtx.lineCap = 'round';
+
+                fCtx.beginPath();
+                fCtx.moveTo(-frontHalfW, -16);
+                fCtx.lineTo(-frontHalfW * 0.65 - templeDepth, -24);
+                fCtx.stroke();
+
+                fCtx.beginPath();
+                fCtx.moveTo(frontHalfW, -16);
+                fCtx.lineTo(frontHalfW * 0.65 - templeDepth, -24);
+                fCtx.stroke();
+
+                fCtx.fillStyle = cosA >= 0 ? '#0d0d0f' : '#1e1e22';
+                fCtx.strokeStyle = '#d4af37';
+                fCtx.lineWidth = 4;
+
+                fCtx.beginPath();
+                fCtx.moveTo(-frontHalfW, -42);
+                fCtx.quadraticCurveTo(0, -64, frontHalfW, -42);
+                fCtx.quadraticCurveTo(frontHalfW * 1.04, 15, frontHalfW * 0.72, 46);
+                fCtx.quadraticCurveTo(frontHalfW * 0.25, 52, 0, 26);
+                fCtx.quadraticCurveTo(-frontHalfW * 0.25, 52, -frontHalfW * 0.72, 46);
+                fCtx.quadraticCurveTo(-frontHalfW * 1.04, 15, -frontHalfW, -42);
+                fCtx.closePath();
+                fCtx.fill();
+                fCtx.stroke();
+
+                if (cosA > -0.2) {
+                    fCtx.fillStyle = 'rgba(255, 245, 210, 0.20)';
+                    fCtx.beginPath();
+                    fCtx.moveTo(-frontHalfW * 0.65, -36);
+                    fCtx.lineTo(-frontHalfW * 0.15, -42);
+                    fCtx.lineTo(-frontHalfW * 0.35, 34);
+                    fCtx.lineTo(-frontHalfW * 0.72, 22);
+                    fCtx.closePath();
+                    fCtx.fill();
+                }
+
+                fCtx.restore();
+            }
+
+            // ==================== D. MOTORE DI SCRUBBING FLUIDO 60FPS LEGATO ALLO SCROLL ====================
+            let targetScroll = 0;
+            let smoothProgress = 0;
+            let stageHeightCache = videoScrollStage.offsetHeight - window.innerHeight;
+            let stageTopCache = videoScrollStage.offsetTop;
+            let lastSeekTimestamp = 0;
+            let lastSloganBucket = -1;
+
+            function updateLayoutMetrics() {
+                stageHeightCache = Math.max(1, videoScrollStage.offsetHeight - window.innerHeight);
+                stageTopCache = videoScrollStage.offsetTop;
+            }
+            window.addEventListener('resize', updateLayoutMetrics, { passive: true });
+            updateLayoutMetrics();
+
+            function onPageScroll() {
+                const raw = (window.scrollY - stageTopCache) / stageHeightCache;
+                targetScroll = Math.max(0, Math.min(1, raw));
+            }
+
+            window.addEventListener('scroll', onPageScroll, { passive: true });
+            onPageScroll();
+
+            if ('IntersectionObserver' in window) {
+                const posterObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        isPosterVisible = entry.isIntersecting;
+                        posterStageFrame.classList.toggle('is-paused', !isPosterVisible);
+                    });
+                }, { rootMargin: '150px' });
+                posterObserver.observe(posterStageFrame);
+
+                const videoStageObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        isVideoStageVisible = entry.isIntersecting;
+                    });
+                }, { rootMargin: '200px' });
+                videoStageObserver.observe(videoScrollStage);
+            }
+
+            function animationLoop(now) {
+                requestAnimationFrame(animationLoop);
+
+                const delta = targetScroll - smoothProgress;
+                if (Math.abs(delta) > 0.0001) {
+                    smoothProgress += delta * 0.14;
+                } else {
+                    smoothProgress = targetScroll;
+                }
+
+                const rotationRatio = Math.min(1, smoothProgress / 0.82);
+                const fadeOutRatio = smoothProgress <= 0.82 ? 0 : (smoothProgress - 0.82) / 0.18;
+                const stageOpacity = Math.max(0, 1 - fadeOutRatio);
+
+                if (hasRealVideoLoaded) {
+                    if (isVideoStageVisible && !video.seeking && video.readyState >= 2 && Number.isFinite(video.duration)) {
+                        const frame = Math.round(rotationRatio * Math.max(0, video.duration * 24 - 1)) / 24;
+                        if (Math.abs(video.currentTime - frame) > 0.02) video.currentTime = frame;
+                    }
+                    videoViewportMask.style.opacity = stageOpacity.toFixed(3);
+                    videoViewportMask.style.visibility = stageOpacity <= 0.005 ? 'hidden' : 'visible';
+
+
+                } else {
+                    fallbackCanvas.style.opacity = stageOpacity.toFixed(3);
+                    drawFallbackGlasses3D(rotationRatio, stageOpacity);
+                }
+
+            }
+            requestAnimationFrame(animationLoop);
+
+            // ==================== E. MODULAZIONE CONTINUA DEL FUMO DELICATO E DELLE ONDE SULLA SCRITTA ====================
+            const smokeTurbulenceNode = document.getElementById('smokeTurbulenceNode');
+            const typoWaveTurbulenceNode = document.getElementById('typoWaveTurbulenceNode');
+            let animTick = 0;
+            let lastFilterUpdate = 0;
+
+            function updatePosterWaveFilters(now) {
+                requestAnimationFrame(updatePosterWaveFilters);
+                if (!isPosterVisible || (now - lastFilterUpdate) < 32) return;
+                lastFilterUpdate = now;
+                animTick += 0.024;
+
+                const sBfX = (0.0065 + Math.sin(animTick * 0.45) * 0.0015).toFixed(4);
+                const sBfY = (0.0105 + Math.cos(animTick * 0.35) * 0.0020).toFixed(4);
+                smokeTurbulenceNode.setAttribute('baseFrequency', `${sBfX} ${sBfY}`);
+
+                const wBfX = (0.0055 + Math.sin(animTick * 0.85) * 0.0022).toFixed(4);
+                const wBfY = (0.0135 + Math.cos(animTick * 0.70) * 0.0032).toFixed(4);
+                typoWaveTurbulenceNode.setAttribute('baseFrequency', `${wBfX} ${wBfY}`);
+            }
+            requestAnimationFrame(updatePosterWaveFilters);
+
+            
+
+            // ==================== G. LA COLLEZIONE (Manrope Semibold per nomi modelli, Manrope Regular per descrizioni) ====================
+            const products = [
+                {
+                    id: 'drv302',
+                    name: 'DRV 302 CORE',
+                    description: 'Visiera monolitica avvolgente con filtro ottico ad alta definizione e aste scolpite.',
+                    price: 245,
+                    lenses: [
+                        { label: 'Obsidian', color: '#101012' },
+                        { label: 'Ambra', color: '#8f6b18' },
+                        { label: 'Cromo', color: '#52525b' }
+                    ]
+                },
+                {
+                    id: 'apex09',
+                    name: 'APEX 09 MONOLITH',
+                    description: 'Architettura leggera in titanio spazzolato con lenti solari sfumate antiriflesso.',
+                    price: 265,
+                    lenses: [
+                        { label: 'Oro solare', color: '#9c741a' },
+                        { label: 'Fumo nero', color: '#18181b' },
+                        { label: 'Argento', color: '#71717a' }
+                    ]
+                },
+                {
+                    id: 'vortex14',
+                    name: 'VORTEX 14 SHIELD',
+                    description: 'Profilo aerodinamico pensato per ridurre il riverbero urbano e isolare lo sguardo.',
+                    price: 290,
+                    lenses: [
+                        { label: 'Stealth', color: '#09090b' },
+                        { label: 'Bronzo', color: '#78551a' },
+                        { label: 'Ghiaccio', color: '#3f4e5a' }
+                    ]
+                },
+                {
+                    id: 'kinetic88',
+                    name: 'KINETIC 88 VISOR',
+                    description: 'Equilibrio tra precisione meccanica e comfort quotidiano con bilanciamento calibrato.',
+                    price: 255,
+                    lenses: [
+                        { label: 'Grafite', color: '#1f1f23' },
+                        { label: 'Ocra', color: '#9e8852' },
+                        { label: 'Specchio', color: '#6b7280' }
+                    ]
+                }
+            ];
+
+            const selectedLensState = { drv302: 0, apex09: 0, vortex14: 0, kinetic88: 0 };
+            let activeModalProductId = null;
+
+            function renderCatalog() {
+                const grid = document.getElementById('modelsGrid');
+                grid.innerHTML = products.map((p, idx) => {
+                    const activeLens = p.lenses[selectedLensState[p.id]];
+                    return `
+                        <div class="border border-black/15 rounded-2xl p-6 flex flex-col justify-between bg-black/[0.035] hover:bg-black/[0.07] transition-colors">
+                            <div>
+                                <div class="h-36 flex items-center justify-center mb-5">
+                                    <svg viewBox="0 0 340 120" class="w-full max-w-[230px] h-auto drop-shadow-xl">
+                                        <path d="M24 38 C85 24, 255 24, 316 38 C322 58, 308 92, 260 94 C216 96, 192 76, 170 66 C148 76, 124 96, 80 94 C32 92, 18 58, 24 38 Z" fill="${activeLens.color}" stroke="#111112" stroke-width="3"/>
+                                        <path d="M44 36 L135 31 L102 86 L46 76 Z" fill="rgba(255,255,255,0.22)"/>
+                                    </svg>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-1.5 mb-4">
+                                    ${p.lenses.map((l, lIdx) => `
+                                        <button
+                                            type="button"
+                                            onclick="window.changeProductLens('${p.id}', ${lIdx})"
+                                            class="px-2.5 py-1 rounded-full text-xs ui-control border transition-colors ${lIdx === selectedLensState[p.id] ? 'border-black bg-[#111112] text-[#F6F3EB]' : 'border-black/20 opacity-75 hover:opacity-100'}"
+                                        >
+                                            ${l.label}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <h3 class="model-name mb-2">${p.name}</h3>
+                                <p class="body-copy text-sm opacity-80">${p.description}</p>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-black/15 flex items-center justify-between gap-2">
+                                <span class="font-serif text-xl font-medium">€ ${p.price}</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="window.openProductDetails('${p.id}')" class="px-3.5 py-2 border border-black/30 rounded-full text-xs ui-control hover:bg-black hover:text-[#F6F3EB] transition-colors">
+                                        Scopri il modello
+                                    </button>
+                                    <button type="button" onclick="window.addProductToBag('${p.id}')" class="px-3.5 py-2 bg-[#111112] text-[#F6F3EB] rounded-full text-xs ui-control hover:bg-zinc-800 transition-colors">
+                                        Aggiungi
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+
+            window.changeProductLens = (id, lensIdx) => {
+                selectedLensState[id] = lensIdx;
+    
+            };
+
+            const productModal = document.getElementById('productModal');
+            window.openProductDetails = (id) => {
+                const item = products.find(x => x.id === id);
+                if (!item) return;
+                activeModalProductId = id;
+                const lens = item.lenses[selectedLensState[id]].label;
+                document.getElementById('modalModelName').textContent = item.name;
+                document.getElementById('modalModelDesc').textContent = item.description;
+                document.getElementById('modalModelLens').textContent = lens;
+                document.getElementById('modalModelPrice').textContent = `€ ${item.price}`;
+                productModal.classList.remove('hidden');
+            };
+
+            document.getElementById('closeProductModalBtn').addEventListener('click', () => {
+                productModal.classList.add('hidden');
+            });
+
+            document.getElementById('modalAddToBagBtn').addEventListener('click', () => {
+                if (activeModalProductId) {
+                    window.addProductToBag(activeModalProductId);
+                    productModal.classList.add('hidden');
+                }
+            });
+
+            // ==================== H. GESTIONE CARRELLO ====================
+            const bag = []; document.addEventListener('lens-bag', e => {bag.push(e.detail); renderBag();});
+            const bagCounter = document.getElementById('bagCounter');
+            const bagDrawer = document.getElementById('bagDrawer');
+            const bagList = document.getElementById('bagList');
+            const bagTotal = document.getElementById('bagTotal');
+            const bagConfirmMsg = document.getElementById('bagConfirmMsg');
+
+            window.addProductToBag = (id) => {
+                const item = products.find(x => x.id === id);
+                if (!item) return;
+                const lens = item.lenses[selectedLensState[id]].label;
+                bag.push({ name: item.name, lens, price: item.price });
+                renderBag();
+                bagDrawer.classList.remove('hidden');
+            };
+
+            window.removeBagItem = (idx) => {
+                bag.splice(idx, 1);
+                renderBag();
+            };
+
+            function renderBag() {
+                bagCounter.textContent = bag.length;
+                if (bag.length === 0) {
+                    bagList.innerHTML = '<p class="body-copy text-xs text-zinc-400">Il carrello è vuoto.</p>';
+                    bagTotal.textContent = '€ 0,00';
+                    return;
+                }
+                let total = 0;
+                bagList.innerHTML = bag.map((b, idx) => {
+                    total += b.price;
+                    return `
+                        <div class="p-3.5 rounded-xl border border-white/15 bg-black/40 flex items-center justify-between">
+                            <div>
+                                <p class="model-name text-sm">${b.name}</p>
+                                <p class="body-copy text-xs text-zinc-400">Lente: ${b.lens} — € ${b.price}</p>
+                            </div>
+                            <button onclick="removeBagItem(${idx})" class="text-xs text-zinc-400 hover:text-white px-2">✕</button>
+                        </div>
+                    `;
+                }).join('');
+                bagTotal.textContent = `€ ${total.toFixed(2).replace('.', ',')}`;
+            }
+
+            document.getElementById('openBagBtn').addEventListener('click', () => {
+                bagConfirmMsg.classList.add('hidden');
+                bagDrawer.classList.remove('hidden');
+            });
+            document.getElementById('closeBagBtn').addEventListener('click', () => bagDrawer.classList.add('hidden'));
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                if (bag.length === 0) return;
+                bag.length = 0;
+                renderBag();
+                bagConfirmMsg.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
