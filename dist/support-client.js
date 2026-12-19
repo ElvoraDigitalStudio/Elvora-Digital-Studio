@@ -41,6 +41,8 @@ const requestedTime = supportParams.get("orario");
 const nav = [...widget.querySelectorAll("[data-support-view]")];
 const clientKey = retryKey();
 const apiRoot = "/api/supporto";
+const onPages = location.origin === "https://elvoradigitalstudio.github.io";
+const supportSite = "https://elvora-digital-studio.flaviapia2003.chatgpt.site";
 const online = location.protocol === "https:" || location.protocol === "http:";
 let view = "bot";
 let bookingTime = bookingTimes.includes(requestedTime) ? requestedTime : "";
@@ -108,12 +110,16 @@ function changeView(next, hint = "") {
   return token;
 }
 
+function supportPath(next) {
+  const destination = next === "booking" ? "prenotazioni" : next === "handoff" ? "team" : "chat";
+  const params = new URLSearchParams({ assistenza: destination, lang: language });
+  if (next === "booking" && bookingTime) params.set("orario", bookingTime);
+  return "/?" + params;
+}
+
 function signIn() {
   const link = uiElement("a", "Accedi con ChatGPT", "support-link");
-  const destination = view === "booking" ? "prenotazioni" : view === "handoff" ? "team" : "chat";
-  const params = new URLSearchParams({ assistenza: destination, lang: language });
-  if (view === "booking" && bookingTime) params.set("orario", bookingTime);
-  link.href = "/signin-with-chatgpt?return_to=" + encodeURIComponent("/?" + params);
+  link.href = "/signin-with-chatgpt?return_to=" + encodeURIComponent(supportPath(view));
   link.target = "_top";
   account.replaceChildren(
     uiElement("p", view === "booking"
@@ -188,6 +194,11 @@ async function ask(question) {
   syncAssistantButtons();
   const pending = botMessage("Sto elaborando la risposta…", false, undefined, true);
   try {
+    if (onPages) {
+      pending.remove();
+      botMessage("Per altre domande puoi scrivere al team tramite il modulo Contattaci o accedere alla chat privata.", false, "human", true);
+      return;
+    }
     if (!online) {
       pending.remove();
       botMessage("Puoi chiedermi dei prezzi o delle consulenze. Per altre domande, usa il modulo Contattaci sul sito online.", false, "contact", true);
@@ -219,6 +230,10 @@ function pagination(offset, canContinue, render, limit) {
 }
 
 async function openAccount(next, offset = 0) {
+  if (onPages) {
+    location.assign(supportSite + supportPath(next));
+    return;
+  }
   const token = changeView(next);
   if (!online) {
     account.append(uiElement("p", "Chat private e prenotazioni sono disponibili sul sito online."));
