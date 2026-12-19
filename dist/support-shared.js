@@ -75,8 +75,8 @@ export function retryKey() {
 export const bookingStatus = {
   pending: "In attesa", confirmed: "Confermata", declined: "Rifiutata", cancelled: "Annullata"
 };
-const dateFormats = Object.fromEntries(["it", "en"].map(language => {
-  const locale = language === "en" ? "en-GB" : "it-IT";
+const dateFormats = Object.fromEntries(["it", "en", "es", "fr"].map(language => {
+  const locale = language === "en" ? "en-GB" : language;
   return [language, {
     stamp: new Intl.DateTimeFormat(locale, {
       timeZone: "Europe/Rome", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"

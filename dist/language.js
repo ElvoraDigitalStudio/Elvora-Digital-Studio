@@ -261,20 +261,559 @@ const english = Object.freeze({
   "Design · Sviluppo": "Design · Development"
 });
 
-const preference = "elvora-language";
-const validLanguage = value => value === "it" || value === "en";
-function initialLanguage() {
-  const requested = new URLSearchParams(location.search).get("lang");
-  if (validLanguage(requested)) return requested;
-  try {
-    const saved = localStorage.getItem(preference);
-    if (validLanguage(saved)) return saved;
-  } catch { /* The URL still carries the preference when storage is blocked. */ }
-  return "it";
+const es = {
+  "Raccontaci cosa vuoi realizzare. Ti risponderemo all’indirizzo email che indichi.": "Cuéntanos qué quieres crear. Te responderemos por correo.",
+  "Invia la richiesta": "Enviar solicitud",
+  "L’invio delle richieste è disponibile sul sito pubblicato.": "Puedes enviar solicitudes en el sitio publicado.",
+  "Richiesta inviata. Ti risponderemo via email.": "Solicitud enviada. Te responderemos por correo.",
+  "Controlla i dati del modulo e riprova.": "Revisa los datos e inténtalo de nuevo.",
+  "Troppe richieste. Riprova più tardi.": "Demasiadas solicitudes. Inténtalo más tarde.",
+  "Impossibile inviare la richiesta. Riprova tra poco.": "Error de envío. Inténtalo en breve.",
+  "Apri il modulo Contattaci": "Abrir formulario de contacto",
+  "I pacchetti partono da €199 per Essential, €499 per Professional e €899 per Elite. Il preventivo dipende dalle funzionalità del progetto.": "Essential desde €199, Professional desde €499 y Elite desde €899. El presupuesto depende de las funciones.",
+  "Per chiedere una consulenza, scegli data, orario e argomento in Prenotazioni. Il team confermerà la richiesta.": "Elige fecha, hora y tema en Reservas. El equipo confirmará tu solicitud.",
+  "Prova a ricaricare la pagina. Se il problema continua, scrivi al team indicando dispositivo, browser e punto in cui succede.": "Recarga la página. Si el problema continúa, indica dispositivo, navegador y dónde ocurre.",
+  "Puoi chiedermi dei prezzi o delle consulenze. Per altre domande, usa il modulo Contattaci sul sito online.": "Pregúntame por precios o consultas. Para otras dudas usa el formulario del sitio publicado.",
+  "Per altre domande puoi scrivere al team tramite il modulo Contattaci o accedere alla chat privata.": "Para otras dudas usa el formulario o inicia sesión para hablar en privado con el equipo.",
+  "Navigazione principale": "Navegación principal",
+  "ELVORA Digital Studio. Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.": "ELVORA Digital Studio. Soluciones digitales a medida para destacar, crecer y dejar huella.",
+  "Servizi": "Servicios",
+  "Progetti": "Proyectos",
+  "Prezzi": "Precios",
+  "Chi siamo": "Nosotros",
+  "Contattaci": "Contacto",
+  "Non creiamo semplicemente": "Creamos mucho más que",
+  "siti web.": "sitios web.",
+  "Creiamo il tuo futuro digitale.": "Construimos tu futuro digital.",
+  "Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.": "Soluciones digitales a medida para destacar, crecer y dejar huella.",
+  "Inizia il tuo progetto": "Inicia tu proyecto",
+  "Esplora i progetti": "Explora nuestros proyectos",
+  "Esperienza interattiva": "Experiencia interactiva",
+  "Sotto la superficie.": "Bajo la superficie.",
+  "Caricamento della scena 3D…": "Cargando escena 3D…",
+  "Ripristino della scena 3D…": "Restaurando escena 3D…",
+  "Anteprima statica. La scena 3D non è disponibile.": "Vista estática. Escena 3D no disponible.",
+  "Falla nuotare": "Hazla nadar",
+  "Design e tecnologia,": "Diseño y tecnología,",
+  "su misura.": "a tu medida.",
+  "Dal primo schizzo a un sito pronto da usare. Scegli un servizio per esplorarne i componenti.": "Del boceto al sitio listo para usar. Elige un servicio para ver los detalles.",
+  "Siti web": "Sitios web",
+  "Separa i livelli": "Separar capas",
+  "Ricomponi i livelli": "Unir capas",
+  "Esplora i servizi": "Explorar servicios",
+  "Siti vetrina, landing page e restyling, con design responsive e SEO.": "Webs corporativas, páginas de destino y rediseños adaptables con SEO.",
+  "Negozi online con catalogo, pagamenti e integrazioni.": "Tiendas en línea con catálogo, pagos e integraciones.",
+  "Un’identità visiva coerente per il tuo brand e i suoi canali digitali.": "Identidad visual coherente para tu marca y tus canales digitales.",
+  "Automazioni e AI": "Automatización e IA",
+  "Web app, prenotazioni online e strumenti per snellire le attività ricorrenti.": "Aplicaciones web, reservas y herramientas para automatizar tareas repetitivas.",
+  "La luce cambia": "Cambia la luz",
+  "con un gesto.": "con un gesto.",
+  "Regia della scena": "Controles de escena",
+  "Materia": "Forma",
+  "Luce": "Luz",
+  "Scia": "Estela",
+  "Cristalli in movimento, intrecci luminosi e riflessi che seguono il tuo gesto.": "Cristales en movimiento, hilos luminosos y reflejos que siguen tus gestos.",
+  "La doppia elica cattura la luce e rivela riflessi iridescenti.": "La doble hélice capta la luz y revela reflejos iridiscentes.",
+  "La forma si allunga e lascia dietro di sé una scia di luce.": "La forma se estira y deja una estela de luz.",
+  "Viola profondo, pieghe morbide e riflessi che seguono il tuo gesto.": "Violeta intenso, pliegues suaves y reflejos que siguen tus gestos.",
+  "Bagliori lilla scorrono sulle pieghe mentre la forma si gira verso la luce.": "Los reflejos lilas recorren los pliegues al girar hacia la luz.",
+  "La forma si allunga e lascia dietro di sé una scia viola.": "La forma se estira y deja una estela violeta.",
+  "Colore dell’onda": "Color de la ola",
+  "Genera un'onda": "Crear una ola",
+  "Siti dimostrativi.": "Sitios de muestra.",
+  "Siti dimostrativi": "Sitios de muestra",
+  "Visita il sito": "Visitar sitio",
+  "I siti dimostrativi saranno raccolti qui appena disponibili.": "Las demos aparecerán aquí cuando estén disponibles.",
+  "Pacchetti e prezzi": "Planes y precios",
+  "Quanto costa il tuo progetto?": "¿Cuánto costará tu proyecto?",
+  "Confronta i pacchetti in base a ciò che il tuo sito deve fare.": "Compara los planes según las necesidades de tu sitio.",
+  "Demo interattiva": "Demo interactiva",
+  "Prenota una consulenza": "Reserva una consulta",
+  "Scegli l’orario più comodo per te.": "Elige la hora que prefieras.",
+  "Orario della consulenza": "Hora de la consulta",
+  "Scegli un orario": "Elegir hora",
+  "Continua": "Continuar",
+  "Confronta i pacchetti": "Comparar planes",
+  "A partire da": "Desde",
+  "Una presenza online per farti trovare": "Una presencia digital para que te encuentren",
+  "Fino a 3 pagine per attività, servizi e contatti": "Hasta 3 páginas para tu negocio, servicios y contacto",
+  "Layout ottimizzato per smartphone e desktop": "Diseño optimizado para móvil y ordenador",
+  "Informazioni di contatto e SEO di base": "Contacto y SEO básico",
+  "Un sito che puoi gestire e aggiornare": "Un sitio que puedes gestionar y actualizar",
+  "Include Essential, con fino a 8 pagine e design personalizzato": "Incluye Essential, hasta 8 páginas y diseño personalizado",
+  "CMS per aggiornare i contenuti in autonomia": "CMS para actualizar tus contenidos",
+  "Prenotazioni semplici direttamente dal sito": "Reservas desde tu sitio",
+  "Un sito per vendere e integrare i tuoi strumenti": "Un sitio para vender y conectar tus herramientas",
+  "Include Professional, con e-commerce e percorso d’acquisto": "Incluye Professional, tienda y pago en línea",
+  "Integrazioni con gli strumenti della tua attività": "Integraciones con tus herramientas",
+  "Funzioni avanzate definite in base al progetto": "Funciones avanzadas a medida",
+  "Scegli": "Elegir",
+  "Scegli Essential": "Elegir Essential",
+  "Il sito che presenta la tua attività": "Un sitio para presentar tu negocio",
+  "Apri la sezione servizi del sito dimostrativo.": "Abre los servicios del sitio de muestra.",
+  "Servizi in primo piano": "Servicios destacados",
+  "La schermata passa dalla homepage alla presentazione dei servizi.": "La pantalla pasa del inicio al resumen de servicios.",
+  "Torna alla home": "Volver al inicio",
+  "Un’app per gestire gli ordini": "Una app para gestionar pedidos",
+  "Apri un ordine dimostrativo dal pannello di gestione.": "Abre un pedido de ejemplo desde el panel.",
+  "Apri un ordine": "Abrir pedido",
+  "Dettagli dell’ordine": "Detalles del pedido",
+  "Prodotti, stato e spedizione riuniti in un’unica vista. Nessun acquisto effettuato.": "Productos, estado y envío en una sola vista. Pedido de ejemplo.",
+  "Torna al pannello": "Volver al panel",
+  "Uno studio digitale,": "Un estudio digital,",
+  "dal design allo sviluppo.": "del diseño al desarrollo.",
+  "Il nostro processo": "Nuestro proceso",
+  "Ascolto": "Análisis",
+  "Sviluppo": "Desarrollo",
+  "Partiamo dai tuoi obiettivi e da ciò di cui ha bisogno chi userà il sito.": "Partimos de tus objetivos y las necesidades de tus visitantes.",
+  "Definiamo la direzione visiva, la struttura delle pagine e il comportamento delle interazioni.": "Definimos el estilo, la estructura y las interacciones.",
+  "Costruiamo il sito e verifichiamo come si usa su desktop, mobile e tastiera.": "Creamos el sitio y lo probamos en ordenador, móvil y con teclado.",
+  "Da cosa partiamo": "Punto de partida",
+  "Obiettivi, pubblico e contenuti": "Objetivos, público y contenidos",
+  "Cosa progettiamo": "Qué diseñamos",
+  "Struttura delle pagine e prototipo": "Estructura y prototipo",
+  "Cosa consegniamo": "Qué entregamos",
+  "Sito navigabile e verificato": "Un sitio funcional y probado",
+  "Diamo forma": "Demos vida",
+  "alla tua idea.": "a tu idea.",
+  "Nome": "Nombre",
+  "Il tuo nome": "Tu nombre",
+  "nome@esempio.it": "nombre@ejemplo.com",
+  "Telefono": "Teléfono",
+  "(facoltativo)": "(opcional)",
+  "Pacchetto di interesse": "Plan de interés",
+  "Da definire": "Por decidir",
+  "Cosa vorresti realizzare?": "¿Qué quieres crear?",
+  "Parlaci della tua attività e di cosa vorresti ottenere.": "Háblanos de tu negocio y tus objetivos.",
+  "Pacchetto": "Plan",
+  "Progetto": "Proyecto",
+  "Chiudi": "Cerrar",
+  "Esplora ELVORA": "Explora ELVORA",
+  "Parliamo del tuo progetto": "Hablemos de tu proyecto",
+  "Siti web, e-commerce e strumenti digitali su misura per la tua attività.": "Sitios web, tiendas y herramientas digitales a medida.",
+  "Lingua del sito": "Idioma del sitio",
+  "Assistenza": "Soporte",
+  "Assistenza ELVORA": "Soporte ELVORA",
+  "Assistente automatico 24/7": "Asistente automático 24/7",
+  "Chiudi assistenza": "Cerrar soporte",
+  "Sezioni dell’assistenza": "Secciones de soporte",
+  "Assistente": "Asistente",
+  "Le mie chat": "Mis chats",
+  "Prenotazioni": "Reservas",
+  "Conversazione con l’assistente": "Chat con el asistente",
+  "Ho un problema": "Tengo un problema",
+  "Parla con il team": "Hablar con el equipo",
+  "Scrivi un messaggio": "Escribe un mensaje",
+  "Scrivi un messaggio…": "Escribe un mensaje…",
+  "Invia": "Enviar",
+  "Accedi con ChatGPT": "Acceder con ChatGPT",
+  "Accedi per inviare la richiesta di consulenza e seguirne lo stato.": "Accede para pedir una consulta y ver su estado.",
+  "Accedi per aprire una chat privata e ritrovare le tue richieste anche da un altro dispositivo.": "Accede para iniciar un chat privado y ver tus solicitudes desde otro dispositivo.",
+  "Apri una chat privata": "Iniciar chat privado",
+  "Vai alle prenotazioni": "Ir a reservas",
+  "Vedi i pacchetti": "Ver planes",
+  "Tu": "Tú",
+  "Team ELVORA": "Equipo ELVORA",
+  "Assistente ELVORA": "Asistente ELVORA",
+  "Sto elaborando la risposta…": "Preparando respuesta…",
+  "L’assistente AI è disponibile sul sito online.": "El asistente de IA está disponible en el sitio publicado.",
+  "Accedi per continuare oppure passa alla chat con il team.": "Accede para continuar o hablar con el equipo.",
+  "Riprova": "Reintentar",
+  "Precedenti": "Anterior",
+  "Successivi": "Siguiente",
+  "Chat private e prenotazioni sono disponibili sul sito online.": "Chats privados y reservas disponibles en el sitio publicado.",
+  "Caricamento…": "Cargando…",
+  "Hai già una chat aperta con il team.": "Ya tienes un chat abierto con el equipo.",
+  "Descrivi il problema al team. Solo tu e i gestori autorizzati potete leggere la conversazione. Le risposte del team compariranno in questa chat.": "Describe el problema. Solo tú y el personal autorizado podéis leer el chat. Verás aquí las respuestas.",
+  "Descrivi il problema…": "Describe el problema…",
+  "Qui troverai le tue conversazioni con il team.": "Aquí verás tus chats con el equipo.",
+  "Aperta": "Abierta",
+  "Chiusa": "Cerrada",
+  "Apri il gestionale": "Abrir panel",
+  "Richiedi una consulenza. Gli orari sono in ora italiana. La richiesta è confermata dopo la risposta del team.": "Solicita una consulta. Horario de Italia. El equipo confirmará tu solicitud.",
+  "Le 00:00 indicano la mezzanotte alla fine del giorno scelto.": "00:00 indica medianoche al final del día elegido.",
+  "Come preferisci essere ricontattato?": "¿Cómo te contactamos?",
+  "Indirizzo email": "Correo electrónico",
+  "Numero di telefono": "Número de teléfono",
+  "Giorno": "Fecha",
+  "Ora": "Hora",
+  "Argomento": "Tema",
+  "Invia richiesta": "Enviar solicitud",
+  "Invio della richiesta…": "Enviando solicitud…",
+  "Esiste già una richiesta per questo orario.": "Ya tienes una solicitud para esta hora.",
+  "Richiesta ricevuta. È in attesa di conferma da parte del team.": "Solicitud recibida, pendiente de confirmación.",
+  "Non hai ancora prenotazioni.": "Aún no tienes reservas.",
+  "Annulla richiesta": "Cancelar solicitud",
+  "In attesa": "Pendiente",
+  "Confermata": "Confirmada",
+  "Rifiutata": "Rechazada",
+  "Annullata": "Cancelada",
+  "Messaggi della chat privata": "Mensajes privados",
+  "Carica messaggi precedenti": "Cargar mensajes anteriores",
+  "Chat privata con il team": "Chat privado con el equipo",
+  "Conversazione chiusa dal team": "Chat cerrado por el equipo",
+  "Torna alle mie chat": "Volver a mis chats",
+  "Invio del messaggio…": "Enviando mensaje…",
+  "Messaggio inviato. Le risposte del team compariranno qui.": "Mensaje enviado. Verás las respuestas aquí.",
+  "Ciao! Posso aiutarti con servizi, prezzi, prenotazioni o problemi con il sito. Se serve, puoi parlare con il team.": "¡Hola! Puedo ayudarte con servicios, precios, reservas o problemas del sitio. También puedes hablar con el equipo.",
+  "Quanto costano i pacchetti?": "¿Cuánto cuestan los planes?",
+  "Ho un problema con il sito": "Tengo un problema con el sitio",
+  "La risposta sta tardando. Riprova tra poco.": "La respuesta tarda más de lo esperado. Inténtalo en breve.",
+  "Connessione interrotta. Riprova tra poco.": "Conexión interrumpida. Inténtalo en breve.",
+  "Servizio temporaneamente non disponibile. Riprova tra poco.": "Servicio no disponible. Inténtalo en breve.",
+  "Servizio temporaneamente non disponibile.": "Servicio temporalmente no disponible.",
+  "Hai aperto diverse chat di recente. Riprova tra poco.": "Has abierto varios chats. Inténtalo en breve.",
+  "Riprova tra poco.": "Inténtalo en breve.",
+  "Questa conversazione è stata chiusa.": "Este chat está cerrado.",
+  "Hai inviato diversi messaggi. Riprova tra qualche secondo.": "Has enviado varios mensajes. Espera unos segundos.",
+  "Inserisci un argomento e scegli un orario futuro entro 180 giorni.": "Indica un tema y elige una hora en los próximos 180 días.",
+  "Scegli un orario dalle 11:00 alle 00:00, a intervalli di un’ora.": "Elige una hora en punto entre las 11:00 y las 00:00.",
+  "Inserisci un indirizzo email valido.": "Introduce un correo válido.",
+  "Inserisci un numero di telefono valido, con prefisso se internazionale.": "Introduce un número válido con prefijo para números internacionales.",
+  "Scegli un recapito tra email e telefono.": "Elige correo o teléfono.",
+  "Hai già cinque richieste in attesa. Annullane una prima di inviarne un’altra.": "Tienes cinco solicitudes pendientes. Cancela una antes de enviar otra.",
+  "Azione non disponibile.": "Acción no disponible.",
+  "La richiesta è già stata aggiornata.": "Solicitud ya actualizada.",
+  "L’orario richiesto è già passato.": "La hora solicitada ya pasó.",
+  "La richiesta è stata aggiornata oppure l’orario è già occupato.": "Solicitud actualizada u horario ocupado.",
+  "Area riservata ai gestori.": "Área reservada al personal.",
+  "Metodo non consentito.": "Método no permitido.",
+  "Richiesta non autorizzata.": "Solicitud no autorizada.",
+  "Richiesta non valida.": "Solicitud no válida.",
+  "Risorsa non trovata.": "Recurso no encontrado.",
+  "L’assistente AI non è disponibile in questo momento. Puoi contattare il team.": "Asistente de IA no disponible. Contacta con el equipo.",
+  "Scrivi un messaggio di massimo 2.000 caratteri.": "Escribe hasta 2000 caracteres.",
+  "La conversazione non è valida.": "Chat no válido.",
+  "Hai inviato diverse domande. Riprova tra qualche minuto o scrivi al team.": "Has enviado varias preguntas. Espera unos minutos o contacta con el equipo.",
+  "APPUNTAMENTI": "CITAS",
+  "GESTIONE ORDINI": "GESTIÓN DE PEDIDOS",
+  "STUDIO / SITO WEB": "ESTUDIO / WEB",
+  "Orario selezionato": "Hora elegida",
+  "Agenda settimanale": "Agenda semanal",
+  "Ordine di prova": "Pedido de ejemplo",
+  "Pannello ordini": "Panel de pedidos",
+  "09:30    Consulenza": "09:30    Consulta",
+  "11:00    Primo incontro": "11:00    Primera reunión",
+  "16:00    Disponibile": "16:00    Disponible",
+  "Prodotto dimostrativo": "Producto de ejemplo",
+  "Stato": "Estado",
+  "Spedizione": "Envío",
+  "Nuovi ordini": "Nuevos pedidos",
+  "Pronti per la spedizione": "Listo para enviar",
+  "Completati": "Completados",
+  "Scelto": "Seleccionado",
+  "In corso": "En curso",
+  "Da preparare": "Por preparar",
+  "Forme": "Formas",
+  "digitali.": "digitales.",
+  "F O R M E   D I G I T A L I": "F O R M A S   D I G I T A L E S",
+  "Design che": "El diseño",
+  "prende": "toma",
+  "forma.": "forma.",
+  "Concept per il web": "Concepto web",
+  "Scopri il progetto": "Ver proyecto",
+  "IDENTITÀ VISIVA": "IDENTIDAD VISUAL",
+  "CATALOGO": "CATÁLOGO",
+  "Carattere, ritmo, materia.": "Tipografía, ritmo y forma.",
+  "Studi di": "Estudios de",
+  "materia.": "materiales.",
+  "Collezione dimostrativa": "Colección de muestra",
+  "Prototipo di una homepage": "Prototipo de inicio",
+  "Vedi collezione": "Ver colección",
+  "Esplora il sito": "Explorar sitio",
+  "Design · Sviluppo": "Diseño · Desarrollo"
+};
+const fr = {
+  "Raccontaci cosa vuoi realizzare. Ti risponderemo all’indirizzo email che indichi.": "Parlez-nous de votre projet. Nous vous répondrons par e-mail.",
+  "Invia la richiesta": "Envoyer la demande",
+  "L’invio delle richieste è disponibile sul sito pubblicato.": "Vous pouvez envoyer une demande sur le site en ligne.",
+  "Richiesta inviata. Ti risponderemo via email.": "Demande envoyée. Nous vous répondrons par e-mail.",
+  "Controlla i dati del modulo e riprova.": "Vérifiez les informations et réessayez.",
+  "Troppe richieste. Riprova più tardi.": "Trop de demandes. Réessayez plus tard.",
+  "Impossibile inviare la richiesta. Riprova tra poco.": "Échec de l’envoi. Réessayez dans un instant.",
+  "Apri il modulo Contattaci": "Ouvrir le formulaire de contact",
+  "I pacchetti partono da €199 per Essential, €499 per Professional e €899 per Elite. Il preventivo dipende dalle funzionalità del progetto.": "Essential dès €199, Professional dès €499 et Elite dès €899. Le devis dépend des fonctionnalités.",
+  "Per chiedere una consulenza, scegli data, orario e argomento in Prenotazioni. Il team confermerà la richiesta.": "Choisissez une date, une heure et un sujet dans Réservations. Notre équipe confirmera votre demande.",
+  "Prova a ricaricare la pagina. Se il problema continua, scrivi al team indicando dispositivo, browser e punto in cui succede.": "Rechargez la page. Si le problème persiste, indiquez votre appareil, votre navigateur et la section concernée.",
+  "Puoi chiedermi dei prezzi o delle consulenze. Per altre domande, usa il modulo Contattaci sul sito online.": "Posez-moi vos questions sur les tarifs ou les rendez-vous. Pour le reste, utilisez le formulaire du site en ligne.",
+  "Per altre domande puoi scrivere al team tramite il modulo Contattaci o accedere alla chat privata.": "Pour toute autre question, utilisez le formulaire ou connectez-vous pour discuter en privé avec notre équipe.",
+  "Navigazione principale": "Navigation principale",
+  "ELVORA Digital Studio. Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.": "ELVORA Digital Studio. Des solutions sur mesure pour vous démarquer, grandir et marquer les esprits.",
+  "Servizi": "Services",
+  "Progetti": "Projets",
+  "Prezzi": "Tarifs",
+  "Chi siamo": "À propos",
+  "Contattaci": "Contact",
+  "Non creiamo semplicemente": "Bien plus que des",
+  "siti web.": "sites web.",
+  "Creiamo il tuo futuro digitale.": "Nous créons votre avenir numérique.",
+  "Soluzioni digitali su misura per attività che vogliono distinguersi, crescere e lasciare il segno.": "Des solutions sur mesure pour vous démarquer, grandir et marquer les esprits.",
+  "Inizia il tuo progetto": "Lancer votre projet",
+  "Esplora i progetti": "Voir nos projets",
+  "Esperienza interattiva": "Expérience interactive",
+  "Sotto la superficie.": "Sous la surface.",
+  "Caricamento della scena 3D…": "Chargement de la scène 3D…",
+  "Ripristino della scena 3D…": "Restauration de la scène 3D…",
+  "Anteprima statica. La scena 3D non è disponibile.": "Aperçu fixe. Scène 3D indisponible.",
+  "Falla nuotare": "Faites-la nager",
+  "Design e tecnologia,": "Design et technologie,",
+  "su misura.": "sur mesure.",
+  "Dal primo schizzo a un sito pronto da usare. Scegli un servizio per esplorarne i componenti.": "Du croquis au site prêt à l’emploi. Sélectionnez un service pour en savoir plus.",
+  "Siti web": "Sites web",
+  "Separa i livelli": "Séparer les couches",
+  "Ricomponi i livelli": "Réunir les couches",
+  "Esplora i servizi": "Explorer les services",
+  "Siti vetrina, landing page e restyling, con design responsive e SEO.": "Sites vitrines, pages de destination et refontes avec design adaptatif et SEO.",
+  "Negozi online con catalogo, pagamenti e integrazioni.": "Boutiques en ligne avec catalogue, paiements et intégrations.",
+  "Un’identità visiva coerente per il tuo brand e i suoi canali digitali.": "Une identité visuelle cohérente pour votre marque et vos canaux numériques.",
+  "Automazioni e AI": "Automatisation et IA",
+  "Web app, prenotazioni online e strumenti per snellire le attività ricorrenti.": "Applications web, réservation en ligne et outils pour automatiser les tâches répétitives.",
+  "La luce cambia": "Changez la lumière",
+  "con un gesto.": "d’un geste.",
+  "Regia della scena": "Commandes de la scène",
+  "Materia": "Forme",
+  "Luce": "Lumière",
+  "Scia": "Sillage",
+  "Cristalli in movimento, intrecci luminosi e riflessi che seguono il tuo gesto.": "Cristaux en mouvement, fils lumineux et reflets qui suivent vos gestes.",
+  "La doppia elica cattura la luce e rivela riflessi iridescenti.": "La double hélice capte la lumière et révèle des reflets irisés.",
+  "La forma si allunga e lascia dietro di sé una scia di luce.": "La forme s’étire et laisse un sillage lumineux.",
+  "Viola profondo, pieghe morbide e riflessi che seguono il tuo gesto.": "Violet profond, plis souples et reflets qui suivent vos gestes.",
+  "Bagliori lilla scorrono sulle pieghe mentre la forma si gira verso la luce.": "Des reflets lilas parcourent les plis lorsque la forme se tourne vers la lumière.",
+  "La forma si allunga e lascia dietro di sé una scia viola.": "La forme s’étire et laisse un sillage violet.",
+  "Colore dell’onda": "Couleur de la vague",
+  "Genera un'onda": "Créer une vague",
+  "Siti dimostrativi.": "Sites de démonstration.",
+  "Siti dimostrativi": "Sites de démonstration",
+  "Visita il sito": "Visiter le site",
+  "I siti dimostrativi saranno raccolti qui appena disponibili.": "Les démos apparaîtront ici dès leur disponibilité.",
+  "Pacchetti e prezzi": "Offres et tarifs",
+  "Quanto costa il tuo progetto?": "Combien coûtera votre projet ?",
+  "Confronta i pacchetti in base a ciò che il tuo sito deve fare.": "Comparez les offres selon les besoins de votre site.",
+  "Demo interattiva": "Démo interactive",
+  "Prenota una consulenza": "Prendre rendez-vous",
+  "Scegli l’orario più comodo per te.": "Choisissez votre horaire.",
+  "Orario della consulenza": "Heure du rendez-vous",
+  "Scegli un orario": "Choisir une heure",
+  "Continua": "Continuer",
+  "Confronta i pacchetti": "Comparer les offres",
+  "A partire da": "Dès",
+  "Una presenza online per farti trovare": "Une présence en ligne pour gagner en visibilité",
+  "Fino a 3 pagine per attività, servizi e contatti": "Jusqu’à 3 pages pour votre activité, vos services et vos coordonnées",
+  "Layout ottimizzato per smartphone e desktop": "Design optimisé pour mobile et ordinateur",
+  "Informazioni di contatto e SEO di base": "Coordonnées et SEO de base",
+  "Un sito che puoi gestire e aggiornare": "Un site que vous pouvez gérer et actualiser",
+  "Include Essential, con fino a 8 pagine e design personalizzato": "Essential avec jusqu’à 8 pages et design personnalisé",
+  "CMS per aggiornare i contenuti in autonomia": "CMS pour modifier vos contenus en autonomie",
+  "Prenotazioni semplici direttamente dal sito": "Réservation directement sur votre site",
+  "Un sito per vendere e integrare i tuoi strumenti": "Un site pour vendre et connecter vos outils",
+  "Include Professional, con e-commerce e percorso d’acquisto": "Professional avec boutique et paiement en ligne",
+  "Integrazioni con gli strumenti della tua attività": "Intégration de vos outils professionnels",
+  "Funzioni avanzate definite in base al progetto": "Fonctionnalités avancées sur mesure",
+  "Scegli": "Choisir",
+  "Scegli Essential": "Choisir Essential",
+  "Il sito che presenta la tua attività": "Un site pour présenter votre activité",
+  "Apri la sezione servizi del sito dimostrativo.": "Ouvrez les services du site de démonstration.",
+  "Servizi in primo piano": "Services à la une",
+  "La schermata passa dalla homepage alla presentazione dei servizi.": "L’écran passe de l’accueil à la présentation des services.",
+  "Torna alla home": "Retour à l’accueil",
+  "Un’app per gestire gli ordini": "Une appli pour gérer les commandes",
+  "Apri un ordine dimostrativo dal pannello di gestione.": "Ouvrez une commande fictive depuis le tableau de bord.",
+  "Apri un ordine": "Ouvrir une commande",
+  "Dettagli dell’ordine": "Détails de la commande",
+  "Prodotti, stato e spedizione riuniti in un’unica vista. Nessun acquisto effettuato.": "Produits, statut et livraison en un coup d’œil. Commande fictive.",
+  "Torna al pannello": "Retour au tableau de bord",
+  "Uno studio digitale,": "Un studio numérique,",
+  "dal design allo sviluppo.": "du design au développement.",
+  "Il nostro processo": "Notre méthode",
+  "Ascolto": "Analyse",
+  "Sviluppo": "Développement",
+  "Partiamo dai tuoi obiettivi e da ciò di cui ha bisogno chi userà il sito.": "Nous partons de vos objectifs et des besoins de vos visiteurs.",
+  "Definiamo la direzione visiva, la struttura delle pagine e il comportamento delle interazioni.": "Nous définissons le style visuel, la structure et les interactions.",
+  "Costruiamo il sito e verifichiamo come si usa su desktop, mobile e tastiera.": "Nous créons le site et le testons sur ordinateur, mobile et au clavier.",
+  "Da cosa partiamo": "Point de départ",
+  "Obiettivi, pubblico e contenuti": "Objectifs, public et contenus",
+  "Cosa progettiamo": "Notre conception",
+  "Struttura delle pagine e prototipo": "Structure et prototype",
+  "Cosa consegniamo": "Livraison",
+  "Sito navigabile e verificato": "Un site fonctionnel et testé",
+  "Diamo forma": "Donnons vie",
+  "alla tua idea.": "à votre idée.",
+  "Nome": "Nom",
+  "Il tuo nome": "Votre nom",
+  "nome@esempio.it": "nom@exemple.com",
+  "Telefono": "Téléphone",
+  "(facoltativo)": "(facultatif)",
+  "Pacchetto di interesse": "Offre souhaitée",
+  "Da definire": "À définir",
+  "Cosa vorresti realizzare?": "Que souhaitez-vous créer ?",
+  "Parlaci della tua attività e di cosa vorresti ottenere.": "Parlez-nous de votre activité et de vos objectifs.",
+  "Pacchetto": "Offre",
+  "Progetto": "Projet",
+  "Chiudi": "Fermer",
+  "Esplora ELVORA": "Découvrir ELVORA",
+  "Parliamo del tuo progetto": "Parlons de votre projet",
+  "Siti web, e-commerce e strumenti digitali su misura per la tua attività.": "Sites web, boutiques et outils numériques sur mesure.",
+  "Lingua del sito": "Langue du site",
+  "Assistenza": "Assistance",
+  "Assistenza ELVORA": "Assistance ELVORA",
+  "Assistente automatico 24/7": "Assistant automatique 24 h/24",
+  "Chiudi assistenza": "Fermer l’assistance",
+  "Sezioni dell’assistenza": "Rubriques d’aide",
+  "Assistente": "Assistant",
+  "Le mie chat": "Mes discussions",
+  "Prenotazioni": "Réservations",
+  "Conversazione con l’assistente": "Discussion avec l’assistant",
+  "Ho un problema": "J’ai un problème",
+  "Parla con il team": "Contacter l’équipe",
+  "Scrivi un messaggio": "Écrire un message",
+  "Scrivi un messaggio…": "Écrire un message…",
+  "Invia": "Envoyer",
+  "Accedi con ChatGPT": "Connexion avec ChatGPT",
+  "Accedi per inviare la richiesta di consulenza e seguirne lo stato.": "Connectez-vous pour demander un rendez-vous et suivre son statut.",
+  "Accedi per aprire una chat privata e ritrovare le tue richieste anche da un altro dispositivo.": "Connectez-vous pour discuter en privé et consulter vos demandes depuis un autre appareil.",
+  "Apri una chat privata": "Discuter en privé",
+  "Vai alle prenotazioni": "Voir les réservations",
+  "Vedi i pacchetti": "Voir les offres",
+  "Tu": "Vous",
+  "Team ELVORA": "Équipe ELVORA",
+  "Assistente ELVORA": "Assistant ELVORA",
+  "Sto elaborando la risposta…": "Réponse en cours…",
+  "L’assistente AI è disponibile sul sito online.": "L’assistant IA est disponible sur le site en ligne.",
+  "Accedi per continuare oppure passa alla chat con il team.": "Connectez-vous pour continuer ou contacter l’équipe.",
+  "Riprova": "Réessayer",
+  "Precedenti": "Précédent",
+  "Successivi": "Suivant",
+  "Chat private e prenotazioni sono disponibili sul sito online.": "Discussions privées et réservations disponibles sur le site en ligne.",
+  "Caricamento…": "Chargement…",
+  "Hai già una chat aperta con il team.": "Vous avez déjà une discussion ouverte avec l’équipe.",
+  "Descrivi il problema al team. Solo tu e i gestori autorizzati potete leggere la conversazione. Le risposte del team compariranno in questa chat.": "Décrivez le problème. Seuls vous et le personnel autorisé pouvez lire la discussion. Les réponses apparaîtront ici.",
+  "Descrivi il problema…": "Décrivez le problème…",
+  "Qui troverai le tue conversazioni con il team.": "Vos échanges avec l’équipe apparaîtront ici.",
+  "Aperta": "Ouverte",
+  "Chiusa": "Fermée",
+  "Apri il gestionale": "Ouvrir le tableau de bord",
+  "Richiedi una consulenza. Gli orari sono in ora italiana. La richiesta è confermata dopo la risposta del team.": "Demandez un rendez-vous. Horaires en heure italienne. Notre équipe confirmera votre demande.",
+  "Le 00:00 indicano la mezzanotte alla fine del giorno scelto.": "00:00 indique minuit à la fin du jour choisi.",
+  "Come preferisci essere ricontattato?": "Comment vous joindre ?",
+  "Indirizzo email": "Adresse e-mail",
+  "Numero di telefono": "Numéro de téléphone",
+  "Giorno": "Date",
+  "Ora": "Heure",
+  "Argomento": "Sujet",
+  "Invia richiesta": "Envoyer la demande",
+  "Invio della richiesta…": "Envoi en cours…",
+  "Esiste già una richiesta per questo orario.": "Vous avez déjà une demande pour ce créneau.",
+  "Richiesta ricevuta. È in attesa di conferma da parte del team.": "Demande reçue, en attente de confirmation.",
+  "Non hai ancora prenotazioni.": "Aucune réservation pour le moment.",
+  "Annulla richiesta": "Annuler la demande",
+  "In attesa": "En attente",
+  "Confermata": "Confirmée",
+  "Rifiutata": "Refusée",
+  "Annullata": "Annulée",
+  "Messaggi della chat privata": "Messages privés",
+  "Carica messaggi precedenti": "Charger les messages précédents",
+  "Chat privata con il team": "Discussion privée avec l’équipe",
+  "Conversazione chiusa dal team": "Discussion clôturée par l’équipe",
+  "Torna alle mie chat": "Retour à mes discussions",
+  "Invio del messaggio…": "Envoi du message…",
+  "Messaggio inviato. Le risposte del team compariranno qui.": "Message envoyé. Les réponses apparaîtront ici.",
+  "Ciao! Posso aiutarti con servizi, prezzi, prenotazioni o problemi con il sito. Se serve, puoi parlare con il team.": "Bonjour ! Je peux vous aider avec les services, tarifs, réservations ou problèmes du site. Vous pouvez aussi contacter l’équipe.",
+  "Quanto costano i pacchetti?": "Quels sont les tarifs ?",
+  "Ho un problema con il sito": "J’ai un problème avec le site",
+  "La risposta sta tardando. Riprova tra poco.": "La réponse prend plus de temps que prévu. Réessayez dans un instant.",
+  "Connessione interrotta. Riprova tra poco.": "Connexion interrompue. Réessayez dans un instant.",
+  "Servizio temporaneamente non disponibile. Riprova tra poco.": "Service indisponible. Réessayez dans un instant.",
+  "Servizio temporaneamente non disponibile.": "Service temporairement indisponible.",
+  "Hai aperto diverse chat di recente. Riprova tra poco.": "Vous avez ouvert plusieurs discussions. Réessayez dans un instant.",
+  "Riprova tra poco.": "Réessayez dans un instant.",
+  "Questa conversazione è stata chiusa.": "Cette discussion est close.",
+  "Hai inviato diversi messaggi. Riprova tra qualche secondo.": "Vous avez envoyé plusieurs messages. Patientez quelques secondes.",
+  "Inserisci un argomento e scegli un orario futuro entro 180 giorni.": "Indiquez un sujet et choisissez un créneau dans les 180 prochains jours.",
+  "Scegli un orario dalle 11:00 alle 00:00, a intervalli di un’ora.": "Choisissez une heure pleine entre 11:00 et 00:00.",
+  "Inserisci un indirizzo email valido.": "Saisissez une adresse e-mail valide.",
+  "Inserisci un numero di telefono valido, con prefisso se internazionale.": "Saisissez un numéro valide avec indicatif pour les numéros internationaux.",
+  "Scegli un recapito tra email e telefono.": "Choisissez e-mail ou téléphone.",
+  "Hai già cinque richieste in attesa. Annullane una prima di inviarne un’altra.": "Vous avez cinq demandes en attente. Annulez-en une avant de continuer.",
+  "Azione non disponibile.": "Action indisponible.",
+  "La richiesta è già stata aggiornata.": "Demande déjà mise à jour.",
+  "L’orario richiesto è già passato.": "Créneau déjà passé.",
+  "La richiesta è stata aggiornata oppure l’orario è già occupato.": "Demande mise à jour ou créneau déjà pris.",
+  "Area riservata ai gestori.": "Accès réservé au personnel.",
+  "Metodo non consentito.": "Méthode interdite.",
+  "Richiesta non autorizzata.": "Demande non autorisée.",
+  "Richiesta non valida.": "Demande invalide.",
+  "Risorsa non trovata.": "Ressource introuvable.",
+  "L’assistente AI non è disponibile in questo momento. Puoi contattare il team.": "Assistant IA indisponible. Contactez l’équipe.",
+  "Scrivi un messaggio di massimo 2.000 caratteri.": "Écrivez jusqu’à 2 000 caractères.",
+  "La conversazione non è valida.": "Discussion invalide.",
+  "Hai inviato diverse domande. Riprova tra qualche minuto o scrivi al team.": "Vous avez posé plusieurs questions. Patientez quelques minutes ou contactez l’équipe.",
+  "APPUNTAMENTI": "RENDEZ-VOUS",
+  "GESTIONE ORDINI": "COMMANDES",
+  "STUDIO / SITO WEB": "STUDIO / SITE WEB",
+  "Orario selezionato": "Heure choisie",
+  "Agenda settimanale": "Planning hebdomadaire",
+  "Ordine di prova": "Exemple de commande",
+  "Pannello ordini": "Suivi des commandes",
+  "09:30    Consulenza": "09:30    Consultation",
+  "11:00    Primo incontro": "11:00    Premier entretien",
+  "16:00    Disponibile": "16:00    Disponible",
+  "Prodotto dimostrativo": "Exemple de produit",
+  "Stato": "Statut",
+  "Spedizione": "Livraison",
+  "Nuovi ordini": "Nouvelles commandes",
+  "Pronti per la spedizione": "Prêt à expédier",
+  "Completati": "Terminées",
+  "Scelto": "Sélectionné",
+  "In corso": "En cours",
+  "Da preparare": "À préparer",
+  "Forme": "Formes",
+  "digitali.": "numériques.",
+  "F O R M E   D I G I T A L I": "F O R M E S   N U M É R I Q U E S",
+  "Design che": "Le design",
+  "prende": "prend",
+  "forma.": "forme.",
+  "Concept per il web": "Concept web",
+  "Scopri il progetto": "Voir le projet",
+  "IDENTITÀ VISIVA": "IDENTITÉ VISUELLE",
+  "CATALOGO": "CATALOGUE",
+  "Carattere, ritmo, materia.": "Typographie, rythme et forme.",
+  "Studi di": "Études de",
+  "materia.": "matières.",
+  "Collezione dimostrativa": "Collection démo",
+  "Prototipo di una homepage": "Prototype d’accueil",
+  "Vedi collezione": "Voir la collection",
+  "Esplora il sito": "Explorer le site",
+  "Design · Sviluppo": "Design · Développement"
+};
+const regions = {"AD":"EUR","AE":"AED","AF":"AFN","AG":"XCD","AI":"XCD","AL":"ALL","AM":"AMD","AO":"AOA","AR":"ARS","AS":"USD","AT":"EUR","AU":"AUD","AW":"AWG","AX":"EUR","AZ":"AZN","BA":"BAM","BB":"BBD","BD":"BDT","BE":"EUR","BF":"XOF","BG":"EUR","BH":"BHD","BI":"BIF","BJ":"XOF","BL":"EUR","BM":"BMD","BN":"BND","BO":"BOB","BQ":"USD","BR":"BRL","BS":"BSD","BT":"BTN","BW":"BWP","BY":"BYN","BZ":"BZD","CA":"CAD","CC":"AUD","CD":"CDF","CF":"XAF","CG":"XAF","CH":"CHF","CI":"XOF","CK":"NZD","CL":"CLP","CM":"XAF","CN":"CNY","CO":"COP","CR":"CRC","CU":"CUP","CV":"CVE","CW":"XCG","CX":"AUD","CY":"EUR","CZ":"CZK","DE":"EUR","DJ":"DJF","DK":"DKK","DM":"XCD","DO":"DOP","DZ":"DZD","EC":"USD","EE":"EUR","EG":"EGP","ER":"ERN","ES":"EUR","ET":"ETB","FI":"EUR","FJ":"FJD","FK":"FKP","FM":"USD","FO":"DKK","FR":"EUR","GA":"XAF","GB":"GBP","GD":"XCD","GE":"GEL","GF":"EUR","GG":"GBP","GH":"GHS","GI":"GIP","GL":"DKK","GM":"GMD","GN":"GNF","GP":"EUR","GQ":"XAF","GR":"EUR","GT":"GTQ","GU":"USD","GW":"XOF","GY":"GYD","HK":"HKD","HN":"HNL","HR":"EUR","HT":"HTG","HU":"HUF","ID":"IDR","IE":"EUR","IL":"ILS","IM":"GBP","IN":"INR","IO":"USD","IQ":"IQD","IR":"IRR","IS":"ISK","IT":"EUR","JE":"GBP","JM":"JMD","JO":"JOD","JP":"JPY","KE":"KES","KG":"KGS","KH":"KHR","KI":"AUD","KM":"KMF","KN":"XCD","KP":"KPW","KR":"KRW","KW":"KWD","KY":"KYD","KZ":"KZT","LA":"LAK","LB":"LBP","LC":"XCD","LI":"CHF","LK":"LKR","LR":"LRD","LS":"ZAR","LT":"EUR","LU":"EUR","LV":"EUR","LY":"LYD","MA":"MAD","MC":"EUR","MD":"MDL","ME":"EUR","MF":"EUR","MG":"MGA","MH":"USD","MK":"MKD","ML":"XOF","MM":"MMK","MN":"MNT","MO":"MOP","MP":"USD","MQ":"EUR","MR":"MRU","MS":"XCD","MT":"EUR","MU":"MUR","MV":"MVR","MW":"MWK","MX":"MXN","MY":"MYR","MZ":"MZN","NA":"NAD","NC":"XPF","NE":"XOF","NF":"AUD","NG":"NGN","NI":"NIO","NL":"EUR","NO":"NOK","NP":"NPR","NR":"AUD","NU":"NZD","NZ":"NZD","OM":"OMR","PA":"PAB","PE":"PEN","PF":"XPF","PG":"PGK","PH":"PHP","PK":"PKR","PL":"PLN","PM":"EUR","PN":"NZD","PR":"USD","PS":"ILS","PT":"EUR","PW":"USD","PY":"PYG","QA":"QAR","RE":"EUR","RO":"RON","RS":"RSD","RU":"RUB","RW":"RWF","SA":"SAR","SB":"SBD","SC":"SCR","SD":"SDG","SE":"SEK","SG":"SGD","SH":"SHP","SI":"EUR","SJ":"NOK","SK":"EUR","SL":"SLE","SM":"EUR","SN":"XOF","SO":"SOS","SR":"SRD","SS":"SSP","ST":"STN","SV":"USD","SX":"XCG","SY":"SYP","SZ":"SZL","TC":"USD","TD":"XAF","TG":"XOF","TH":"THB","TJ":"TJS","TK":"NZD","TL":"USD","TM":"TMT","TN":"TND","TO":"TOP","TR":"TRY","TT":"TTD","TV":"AUD","TW":"TWD","TZ":"TZS","UA":"UAH","UG":"UGX","UM":"USD","US":"USD","UY":"UYU","UZ":"UZS","VA":"EUR","VC":"XCD","VE":"VES","VG":"USD","VI":"USD","VN":"VND","VU":"VUV","WF":"XPF","WS":"WST","XK":"EUR","YE":"YER","YT":"EUR","ZA":"ZAR","ZM":"ZMW","ZW":"ZWG"};
+const languages = {it:"Italiano", en:"English", es:"Español", fr:"Français"};
+const currencies = [...new Set(Object.values(regions))].sort();
+const locales = (navigator.languages?.length ? navigator.languages : [navigator.language || "it-IT"])
+  .flatMap(tag => { try { return [new Intl.Locale(tag)]; } catch { return []; } });
+const region = locales.find(l => l.region)?.region || locales[0]?.maximize().region;
+const autoLanguage = locales.find(l => Object.hasOwn(languages,l.language))?.language || "en";
+const autoCurrency = regions[region] || "EUR";
+const url = new URL(location.href);
+function preference(key, options) {
+  let saved;
+  try { saved = localStorage.getItem("elvora-"+key); } catch {}
+  return [url.searchParams.get(key === "language" ? "lang" : key), saved].find(v => options.includes(v)) || "";
 }
-
-export let language = initialLanguage();
-export const t = italian => language === "en" && Object.hasOwn(english, italian) ? english[italian] : italian;
+let chosenLanguage = preference("language",Object.keys(languages));
+let chosenCurrency = preference("currency",currencies);
+export let language = chosenLanguage || autoLanguage;
+let currency = chosenCurrency || autoCurrency;
+let rates = {}, pending = false;
+function price(original, amount) {
+  const rate = rates[currency.toLowerCase()];
+  if (currency === "EUR" || !Number.isFinite(rate) || rate <= 0) return original;
+  return new Intl.NumberFormat(language,{style:"currency",currency,maximumFractionDigits:0,minimumFractionDigits:0}).format(Math.max(1,Math.round(Number(amount)*rate)));
+}
+export function t(italian) {
+  const dictionary = {en:english,es,fr}[language];
+  const value = dictionary && Object.hasOwn(dictionary, italian) ? dictionary[italian] : italian;
+  return typeof value === "string" ? value.replace(/€(\d+)/g,price) : value;
+}
 
 const translations = new WeakMap();
 function bind(element, key, update) {
@@ -312,20 +851,7 @@ function updateLanguage() {
   for (const element of document.querySelectorAll("[data-localized]")) {
     for (const update of translations.get(element)?.values() ?? []) update();
   }
-  for (const button of document.querySelectorAll("[data-language]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.language === language));
-  }
-}
-
-function setLanguage(next) {
-  if (!validLanguage(next) || next === language) return;
-  language = next;
-  try { localStorage.setItem(preference, next); } catch { /* Storage can be blocked. */ }
-  const url = new URL(location.href);
-  url.searchParams.set("lang", next);
-  try { history.replaceState(history.state, "", url); } catch { /* Some local previews disallow URL changes. */ }
-  updateLanguage();
-  document.dispatchEvent(new Event("elvora-language-change"));
+  renderControls();
 }
 
 // Register only the original page copy. Dynamic UI binds its own labels so visitor content stays intact.
@@ -351,7 +877,82 @@ for (const attribute of ["aria-label", "placeholder", "content"]) {
     if (Object.hasOwn(english, italian)) bindAttribute(element, attribute, italian);
   }
 }
-updateLanguage();
-for (const button of document.querySelectorAll("[data-language]")) {
-  button.addEventListener("click", () => setLanguage(button.dataset.language));
+const labels = {
+  it:["Lingua","Valuta","Automatico","Cambio indicativo. Preventivo in euro.","Cambio non disponibile. Prezzi in euro.","Caricamento cambio…"],
+  en:["Language","Currency","Automatic","Estimated conversion. Quotes in euros.","Rate unavailable. Prices in euros.","Loading exchange rate…"],
+  es:["Idioma","Moneda","Automático","Cambio orientativo. Presupuesto en euros.","Cambio no disponible. Precios en euros.","Cargando cambio…"],
+  fr:["Langue","Devise","Automatique","Conversion indicative. Devis en euros.","Taux indisponible. Prix en euros.","Chargement du taux…"]
+};
+const controls = [...document.querySelectorAll(".language-switch")].map(group => {
+  const lang = document.createElement("select"), money = document.createElement("select");
+  group.append(lang,money);
+  lang.onchange = () => change("language",lang.value);
+  money.onchange = () => change("currency",money.value);
+  return {group,lang,money};
+});
+function change(key,value) {
+  try {
+    if (value) localStorage.setItem("elvora-"+key,value);
+    else localStorage.removeItem("elvora-"+key);
+  } catch {}
+  const current = new URL(location.href);
+  const param = key === "language" ? "lang" : key;
+  if (value) current.searchParams.set(param,value);
+  else current.searchParams.delete(param);
+  try { history.replaceState(history.state,"",current); } catch {}
+  if (key === "language") chosenLanguage = value;
+  else chosenCurrency = value;
+  language = chosenLanguage || autoLanguage;
+  currency = chosenCurrency || autoCurrency;
+  refresh();
 }
+function renderControls() {
+  const copy = labels[language];
+  const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(language,{type:"currency"}) : null;
+  for (const {group,lang,money} of controls) {
+    group.setAttribute("aria-label",copy.slice(0,2).join(" / "));
+    for (const [select,label,choices,selected,active] of [
+      [lang,copy[0],Object.keys(languages),chosenLanguage,language],
+      [money,copy[1],currencies,chosenCurrency,currency]
+    ]) {
+      select.setAttribute("aria-label",label+" · "+active.toUpperCase());
+      select.title = label;
+      select.replaceChildren(...["",...choices].map(code => {
+        const name = !code ? copy[2]+" ("+(select===lang?autoLanguage:autoCurrency).toUpperCase()+")" :
+          select===lang ? languages[code] : code+" · "+(names?.of(code) || code);
+        const option = new Option(name,code,false,selected===code);
+        return option;
+      }));
+
+      select.parentElement.dataset[select===lang?"lang":"money"] = active.toUpperCase();
+    }
+  }
+  const note = document.querySelector("#rate-note");
+  note.hidden = currency === "EUR";
+  note.textContent = note.hidden ? "" : copy[pending ? 5 : price("€199","199")==="€199" ? 4 : 3];
+}
+for (const el of document.querySelectorAll(".price")) {
+  const node = el.lastChild;
+  const source = node.data;
+  bind(el,node,()=>{ node.data = t(source); });
+}
+function refresh() {
+  if (currency !== "EUR" && !pending && !Object.keys(rates).length) loadRates();
+  updateLanguage();
+  document.dispatchEvent(new Event("elvora-language-change"));
+}
+async function loadRates() {
+  pending = true;
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),8000);
+  try {
+    const response = await fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json",
+      {signal:controller.signal,referrerPolicy:"no-referrer"});
+    if (response.ok) {
+      const data = await response.json();
+      if (data.eur?.eur === 1) rates = data.eur;
+    }
+  } catch { /* Keep the original EUR amounts offline. */ }
+  finally { clearTimeout(timer); pending = false; updateLanguage(); }
+}
+refresh();

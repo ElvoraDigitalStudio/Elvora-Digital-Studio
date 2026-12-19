@@ -94,9 +94,9 @@ textarea{resize:vertical}
 .footer-end{border-top:1px solid var(--line);padding-block:18px 24px;color:var(--muted)}
 .topbar-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .language-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid rgba(180,154,245,.25);border-radius:999px;background:#17141f;pointer-events:auto}
-.language-switch button{min-width:40px;min-height:36px;padding:0 6px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font-size:.875rem;font-weight:650;line-height:1}
-.language-switch button:hover{color:var(--white);background:rgba(180,154,245,.12)}
-.language-switch button[aria-pressed=true]{color:var(--white);background:#392958;border-color:#8054e9}
+
+
+
 .language-switch :focus-visible{outline-offset:2px}
 @media(max-width:1020px){
   .menu{display:block;color:var(--white);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--graphite)}
@@ -115,7 +115,7 @@ textarea{resize:vertical}
   .topbar .brand{width:auto}
   .topbar .brand img{width:77px}
   .topbar .brand-jelly{width:24px}
-  .topbar .language-switch button{min-width:34px}
+
   .footer-main{grid-template-columns:1fr}
 }
 @media(max-width:1000px){.topbar-inner,.hero-frame,.section,.footer>div{width:calc(100% - 64px)}.hero-art{left:29%;right:-10%}}
@@ -630,3 +630,14 @@ textarea{resize:vertical}
 .is-reel .reel-orbit-accent{top:53%;width:clamp(42px,7vw,130px);height:clamp(42px,7vw,130px)}
 .is-reel .reel-bottom{margin-top:4px}
 @media(max-width:700px){.is-reel .reel-sticky{height:76svh;min-height:390px;padding-top:25px}.is-reel .reel-frames{min-height:240px;perspective:750px}.is-reel .reel-frame{width:clamp(102px,33vw,200px);top:51%}.is-reel .reel-orbit-accent{top:51%;width:clamp(32px,10vw,68px);height:clamp(32px,10vw,68px)}}
+.language-switch{display:inline-grid;grid-template-columns:39px 48px;grid-template-rows:36px;font:600 12px/1 system-ui;color:var(--white)}
+.language-switch::before,.language-switch::after{grid-row:1;text-align:center;pointer-events:none}
+.language-switch::before{content:attr(data-lang);grid-column:1;background:#392958;border-radius:20px;padding:11px 0}
+.language-switch::after{content:attr(data-money);grid-column:2}
+.language-switch select{grid-row:1;grid-column:1;width:100%;height:100%;opacity:0;cursor:pointer}
+.language-switch select+select{grid-column:2}
+.language-switch:focus-within,.language-switch:hover{outline:2px solid var(--lilac)}
+#rate-note{color:var(--muted);font-size:.8rem}
+#prezzi .prices .choice{container-type:inline-size;min-width:0}
+#prezzi .prices .price{white-space:normal;overflow-wrap:anywhere;font-size:clamp(.8rem,16cqi,1.93rem)}
+@media(max-width:380px){.topbar-controls{gap:3px}.topbar .brand img{width:60px}.topbar .brand-jelly{display:none}}

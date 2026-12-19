@@ -61,7 +61,7 @@ export async function answerAssistant(env, visitor, body, now, provider = fetch)
     .bind(visitor, windowStart).run();
   if (!limit.meta.changes) return failed("Hai inviato diverse domande. Riprova tra qualche minuto o scrivi al team.", 429);
 
-  const responseLanguage = body.language === "en" ? "inglese" : body.language === "it" ? "italiano" : null;
+  const responseLanguage = body.language === "es" ? "spagnolo" : body.language === "fr" ? "francese" : body.language === "en" ? "inglese" : body.language === "it" ? "italiano" : null;
   const instructions = responseLanguage
     ? knowledge + "\nPer questa risposta usa " + responseLanguage + ", la lingua selezionata sul sito."
     : knowledge;
