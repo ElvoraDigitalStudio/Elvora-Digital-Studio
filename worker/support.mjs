@@ -88,7 +88,7 @@ async function openThread(db, user, body, now) {
   if (recent.count >= 5) return error("Hai aperto diverse chat di recente. Riprova tra poco.", 429);
 
   const id = body.key;
-  const subject = message.split(/\s+/).join(" ").slice(0, 85);
+  const subject = ((user.guest ? user.name + " · " : "") + message).split(/\s+/).join(" ").slice(0, 85);
   await db.batch([
     db.prepare(`INSERT OR IGNORE INTO support_threads (id, visitor_id, visitor_email, subject, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?)`).bind(id, user.id, user.email, subject, now, now),
@@ -226,12 +226,76 @@ async function contactInbox(db, url) {
   return json({ contacts: results.slice(0, pageSize), moreContacts: results.length > pageSize, pageSize });
 }
 
-export async function supportRequest(request, env, adminPage) {
+async function digest(value) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+}
+
+export async function guestRequest(request, env) {
   const url = new URL(request.url);
-  const user = identity(request);
+  const origin = request.headers.get("Origin");
+  if (origin !== githubPagesOrigin && origin !== url.origin && (origin || request.method !== "GET")) {
+    return error("Richiesta non autorizzata.", 403);
+  }
+  const headers = new Headers({ Vary: "Origin", "Cache-Control": "no-store" });
+  if (origin === githubPagesOrigin) headers.set("Access-Control-Allow-Origin", origin);
+  if (request.method === "OPTIONS") {
+    headers.set("Access-Control-Allow-Methods", "GET, POST");
+    headers.set("Access-Control-Allow-Headers", "Content-Type, X-Elvora-Guest");
+    return new Response(null, {status:204, headers});
+  }
+  let response;
+  try {
+    response = await guestRoute(request, env, url);
+  } catch {
+    response = error("Servizio temporaneamente non disponibile. Riprova tra poco.", 503);
+  }
+  for (const [key,value] of headers) response.headers.set(key,value);
+  return response;
+}
+
+async function guestRoute(request, env, url) {
+  const db = env.DB;
+  const now = Date.now();
+  if (url.pathname === "/api/ospiti/sessione" && request.method === "POST") {
+    const body = await payload(request, 1500);
+    const name = text(body?.name, 40);
+    const email = text(body?.email, 254).toLowerCase();
+    if (!name || /[\x00-\x1f]/.test(name) || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
+      return error("Controlla i dati del modulo e riprova.",400);
+    }
+    const token = crypto.randomUUID() + crypto.randomUUID();
+    const source = await digest(Math.floor(now / 86400000) + ":" + (request.headers.get("CF-Connecting-IP") || "unknown"));
+    const expires = now + 30 * 86400000;
+    await db.prepare("DELETE FROM guest_sessions WHERE expires_at <= ?").bind(now).run();
+    const result = await db.prepare(`INSERT INTO guest_sessions
+      (token_hash,visitor_id,name,email,source_hash,created_at,expires_at)
+      SELECT ?,?,?,?,?,?,? WHERE 20 > (SELECT COUNT(*) FROM guest_sessions WHERE source_hash=? AND created_at>=?)`)
+      .bind(await digest(token), "guest:"+crypto.randomUUID(), name, email, source, now, expires, source, now-3600000).run();
+    if (!result.meta.changes) return error("Troppe richieste. Riprova più tardi.",429);
+    return json({token,expires},201);
+  }
+  const token = request.headers.get("X-Elvora-Guest");
+  if (!token || token.length !== 72) return error(authRequired,401);
+  const hash = await digest(token);
+  const guest = await db.prepare("SELECT visitor_id AS id,name,email FROM guest_sessions WHERE token_hash=? AND expires_at>?")
+    .bind(hash, now).first();
+  if (!guest) return error(authRequired,401);
+  if (url.pathname === "/api/ospiti/esci" && request.method === "POST") {
+    await db.prepare("UPDATE guest_sessions SET expires_at=?, token_hash=? WHERE token_hash=?")
+      .bind(now+3600000,crypto.randomUUID(),hash).run();
+    return json({ok:true});
+  }
+  if (!/^\/api\/ospiti(?:\/(?:chat|prenotazioni)(?:\/[a-f0-9-]+)?)?$/.test(url.pathname)) return error(notFound,404);
+  return supportRequest(request,env,null,{...guest,guest:true});
+}
+
+export async function supportRequest(request, env, adminPage, guest = null) {
+  const url = new URL(request.url);
+  const user = guest || identity(request);
   const staffPage = ["/gestione", "/gestione/"].includes(url.pathname);
   const staffApi = url.pathname === "/api/gestione" || url.pathname.startsWith("/api/gestione/");
-  const staff = isStaff(user, env);
+  const staff = !guest && isStaff(user, env);
   if (staffPage) {
     if (!user.id) return Response.redirect(new URL("/signin-with-chatgpt?return_to=%2Fgestione", url), 302);
     if (!staff) return new Response("Area riservata ai gestori di ELVORA.", { status: 403, headers: { "Cache-Control": "no-store" } });
@@ -246,13 +310,13 @@ export async function supportRequest(request, env, adminPage) {
   let body;
   if (request.method === "POST") {
     const origin = request.headers.get("origin");
-    if (origin !== url.origin && !(publicContact && origin === githubPagesOrigin)) {
+    if (origin !== url.origin && !((publicContact || guest) && origin === githubPagesOrigin)) {
       return error("Richiesta non autorizzata.", 403);
     }
     body = await payload(request, publicContact ? 22000 : undefined);
     if (!body || typeof body !== "object" || Array.isArray(body)) return error("Richiesta non valida.", 400);
   }
-  const route = url.pathname.replace(/^\/api\/(?:supporto|gestione|contatti)/, "");
+  const route = url.pathname.replace(/^\/api\/(?:supporto|gestione|contatti|ospiti)/, "");
   const [, collection, id, extra] = route.split("/");
   if (extra || (id && !uuid.test(id))) return error(notFound, 404);
   const now = Date.now();

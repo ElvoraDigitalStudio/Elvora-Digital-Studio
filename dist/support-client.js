@@ -1,5 +1,5 @@
 import { appendLabel, bindAttribute, bindText, language, t } from "./language.js";
-import { action, api, bookingStatus, element, formatSlot, formatStamp, messageNode, retryKey, romeToday, watchSupport, withButton } from "./support-shared.js";
+import { action, api as request, bookingStatus, element, formatSlot, formatStamp, messageNode, retryKey, romeToday, watchSupport, withButton } from "./support-shared.js";
 
 function uiElement(tag, label, className) {
   const node = element(tag, "", className);
@@ -40,9 +40,29 @@ const supportParams = new URLSearchParams(location.search);
 const requestedTime = supportParams.get("orario");
 const nav = [...widget.querySelectorAll("[data-support-view]")];
 const clientKey = retryKey();
-const apiRoot = "/api/supporto";
 const onPages = location.origin === "https://elvoradigitalstudio.github.io";
 const supportSite = "https://elvora-digital-studio.flaviapia2003.chatgpt.site";
+const guestMode = onPages || ["localhost","127.0.0.1"].includes(location.hostname);
+const apiRoot = (onPages ? supportSite : "") + (guestMode ? "/api/ospiti" : "/api/supporto");
+const storageKey = "elvora:guest:v1";
+function readGuest() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved?.expires > Date.now() && saved.token?.length === 72) return saved;
+  } catch {}
+  return null;
+}
+let guest = readGuest();
+function saveGuest(value) {
+  guest = value;
+  try {
+    if (value) localStorage.setItem(storageKey,JSON.stringify(value));
+    else localStorage.removeItem(storageKey);
+  } catch { /* The current tab still works without persistent storage. */ }
+}
+function api(path, body) {
+  return request(path,body,guestMode ? guest?.token : undefined);
+}
 const online = location.protocol === "https:" || location.protocol === "http:";
 let view = "bot";
 let bookingTime = bookingTimes.includes(requestedTime) ? requestedTime : "";
@@ -118,6 +138,11 @@ function supportPath(next) {
 }
 
 function signIn() {
+  if (guestMode) {
+    saveGuest(null);
+    openAccount(view === "thread" ? "inbox" : view);
+    return;
+  }
   const link = uiElement("a", "Accedi con ChatGPT", "support-link");
   link.href = "/signin-with-chatgpt?return_to=" + encodeURIComponent(supportPath(view));
   link.target = "_top";
@@ -194,7 +219,7 @@ async function ask(question) {
   syncAssistantButtons();
   const pending = botMessage("Sto elaborando la risposta…", false, undefined, true);
   try {
-    if (onPages) {
+    if (guestMode) {
       pending.remove();
       botMessage("Per altre domande puoi scrivere al team tramite il modulo Contattaci o accedere alla chat privata.", false, "human", true);
       return;
@@ -229,29 +254,87 @@ function pagination(offset, canContinue, render, limit) {
   return controls;
 }
 
-async function openAccount(next, offset = 0) {
-  if (onPages) {
-    location.assign(supportSite + supportPath(next));
-    return;
+const guestCopy = {
+  it:["Nome o username","Le risposte appariranno in «Le mie chat» su questo browser per 30 giorni. Se esci o cancelli i dati perderai l’accesso.","Esci da questo dispositivo","Uscendo perderai l’accesso a queste chat e prenotazioni. Continuare?"],
+  en:["Name or username","Replies appear in My chats in this browser for 30 days. Signing out or clearing data removes access.","Sign out on this device","You’ll lose access to these chats and bookings. Continue?"],
+  es:["Nombre o usuario","Las respuestas aparecerán en Mis chats en este navegador durante 30 días. Si sales o borras los datos perderás el acceso.","Salir en este dispositivo","Perderás el acceso a los chats y reservas. ¿Continuar?"],
+  fr:["Nom ou pseudo","Réponses dans Mes discussions sur ce navigateur pendant 30 jours. Déconnexion ou suppression des données entraîne la perte d’accès.","Déconnexion sur cet appareil","Vous perdrez l’accès à ces discussions et réservations. Continuer ?"]
+};
+function guestForm(next, generationId) {
+  const form = element("form","","support-book");
+  const fields = [];
+  for (const [type,label,limit] of [["text",()=>guestCopy[language][0],40],["email","Email",254]]) {
+    const wrapper = uiElement("label",label);
+    const field = element("input");
+    field.type = type;
+    field.required = true;
+    field.maxLength = limit;
+    field.autocomplete = type === "email" ? "email" : "nickname";
+    wrapper.append(field);
+    form.append(wrapper);
+    fields.push(field);
   }
+  const start = uiElement("button","Continua","support-link");
+  start.type = "submit";
+  form.append(uiElement("small",()=>guestCopy[language][1]),start);
+  account.replaceChildren(uiElement("h3",next === "booking" ? "Prenotazioni" : next === "inbox" ? "Le mie chat" : "Parla con il team"),form);
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    withButton(start,async()=>{
+      const session = await request(apiRoot+"/sessione",{name:fields[0].value.trim(),email:fields[1].value.trim()});
+      if (generationId !== generation) return;
+      if (session.token?.length !== 72 || !(session.expires > Date.now())) throw new Error("Servizio temporaneamente non disponibile.");
+      saveGuest({token:session.token,expires:session.expires});
+      await openAccount(next === "inbox" ? "handoff" : next);
+    },failure=>{
+      if (generationId !== generation) return;
+      showStatus(failure.message);
+      if (!form.querySelector('[type=button]')) form.append(uiAction("Apri il modulo Contattaci",()=>jumpTo("contatti"),"support-link"));
+    });
+  });
+}
+function clearGuestView() {
+  history.length = 0;
+  lastQuestion = "";
+  log.replaceChildren();
+  changeView("bot");
+}
+function guestExit() {
+  const exit = uiAction(()=>guestCopy[language][2],()=>{
+    if (!confirm(guestCopy[language][3])) return;
+    const old = guest;
+    saveGuest(null);
+    clearGuestView();
+    if (old) request(apiRoot+"/esci",{},old.token).catch(()=>{});
+  },"support-link");
+  account.append(exit);
+}
+window.addEventListener("storage",event=>{
+  if (!guestMode || (event.key !== storageKey && event.key !== null)) return;
+  guest = readGuest();
+  clearGuestView();
+});
+async function openAccount(next, offset = 0) {
   const token = changeView(next);
   if (!online) {
     account.append(uiElement("p", "Chat private e prenotazioni sono disponibili sul sito online."));
     return;
   }
+  if (guestMode && (!guest || guest.expires <= Date.now())) return guestForm(next,token);
   account.append(uiElement("p", "Caricamento…"));
   try {
     const path = `${apiRoot}?${next === "booking" ? "bookings" : "threads"}=${offset}`;
     const data = await api(path);
     if (token !== generation) return;
     account.replaceChildren();
+    if (guestMode) guestExit();
     if (next === "handoff") {
       const active = data.threads.find(item => item.status === "open");
       if (active) {
         await openThread(active.id, "Hai già una chat aperta con il team.");
         return;
       }
-      account.append(uiElement("h3", "Apri una chat privata"), element("p",
+      account.append(uiElement("h3", "Apri una chat privata"), uiElement("p",
         "Descrivi il problema al team. Solo tu e i gestori autorizzati potete leggere la conversazione. Le risposte del team compariranno in questa chat."));
       composer.hidden = false;
       bindAttribute(input, "placeholder", "Descrivi il problema…");

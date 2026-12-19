@@ -1,9 +1,12 @@
-import { githubPagesOrigin, supportRequest } from "./support.mjs";
+import { githubPagesOrigin, supportRequest, guestRequest } from "./support.mjs";
 import { assets, adminPage } from "./site-content.mjs";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/ospiti" || url.pathname.startsWith("/api/ospiti/")) {
+      return guestRequest(request, env);
+    }
     if (url.pathname === "/api/contatti") {
       const fromGitHubPages = request.headers.get("Origin") === githubPagesOrigin;
       const headers = new Headers({ Vary: "Origin", "Cache-Control": "no-store" });

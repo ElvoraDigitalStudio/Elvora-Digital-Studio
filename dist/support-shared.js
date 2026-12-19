@@ -12,13 +12,14 @@ export function action(label, run, className) {
   return button;
 }
 
-export async function api(path, body) {
+export async function api(path, body, guestToken) {
   const signal = AbortSignal.timeout(14000);
-  const response = await fetch(path, body === undefined ? { cache: "no-store", signal } : {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal
+  const headers = new Headers();
+  if (guestToken) headers.set("X-Elvora-Guest", guestToken);
+  if (body !== undefined) headers.set("Content-Type","application/json");
+  const response = await fetch(path, {
+    method: body === undefined ? "GET" : "POST", cache:"no-store", signal, headers,
+    body: JSON.stringify(body), redirect:"error"
   }).catch(failure => {
     if (failure.name === "TimeoutError") throw new Error("La risposta sta tardando. Riprova tra poco.");
     throw new Error("Connessione interrotta. Riprova tra poco.");
