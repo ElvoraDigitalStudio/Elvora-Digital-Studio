@@ -6,7 +6,7 @@ const smooth = THREE.MathUtils.smoothstep;
 const clamp = THREE.MathUtils.clamp;
 
 export function studioRenderer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setClearColor(0x08080b, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   return renderer;
@@ -14,13 +14,13 @@ export function studioRenderer(canvas) {
 
 // Render only when visible, and only while moving/interacting. No perpetual rAF loop.
 export function renderWhileVisible(container, renderer, camera, update, {
-  maxPixels = 520000, minimumVisibility = 0, onSuspend = () => {},
-  idleFps = 0, activeFps = 18, settleMs = 1100
+  maxPixels = 3000000, minimumVisibility = 0, onSuspend = () => {},
+  idleFps = 0, activeFps = 60, settleMs = 1000
 } = {}) {
   let visible = false, animation = 0, timer = 0, suspendTimer = 0;
   let previous = 0, released = false, until = 0;
   const lowMemory = (navigator.deviceMemory || 8) <= 4;
-  const fps = lowMemory ? Math.min(activeFps,12) : activeFps;
+  const fps = lowMemory ? Math.min(activeFps,30) : activeFps;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   function cancel() {
     clearTimeout(timer); timer = 0;
@@ -32,8 +32,9 @@ export function renderWhileVisible(container, renderer, camera, update, {
     const now = performance.now();
     const rate = now <= until ? fps : reduce.matches ? 0 : idleFps;
     if (!rate) { previous = 0; return; }
-    const delay = previous ? Math.max(0,1000/rate-(now-previous)) : 0;
-    timer = setTimeout(() => {
+    const delay = previous ? Math.max(0,1000/rate-(now-previous)-8) : 0;
+    if (delay <= 0) animation=requestAnimationFrame(tick);
+    else timer = setTimeout(() => {
       timer = 0;
       if (visible && !document.hidden) animation=requestAnimationFrame(tick);
     },delay);
@@ -41,7 +42,10 @@ export function renderWhileVisible(container, renderer, camera, update, {
   function tick(now) {
     animation = 0;
     if (!visible || document.hidden) { previous=0; return; }
-    const delta = previous ? Math.min((now-previous)/1000,.22) : 1/Math.max(1,fps);
+    const rate = now <= until ? fps : reduce.matches ? 0 : idleFps;
+    if (!rate) { previous=0; return; }
+    if (previous && now-previous < 1000/rate-2) { queue(); return; }
+    const delta = previous ? Math.min((now-previous)/1000,.15) : 1/Math.max(1,fps);
     previous=now;
     update(now/1000,delta);
     queue();
@@ -49,7 +53,7 @@ export function renderWhileVisible(container, renderer, camera, update, {
   function resize() {
     const {clientWidth:width,clientHeight:height}=container;
     if (!width || !height || !visible || document.hidden) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,lowMemory ? .75 : 1,Math.sqrt(maxPixels/(width*height))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio,lowMemory ? 1 : width < 600 ? 1.45 : 1.8,Math.max(1,Math.sqrt(maxPixels/(width*height)))));
     renderer.setSize(width,height,false);
     camera.aspect=width/height;
     camera.updateProjectionMatrix();

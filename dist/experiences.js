@@ -1,6 +1,6 @@
-import { bindText, t } from "./language.js?v=cpu-144a64b";
+import { bindText, t } from "./language.js?v=quality-e8391c0";
 import * as THREE from "./assets/three.module.min.js";
-import { studioEnvironment, studioRenderer } from "./scenes.js?v=cpu-144a64b";
+import { studioEnvironment, studioRenderer } from "./scenes.js?v=quality-e8391c0";
 
 const { sin, cos, PI } = Math;
 const { clamp, lerp } = THREE.MathUtils;
@@ -1270,8 +1270,9 @@ export function mountExperiences(reducedMotion, projectForm) {
 
   function queueDraw() {
     if (frame || frameTimer || !visibility.size || unavailable || document.hidden) return;
-    const delay=lastFrame ? Math.max(0,55-(performance.now()-lastFrame)) : 0;
-    frameTimer=setTimeout(()=>{
+    const delay=lastFrame ? Math.max(0,16.67-(performance.now()-lastFrame)-8) : 0;
+    if (delay<=0) frame=requestAnimationFrame(draw);
+    else frameTimer=setTimeout(()=>{
       frameTimer=0;
       if (visibility.size && !unavailable && !document.hidden) frame=requestAnimationFrame(draw);
     },delay);
@@ -1414,8 +1415,8 @@ export function mountExperiences(reducedMotion, projectForm) {
   }
 
   function renderPreview(preview, clientWidth, clientHeight, delta, still, snapshot = false) {
-    const density = Math.min(devicePixelRatio, snapshot ? 0.7 : 0.9,
-      Math.sqrt((snapshot ? 150_000 : 430_000) / (clientWidth * clientHeight)));
+    const density = Math.min(devicePixelRatio, snapshot ? 1 : 1.4,
+      Math.max(1,Math.sqrt((snapshot ? 480_000 : 1_600_000) / (clientWidth * clientHeight))));
     const width = Math.max(1, Math.round(clientWidth * density));
     const height = Math.max(1, Math.round(clientHeight * density));
     const { domElement } = renderer;

@@ -1,5 +1,5 @@
 import * as THREE from "./assets/three.module.min.js";
-import { studioRenderer, renderWhileVisible } from "./scenes.js?v=cpu-144a64b";
+import { studioRenderer, renderWhileVisible } from "./scenes.js?v=quality-e8391c0";
 
 const { sin, cos, exp, PI, hypot } = Math;
 const { lerp, smoothstep, clamp } = THREE.MathUtils;
@@ -378,7 +378,7 @@ function underwater(texture) {
 
 export function createOcean(container, canvas, reducedMotion) {
   const renderer = studioRenderer(canvas);
-  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, samples: 0 });
+  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, samples: 2 });
   const anatomy = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true });
   const frameSize = new THREE.Vector2(1, 1);
   const world = new THREE.Scene();
@@ -627,7 +627,7 @@ export function createOcean(container, canvas, reducedMotion) {
     renderer.setRenderTarget(null);
     renderer.render(surface.scene, surface.camera);
     container.classList.add("ready");
-  }, { maxPixels: 440000, minimumVisibility: 0.24, idleFps: 5, activeFps: 15, settleMs: 1200, onSuspend() { target.setSize(1,1); anatomy.setSize(1,1); } });
+  }, { maxPixels: 2400000, minimumVisibility: 0.24, idleFps: 24, activeFps: 60, settleMs: 1200, onSuspend() { target.setSize(1,1); anatomy.setSize(1,1); } });
 
   whenReady.then(()=>wake(1600),()=>{});
   return { whenReady, setProgress(value) { if (Math.abs(value-goal) > .0001) { goal = value; wake(); } }, swim };

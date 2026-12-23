@@ -1,8 +1,8 @@
-import { bindText } from "./language.js?v=cpu-144a64b";
+import { bindText } from "./language.js?v=quality-e8391c0";
 import { api, retryKey, withButton } from "./support-shared.js";
-import { createLaptop } from "./scenes.js?v=cpu-144a64b";
+import { createLaptop } from "./scenes.js?v=quality-e8391c0";
 
-import { mountExperiences } from "./experiences.js?v=cpu-144a64b";
+import { mountExperiences } from "./experiences.js?v=quality-e8391c0";
 
 const topbar = document.querySelector("#topbar");
 const hero = document.querySelector(".hero-scroll");
@@ -85,7 +85,7 @@ const oceanObserver = new IntersectionObserver(async ([entry]) => {
   if (!entry.isIntersecting) return;
   oceanObserver.disconnect();
   try {
-    const { createOcean } = await import("./ocean.js?v=cpu-144a64b");
+    const { createOcean } = await import("./ocean.js?v=quality-e8391c0");
     ocean = createOcean(oceanStage, document.querySelector("#ocean"), reducedMotion);
     ocean.whenReady.catch(error => {
       bindText(oceanStatus, "Anteprima statica. La scena 3D non è disponibile.");
@@ -312,7 +312,8 @@ projectForm.addEventListener("submit", event => {
   let phase=step/2,angle=phase,active=-1,paused=false,keyboardFocus=false,visible=false,previous=0,raf=0,frameTimer=0,drag=null,suppressClickUntil=0;
   function render(now){
     raf=0;
-    const dt=previous?Math.min((now-previous)/1000,.16):0;previous=now;
+    if(previous&&!drag&&now-previous<31){queue();return;}
+    const dt=previous?Math.min((now-previous)/1000,.1):0;previous=now;
     if(!paused&&!drag&&!keyboardFocus)phase+=dt*.115;
     angle+=(phase-angle)*Math.min(1,dt*(drag?18:10)+.025);
     const w=stage.clientWidth,h=stage.clientHeight,mobile=w<700;
@@ -337,7 +338,7 @@ projectForm.addEventListener("submit", event => {
     if(visible&&!document.hidden&&((!paused&&!keyboardFocus)||drag||Math.abs(phase-angle)>.002))queue();
     else previous=0;
   }
-  function queue(){if(!raf&&!frameTimer&&!document.hidden)frameTimer=setTimeout(()=>{frameTimer=0;raf=requestAnimationFrame(render)},drag?45:85)}
+  function queue(){if(!raf&&!frameTimer&&!document.hidden){if(drag)raf=requestAnimationFrame(render);else frameTimer=setTimeout(()=>{frameTimer=0;raf=requestAnimationFrame(render)},15)}}
   function schedule(){if(!raf&&!frameTimer){previous=0;queue()}}
   pause.addEventListener("click",()=>{paused=!paused;pause.textContent=paused?"Riproduci":"Pausa";pause.setAttribute("aria-label",paused?"Riprendi la rotazione":"Metti in pausa il carosello");schedule()});
   stage.addEventListener("dragstart",e=>e.preventDefault());

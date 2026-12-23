@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const root = new URL("./dist/", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
-const standalone = text => text.replace(/\?v=cpu-144a64b/g,"");
+const standalone = text => text.replace(/\?v=quality-e8391c0/g,"");
 const [html, css, app, scenes, ocean, experiences, three, core] = await Promise.all([
   read("index.html"), read("style.css"), read("main.js"), read("scenes.js"), read("ocean.js"), read("experiences.js"),
   read("assets/three.module.min.js"), read("assets/three.core.min.js")

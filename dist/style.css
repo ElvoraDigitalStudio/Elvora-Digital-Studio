@@ -651,8 +651,3 @@ textarea{resize:vertical}
 .translation-notice:not([hidden]){display:flex;align-items:center;gap:12px}
 .translation-notice button:not([hidden]){border:1px solid #b49af5;color:white;background:#392958;padding:8px 12px;border-radius:10px;cursor:pointer}
 
-/* Avoid costly continuous repaints in fixed overlays. */
-.topbar.scrolled .topbar-inner{backdrop-filter:blur(8px) saturate(108%)}
-.scene-section .choice,.scene-section .experience-stage .explode-view{backdrop-filter:blur(6px)}
-.brand-jelly::before,.brand-jelly i{animation:none}
-.is-reel .reel-frame,.is-reel .reel-orbit-accent{will-change:auto}
