@@ -1397,8 +1397,8 @@ export function mountExperiences(reducedMotion, projectForm) {
   }
 
   function renderPreview(preview, clientWidth, clientHeight, delta, still, snapshot = false) {
-    const density = Math.min(devicePixelRatio, snapshot ? 1 : 1.4,
-      Math.sqrt((snapshot ? 480_000 : 1_100_000) / (clientWidth * clientHeight)));
+    const density = Math.min(devicePixelRatio, snapshot ? 0.85 : 1.15,
+      Math.sqrt((snapshot ? 260_000 : 780_000) / (clientWidth * clientHeight)));
     const width = Math.max(1, Math.round(clientWidth * density));
     const height = Math.max(1, Math.round(clientHeight * density));
     const { domElement } = renderer;

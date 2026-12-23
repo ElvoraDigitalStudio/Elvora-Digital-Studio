@@ -12,14 +12,19 @@ export function studioRenderer(canvas) {
   return renderer;
 }
 
-export function renderWhileVisible(container, renderer, camera, update, { maxPixels = Infinity, minimumVisibility = 0 } = {}) {
+export function renderWhileVisible(container, renderer, camera, update, { maxPixels = 1250000, minimumVisibility = 0, onSuspend = () => {} } = {}) {
   let visible = false;
   let animation = 0;
   let previous = 0;
+  let released = false;
+  let suspendTimer = 0;
+  const lowMemory = (navigator.deviceMemory || 8) <= 4;
+  const minFrameMs = lowMemory ? 32 : 0;
 
   function tick(now) {
     animation = 0;
     if (!visible || document.hidden) return;
+    if (previous && now - previous < minFrameMs) { animation = requestAnimationFrame(tick); return; }
     const delta = previous ? Math.min((now - previous) / 1000, .05) : 1 / 60;
     previous = now;
     update(now / 1000, delta);
@@ -27,6 +32,22 @@ export function renderWhileVisible(container, renderer, camera, update, { maxPix
   }
 
   function start() {
+    if (visible && !document.hidden) {
+      clearTimeout(suspendTimer);
+      if (released) { released = false; resize(); }
+    } else {
+      if (animation) cancelAnimationFrame(animation);
+      animation = 0;
+      clearTimeout(suspendTimer);
+      suspendTimer = setTimeout(()=>{
+        if (visible && !document.hidden) return;
+        released = true;
+        renderer.setPixelRatio(1);
+        renderer.setSize(1,1,false);
+        onSuspend();
+      },1200);
+      return;
+    }
     if (!animation && visible && !document.hidden) {
       previous = 0;
       animation = requestAnimationFrame(tick);
@@ -35,8 +56,8 @@ export function renderWhileVisible(container, renderer, camera, update, { maxPix
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = container;
-    if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, width < 600 ? 1.45 : 1.8, Math.sqrt(maxPixels / (width * height))));
+    if (!width || !height || released) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, lowMemory ? 1 : width < 600 ? 1.15 : 1.35, Math.sqrt(maxPixels / (width * height))));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();

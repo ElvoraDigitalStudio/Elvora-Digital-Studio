@@ -254,16 +254,11 @@ function pagination(offset, canContinue, render, limit) {
   return controls;
 }
 
-const guestCopy = {
-  it:["Nome o username","Le risposte appariranno in «Le mie chat» su questo browser per 30 giorni. Se esci o cancelli i dati perderai l’accesso.","Esci da questo dispositivo","Uscendo perderai l’accesso a queste chat e prenotazioni. Continuare?"],
-  en:["Name or username","Replies appear in My chats in this browser for 30 days. Signing out or clearing data removes access.","Sign out on this device","You’ll lose access to these chats and bookings. Continue?"],
-  es:["Nombre o usuario","Las respuestas aparecerán en Mis chats en este navegador durante 30 días. Si sales o borras los datos perderás el acceso.","Salir en este dispositivo","Perderás el acceso a los chats y reservas. ¿Continuar?"],
-  fr:["Nom ou pseudo","Réponses dans Mes discussions sur ce navigateur pendant 30 jours. Déconnexion ou suppression des données entraîne la perte d’accès.","Déconnexion sur cet appareil","Vous perdrez l’accès à ces discussions et réservations. Continuer ?"]
-};
+const guestLabels = ["Nome o username","Le risposte appariranno in «Le mie chat» su questo browser per 30 giorni. Se esci o cancelli i dati perderai l’accesso.","Esci da questo dispositivo","Uscendo perderai l’accesso a queste chat e prenotazioni. Continuare?"];
 function guestForm(next, generationId) {
   const form = element("form","","support-book");
   const fields = [];
-  for (const [type,label,limit] of [["text",()=>guestCopy[language][0],40],["email","Email",254]]) {
+  for (const [type,label,limit] of [["text",()=>t(guestLabels[0]),40],["email","Email",254]]) {
     const wrapper = uiElement("label",label);
     const field = element("input");
     field.type = type;
@@ -276,7 +271,7 @@ function guestForm(next, generationId) {
   }
   const start = uiElement("button","Continua","support-link");
   start.type = "submit";
-  form.append(uiElement("small",()=>guestCopy[language][1]),start);
+  form.append(uiElement("small",()=>t(guestLabels[1])),start);
   account.replaceChildren(uiElement("h3",next === "booking" ? "Prenotazioni" : next === "inbox" ? "Le mie chat" : "Parla con il team"),form);
   form.addEventListener("submit",event=>{
     event.preventDefault();
@@ -300,8 +295,8 @@ function clearGuestView() {
   changeView("bot");
 }
 function guestExit() {
-  const exit = uiAction(()=>guestCopy[language][2],()=>{
-    if (!confirm(guestCopy[language][3])) return;
+  const exit = uiAction(()=>t(guestLabels[2]),()=>{
+    if (!confirm(t(guestLabels[3]))) return;
     const old = guest;
     saveGuest(null);
     clearGuestView();

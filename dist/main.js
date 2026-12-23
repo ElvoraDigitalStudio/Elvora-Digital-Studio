@@ -1,7 +1,7 @@
 import { bindText } from "./language.js";
 import { api, retryKey, withButton } from "./support-shared.js";
 import { createLaptop } from "./scenes.js";
-import { createOcean } from "./ocean.js";
+
 import { mountExperiences } from "./experiences.js";
 
 const topbar = document.querySelector("#topbar");
@@ -81,10 +81,11 @@ const oceanStatus = document.querySelector("#jelly-status");
 document.querySelector("#ocean").addEventListener("webglcontextlost", () => {
   bindText(oceanStatus, "Ripristino della scena 3D…");
 });
-const oceanObserver = new IntersectionObserver(([entry]) => {
+const oceanObserver = new IntersectionObserver(async ([entry]) => {
   if (!entry.isIntersecting) return;
   oceanObserver.disconnect();
   try {
+    const { createOcean } = await import("./ocean.js");
     ocean = createOcean(oceanStage, document.querySelector("#ocean"), reducedMotion);
     ocean.whenReady.catch(error => {
       bindText(oceanStatus, "Anteprima statica. La scena 3D non è disponibile.");

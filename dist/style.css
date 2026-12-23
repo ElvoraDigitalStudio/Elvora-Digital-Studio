@@ -641,3 +641,12 @@ textarea{resize:vertical}
 #prezzi .prices .choice{container-type:inline-size;min-width:0}
 #prezzi .prices .price{white-space:normal;overflow-wrap:anywhere;font-size:clamp(.8rem,16cqi,1.93rem)}
 @media(max-width:380px){.topbar-controls{gap:3px}.topbar .brand img{width:60px}.topbar .brand-jelly{display:none}}
+
+/* Language and currency are independent; labels appear in both menu controls. */
+.language-switch{grid-template-columns:55px 57px}
+.language-switch::before,.language-switch::after{white-space:pre-line;line-height:1.05;font-size:11px;padding:5px 0}
+.language-switch::before{content:attr(data-lang-label) "\a" attr(data-lang)}
+.language-switch::after{content:attr(data-money-label) "\a" attr(data-money)}
+.translation-notice{position:fixed;z-index:10000;right:16px;bottom:90px;max-width:min(350px,calc(100vw - 32px));padding:12px 15px;border:1px solid rgba(180,154,245,.45);border-radius:16px;background:#17141f;color:#fff;font:14px/1.45 system-ui;box-shadow:0 6px 24px #0005}
+.translation-notice:not([hidden]){display:flex;align-items:center;gap:12px}
+.translation-notice button:not([hidden]){border:1px solid #b49af5;color:white;background:#392958;padding:8px 12px;border-radius:10px;cursor:pointer}

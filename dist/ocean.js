@@ -378,7 +378,7 @@ function underwater(texture) {
 
 export function createOcean(container, canvas, reducedMotion) {
   const renderer = studioRenderer(canvas);
-  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, samples: 2 });
+  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, samples: 0 });
   const anatomy = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true });
   const frameSize = new THREE.Vector2(1, 1);
   const world = new THREE.Scene();
@@ -626,7 +626,7 @@ export function createOcean(container, canvas, reducedMotion) {
     renderer.setRenderTarget(null);
     renderer.render(surface.scene, surface.camera);
     container.classList.add("ready");
-  }, { maxPixels: 2200000, minimumVisibility: 0.24 });
+  }, { maxPixels: 1150000, minimumVisibility: 0.24, onSuspend() { target.setSize(1,1); anatomy.setSize(1,1); } });
 
   return { whenReady, setProgress(value) { goal = value; }, swim };
 }
