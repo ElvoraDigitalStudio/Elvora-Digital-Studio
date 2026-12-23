@@ -8,7 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -188,82 +189,29 @@
             transform: translateY(0);
         }
     
-        html, body { overflow-x: clip; }
-        section { scroll-margin-top: 64px; }
-        #experience { scroll-margin-top: 0; height: 440vh; }
-        #experience > div { height: 100svh; }
-        #hero-video-bg { height: 100svh; }
-        #hero-video { object-fit: cover; }
-        .glass-section { background: #0c0c0c; backdrop-filter: none; }
-        #hero-line-1,#hero-line-2 { font-size: clamp(2rem,4.6vw,5rem); line-height: .96; letter-spacing: -.065em; text-shadow: 0 2px 22px #000; }
-        #hero-line-3 { text-shadow: 0 2px 15px #000; }
-        .hero-controls { position: absolute; bottom: 30px; left: 5%; right: 5%; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
-        .hero-progress { width: min(28vw, 220px); height: 2px; background: #ffffff33; }
-        #hero-progress-bar { height: 2px; background: #d4ff00; width: 0; }
-        .hero-controls a { pointer-events: auto; border-bottom: 1px solid #d4ff00; padding-bottom: 5px; }
-        #interactive-showcase { padding-top: 78px; padding-bottom: 64px; }
-        #showcase-stage { height: clamp(280px, 42vw, 480px); touch-action: pan-y; isolation: isolate; max-width: 100%; }
-        #showcase-title { top: 5%; transform: none; font-size: clamp(2rem, 5vw, 5.5rem); color: #f3f0e90c; line-height: 1; white-space: normal; }
-        #showcase-img { width: 100%; height: 100%; object-fit: contain; cursor: default; mask-image: radial-gradient(ellipse at center, #000 65%, transparent 98%); }
-        #showcase-img.is-entering { animation: shoe-enter .45s cubic-bezier(.2,.8,.2,1) both; }
-        @keyframes shoe-enter { from { opacity: .25; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-        #showcase-stage button { width: 46px; height: 46px; font-size: 25px; }
-        #showcase-stage button:disabled { opacity: .3; cursor: default; }
-        .showcase-thumb[aria-selected="true"] { transform: none; outline: 1px solid #d4ff00; }
-        .showcase-thumb { border-radius: 6px; min-width: 92px; }
-        #showcase-thumbs { padding: 3px 2px 14px; scrollbar-color: #555 transparent; }
-        #showcase-details { min-height: 410px; border-radius: 12px; }
-        #showcase-title-top { font-size: 13px; letter-spacing: .13em; }
-        #showcase-product-name { font: 700 clamp(1.7rem,3vw,2.4rem)/1.04 'Space Grotesk',sans-serif; letter-spacing: -.045em; }
-        #showcase-play { font-size: 11px; border: 1px solid #777; border-radius: 20px; padding: 8px 13px; white-space: nowrap; }
-        #showcase-empty { padding: 50px 0; text-align:center; color: #aaa; }
-        .tech-layout { position: relative; }
-        #tech-svg-overlay { z-index: 20; overflow: visible; }
-        #tech-exploded-img { max-width: 100%; }
-        .tech-card { border-radius: 8px; }
-        #magazine { background: #ede8dd; color: #161616; border: none; }
-        #magazine .text-ng-lime, #magazine .text-ng-titanium { color: #52544b; }
-        #magazine .border-ng-ivory\/20 { border-color: #24242440; }
-        #magazine h2 { font-size: clamp(2.4rem,6.7vw,6.7rem); max-width: 1000px; line-height: .91; letter-spacing: -.065em; }
-        #magazine-chapters { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: clamp(28px,5vw,76px) clamp(18px,4vw,48px); align-items: start; }
-        .editorial-story { grid-column: span 6; min-width: 0; }
-        .editorial-story:nth-child(1) { grid-column: 1 / 8; }
-        .editorial-story:nth-child(2) { grid-column: 8 / 13; margin-top: 100px; }
-        .editorial-story:nth-child(3) { grid-column: 1 / 6; margin-top: 10px; }
-        .editorial-story:nth-child(4) { grid-column: 6 / 13; margin-top: 70px; }
-        .editorial-photo { position: relative; overflow: hidden; background: #201f1d; }
-        .editorial-photo img { width: 100%; height: auto; display: block; }
-        .editorial-kicker { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; font-weight: 600; margin: 15px 0 9px; }
-        .editorial-title { font: 700 clamp(1.9rem,3.8vw,3.8rem)/.98 'Space Grotesk',sans-serif; letter-spacing: -.045em; text-transform: uppercase; margin-bottom: 12px; }
-        .editorial-copy { color: #44443f; line-height: 1.65; font-size: 14px; max-width: 48ch; }
-        .editorial-link { border-top: 1px solid #20202040; margin-top: 20px; padding: 14px 0 0; display: flex; align-items:center; justify-content:space-between; gap: 10px; font-size: 12px; width:100%; text-align:left; font-weight:600; }
-        .editorial-link:hover { color: #586900; }
-        .editorial-link b { font-size: 20px; }
-        #mobile-menu { display: none; }
-        #mobile-menu:not([hidden]) { display:flex; flex-direction:column; gap:18px; padding: 20px; background:#101010; border-top:1px solid #333; font-size:13px; }
-        :focus-visible { outline: 2px solid #d4ff00; outline-offset: 4px; }
-        #magazine :focus-visible { outline-color: #596c00; }
-        @media(max-width: 767px) {
-            #experience { height: 320vh; }
-            #experience > div { align-items: flex-start; padding-top: 110px; }
-            #hero-video { object-fit: contain; }
-            #hero-video-vignette { background: linear-gradient(180deg,#080808 0%,transparent 35%,transparent 70%,#080808 100%); }
-            #hero-line-1,#hero-line-2 { font-size: clamp(2.4rem,9vw,4rem); }
-            .hero-controls { bottom: 42px; letter-spacing: .04em; font-size:10px; }
-            #interactive-showcase { padding-top: 50px; }
-            #showcase-visual { min-height: auto; }
-            #showcase-stage { height: 300px; }
-            #showcase-details { min-height: auto; padding: 20px; }
-            #tech-stage { min-height: 300px; }
-            #tech-exploded-img { max-height: 350px; }
-            #magazine-chapters { display: flex; flex-direction: column; gap: 46px; }
-            #magazine-chapters .editorial-story { width: 100%; margin-top: 0; }
-            #magazine-chapters .editorial-story:nth-child(even) { width: 92%; align-self: flex-end; }
+        /* Magazine: editoriale fotografico, palette originale NO GRAVITY. */
+        #magazine { background: #080808; backdrop-filter: none; -webkit-backdrop-filter:none; color: #F3F0E9; }
+        #magazine-chapters { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(28px,5vw,68px) clamp(18px,4vw,48px); align-items:start; }
+        .editorial-story { min-width:0; grid-column:span 6; }
+        .editorial-story:nth-child(1) { grid-column:1 / 8; }
+        .editorial-story:nth-child(2) { grid-column:8 / 13; margin-top:100px; }
+        .editorial-story:nth-child(3) { grid-column:1 / 6; }
+        .editorial-story:nth-child(4) { grid-column:6 / 13; margin-top:70px; }
+        #magazine-chapters > .editorial-story { margin-bottom:0; }
+        #magazine-chapters > .editorial-story:nth-child(odd) { margin-top:0; }
+        .editorial-photo { position:relative; overflow:hidden; background:#080808; }
+        .editorial-photo img { width:100%; height:auto; display:block; }
+        .editorial-kicker { font-size:10px; letter-spacing:.2em; text-transform:uppercase; font-weight:600; color:#D4FF00; margin:15px 0 9px; }
+        .editorial-title { font:700 clamp(1.7rem,3.8vw,3rem)/1.02 'Space Grotesk',sans-serif; letter-spacing:-.04em; text-transform:uppercase; margin-bottom:12px; }
+        .editorial-copy { color:#A3A3A3; line-height:1.6; font-size:14px; max-width:48ch; }
+        .editorial-link { border-top:1px solid rgba(243,240,233,.16); margin-top:18px; padding:14px 0 0; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; width:100%; text-align:left; font-weight:600; }
+        .editorial-link:hover { color:#D4FF00; }
+        .editorial-link b { font-size:20px; color:#D4FF00; }
+        @media(max-width:767px) {
+            #magazine-chapters { display:flex; flex-direction:column; gap:40px; }
+            #magazine-chapters > .editorial-story { width:100%; margin-top:0!important; }
         }
-        @media(prefers-reduced-motion: reduce) {
-            *,*::before,*::after { animation-duration: .01ms!important; transition-duration: .01ms!important; scroll-behavior:auto!important; }
-            #experience { height: 100svh; }
-        }
+
     </style>
 </head>
 <body class="bg-ng-black text-ng-ivory antialiased selection:bg-ng-lime selection:text-ng-black">
@@ -292,7 +240,6 @@
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <button id="menu-trigger" type="button" class="md:hidden text-lg px-2" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">☰</button>
                 <button type="button" onclick="openStudio()" class="px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] border border-ng-ivory/20 text-ng-ivory hover:border-ng-lime hover:text-ng-lime transition-colors">
                     Studio
                 </button>
@@ -302,9 +249,6 @@
                 </button>
             </div>
         </div>
-        <nav id="mobile-menu" hidden aria-label="Navigazione mobile">
-            <a href="#experience">Presentazione</a><a href="#tech-inside">Tech Inside</a><a href="#interactive-showcase">Shop</a><a href="#magazine">Magazine</a>
-        </nav>
     </header>
 
     <!-- 1. PRESENTAZIONE: Video 500vh + Testi sincronizzati -->
@@ -318,7 +262,6 @@
                 <p id="hero-line-3" class="font-display text-xl sm:text-2xl font-semibold tracking-wide text-ng-ivory opacity-0 transition-opacity duration-300">ENGINEERED FOR PERFORMANCE.</p>
                 <p id="hero-line-4" class="text-xs uppercase tracking-[0.28em] text-ng-titanium opacity-0 transition-opacity duration-300">EVERY DETAIL MATTERS.</p>
             </div>
-            <div class="hero-controls"><span>Scorri per esplorare</span><div class="hero-progress" aria-hidden="true"><div id="hero-progress-bar"></div></div><a href="#interactive-showcase">Shop ↓</a></div>
         </div>
     </section>
 
@@ -332,7 +275,7 @@
                 </div>
             </div>
 
-            <div class="tech-layout grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <!-- Schede a sinistra -->
                 <div class="lg:col-span-4 space-y-4">
                     <button type="button" data-tech-key="laces" class="tech-card w-full text-left p-5 bg-ng-anthracite/85 border border-ng-ivory/15 transition-all">
@@ -376,10 +319,6 @@
     <!-- 2. SHOP COLLECTION: Unica vetrina interattiva -->
     <section id="interactive-showcase" class="min-h-screen py-20 px-4 sm:px-8 border-t border-ng-ivory/10 flex flex-col justify-between">
         <div class="max-w-7xl mx-auto w-full">
-            <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
-                <div><p class="text-xs uppercase tracking-widest text-ng-lime mb-2">NO GRAVITY</p><h2 class="font-display font-bold text-4xl sm:text-6xl tracking-tight uppercase">The collection.</h2></div>
-                <div class="flex items-center gap-3"><span id="showcase-counter" class="text-xs text-ng-titanium" aria-live="polite"></span><button id="showcase-play" type="button" aria-pressed="false">Pausa autoplay</button></div>
-            </div>
             <!-- Filtri & Ricerca -->
             <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-ng-ivory/15">
                 <div class="flex flex-wrap items-center gap-2">
@@ -394,29 +333,27 @@
             </div>
 
             <!-- Griglia Vetrina -->
-            <p id="showcase-empty" hidden>Nessun modello corrisponde alla ricerca.</p>
-            <div id="showcase-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-8">
                 <!-- Colonna Sinistra/Centro: Titolo DIETRO la scarpa + Scarpa -->
-                <div id="showcase-visual" class="lg:col-span-8 relative flex flex-col items-center justify-center min-h-[380px] sm:min-h-[460px]">
+                <div class="lg:col-span-8 relative flex flex-col items-center justify-center min-h-[380px] sm:min-h-[460px]">
                     <div class="w-full flex items-center justify-between gap-4 mb-2 z-10">
                         <span id="showcase-code" class="text-xs uppercase tracking-[0.28em] text-ng-lime">NG-01</span>
-                        <span id="showcase-title-top" class="text-[11px] uppercase tracking-[0.22em] text-ng-titanium ">NG-01 ORBIT</span>
+                        <span id="showcase-title-top" class="text-[11px] uppercase tracking-[0.22em] text-ng-titanium hidden sm:inline">NG-01 ORBIT</span>
                     </div>
 
                     <div id="showcase-stage" class="relative w-full max-w-[680px] h-[320px] sm:h-[410px] flex items-center justify-center overflow-hidden">
                         <span id="showcase-title" aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-5xl sm:text-8xl font-bold uppercase tracking-tight text-ng-ivory/15 whitespace-nowrap z-0">NG-01 ORBIT</span>
-                        <button type="button" id="showcase-prev" onclick="prevProduct()" aria-label="Modello precedente" class="absolute left-2 sm:left-3 z-20 w-9 h-9 rounded-full border border-ng-ivory/25 bg-ng-black/60 text-ng-ivory flex items-center justify-center hover:border-ng-lime hover:text-ng-lime">&lsaquo;</button>
+                        <button type="button" onclick="prevProduct()" aria-label="Modello precedente" class="absolute left-2 sm:left-3 z-20 w-9 h-9 rounded-full border border-ng-ivory/25 bg-ng-black/60 text-ng-ivory flex items-center justify-center hover:border-ng-lime hover:text-ng-lime">&lsaquo;</button>
                         <img id="showcase-img" src="./assets/images/products/scarpa1.jpg" alt="NG-01 ORBIT" class="relative z-10 max-h-full w-auto object-contain will-change-transform cursor-pointer">
-                        <button type="button" id="showcase-next" onclick="nextProduct()" aria-label="Modello successivo" class="absolute right-2 sm:right-3 z-20 w-9 h-9 rounded-full border border-ng-ivory/25 bg-ng-black/60 text-ng-ivory flex items-center justify-center hover:border-ng-lime hover:text-ng-lime">&rsaquo;</button>
+                        <button type="button" onclick="nextProduct()" aria-label="Modello successivo" class="absolute right-2 sm:right-3 z-20 w-9 h-9 rounded-full border border-ng-ivory/25 bg-ng-black/60 text-ng-ivory flex items-center justify-center hover:border-ng-lime hover:text-ng-lime">&rsaquo;</button>
                     </div>
                     <div class="w-56 h-5 rounded-full bg-black/70 blur-md -mt-2"></div>
                 </div>
 
                 <!-- Colonna Destra: Info, Taglie, Preferiti, Carrello -->
-                <div id="showcase-details" class="lg:col-span-4 space-y-5 bg-ng-anthracite/80 border border-ng-ivory/15 p-6">
+                <div class="lg:col-span-4 space-y-5 bg-ng-anthracite/80 border border-ng-ivory/15 p-6">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 id="showcase-product-name" class="mb-3">NG-01 ORBIT</h3>
                             <p id="showcase-color" class="text-xs uppercase tracking-[0.22em] text-ng-titanium">Bianco e lime</p>
                             <div class="flex items-baseline gap-3 mt-1">
                                 <span id="showcase-price" class="font-display text-2xl font-bold text-ng-ivory">&euro;169,90</span>
@@ -445,7 +382,6 @@
 
         <!-- Miniature navigabili -->
         <div class="max-w-7xl mx-auto w-full pt-10">
-            <p class="text-xs text-ng-titanium mb-4">Scorri sulle scarpe, usa le frecce o scegli un modello.</p>
             <div id="showcase-thumbs" class="flex items-end gap-3 overflow-x-auto pb-3"></div>
         </div>
     </section>
@@ -461,7 +397,7 @@
                 <p class="text-sm italic text-ng-titanium">Different people. Different styles. One identity.</p>
             </div>
 
-            <div id="magazine-chapters" class="mt-12 space-y-16"></div>
+            <div id="magazine-chapters" class="mt-12"></div>
         </div>
     </section>
 
@@ -470,7 +406,7 @@
         <div class="max-w-7xl mx-auto flex flex-col gap-4 text-xs text-ng-titanium">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span class="font-display tracking-[0.22em] uppercase text-ng-ivory">NO GRAVITY</span>
-                <span>Concept store &bull; progetto dimostrativo</span>
+                <span>Catalogo dinamico &bull; data/products.json &amp; data/editorial.json</span>
             </div>
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-ng-ivory/10 text-[11px]">
                 <span>&copy; 2026 Elvora Digital Studio. Tutti i diritti d'autore riservati.</span>
@@ -494,7 +430,7 @@
                 <span id="cart-total" class="font-display font-bold text-lg text-ng-ivory">&euro;0,00</span>
             </div>
             <button type="button" onclick="checkout()" class="w-full py-3 bg-ng-lime text-ng-black font-display font-bold text-xs uppercase tracking-[0.22em] hover:bg-ng-ivory transition-colors">
-                Simula ordine
+                Procedi all'ordine
             </button>
         </div>
     </aside>
@@ -607,14 +543,14 @@
         let products = [];
         let filteredProducts = [];
         let currentIndex = 0;
-        let selectedSize = null;
+        let selectedSize = 42;
         let activeFilter = 'all';
         let searchQuery = '';
         let favorites = JSON.parse(localStorage.getItem('ng_favs') || '[]');
         let cart = JSON.parse(localStorage.getItem('ng_cart') || '[]');
         let showcaseAutoTimer = null;
-        let autoplayEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-        let showcaseHovered = false;
+        let showcaseHoverPaused = false;
+        let showcaseLockedByClick = false;
 
         function showToast(msg) {
             const el = document.getElementById('toast');
@@ -636,7 +572,7 @@
                 const matchesSearch = !q || (p.name + ' ' + p.color + ' ' + p.category).toLowerCase().indexOf(q) !== -1;
                 return matchesCat && matchesSearch;
             });
-            selectedSize = null;
+            if (!filteredProducts.length) filteredProducts = products.slice();
             if (currentIndex >= filteredProducts.length) currentIndex = 0;
             renderShowcase();
             renderThumbs();
@@ -662,13 +598,7 @@
 
         function renderShowcase() {
             const p = filteredProducts[currentIndex];
-            document.getElementById('showcase-empty').hidden = !!p;
-            document.getElementById('showcase-grid').style.display = p ? '' : 'none';
-            document.getElementById('showcase-counter').textContent = p ? String(currentIndex+1).padStart(2,'0') + ' / ' + String(filteredProducts.length).padStart(2,'0') : '0 modelli';
-            document.getElementById('showcase-prev').disabled = currentIndex <= 0;
-            document.getElementById('showcase-next').disabled = currentIndex >= filteredProducts.length - 1;
             if (!p) return;
-            document.getElementById('showcase-product-name').textContent = p.name;
 
             document.documentElement.style.setProperty('--ng-bg', (p.theme && p.theme.bg) || '#080808');
             document.documentElement.style.setProperty('--ng-glow', (p.theme && p.theme.glow) || 'rgba(212,255,0,0.14)');
@@ -678,22 +608,15 @@
             const topTitle = document.getElementById('showcase-title-top');
             if (topTitle) topTitle.textContent = p.name;
             document.getElementById('showcase-color').textContent = p.color || '';
-            document.getElementById('showcase-price').textContent = formatEuro(p.salePrice || p.price);
-            document.getElementById('showcase-sale').textContent = p.salePrice ? formatEuro(p.price) : '';
+            document.getElementById('showcase-price').textContent = formatEuro(p.price);
+            document.getElementById('showcase-sale').textContent = p.salePrice ? formatEuro(p.salePrice) : '';
             document.getElementById('showcase-desc').textContent = p.description || '';
 
             const img = document.getElementById('showcase-img');
-            const src = p.image || p.fallback || './assets/images/products/scarpa1.jpg';
-            if (img.dataset.product !== p.id || img.getAttribute('src') !== src) {
-                img.dataset.efb = '';
-                img.dataset.product = p.id;
-                img.src = src;
-                img.classList.remove('is-entering');
-                void img.offsetWidth;
-                img.classList.add('is-entering');
-            }
+            img.dataset.efb = '';
+            img.src = p.image || p.fallback || 'scarpa1.jpg';
             img.alt = p.name;
-            img.className = 'relative z-10 object-contain' + (img.classList.contains('is-entering') ? ' is-entering' : '');
+            img.className = 'relative z-10 max-h-full w-auto object-contain will-change-transform cursor-pointer ' + (showcaseLockedByClick ? 'ring-1 ring-ng-lime/60' : '');
             img.onerror = function() {
                 if (!this.dataset.efb) {
                     this.dataset.efb = '1';
@@ -710,7 +633,7 @@
             }).join('');
 
             const sizes = p.sizes || [40, 41, 42, 43, 44];
-            if (sizes.indexOf(selectedSize) === -1) selectedSize = null;
+            if (sizes.indexOf(selectedSize) === -1) selectedSize = sizes[0];
             const sizesEl = document.getElementById('showcase-sizes');
             sizesEl.innerHTML = sizes.map(function(sz) {
                 const active = sz === selectedSize;
@@ -737,80 +660,106 @@
             }).join('');
         }
 
-        function updatePlayButton() {
-            const b = document.getElementById('showcase-play');
-            b.textContent = autoplayEnabled ? 'Ⅱ  Pausa autoplay' : '▷  Avvia autoplay';
-            b.setAttribute('aria-pressed', String(!autoplayEnabled));
-        }
-        function pauseShowcase() {
-            autoplayEnabled = false;
-            updatePlayButton();
-        }
         function startShowcaseAutoplay() {
-            clearInterval(showcaseAutoTimer);
-            updatePlayButton();
+            stopShowcaseAutoplay();
             showcaseAutoTimer = setInterval(function() {
-                const stage = document.getElementById('showcase-stage');
-                const r = stage.getBoundingClientRect();
-                if (!autoplayEnabled || showcaseHovered || document.hidden || filteredProducts.length < 2 || r.bottom < 100 || r.top > innerHeight - 100 || document.getElementById('interactive-showcase').contains(document.activeElement)) return;
-                selectProduct((currentIndex + 1) % filteredProducts.length, false);
-            }, 5500);
+                if (showcaseHoverPaused || showcaseLockedByClick) return;
+                if (filteredProducts.length > 1) {
+                    nextProduct();
+                }
+            }, 2100);
+        }
+
+        function stopShowcaseAutoplay() {
+            if (showcaseAutoTimer) {
+                clearInterval(showcaseAutoTimer);
+                showcaseAutoTimer = null;
+            }
         }
 
         function initShowcaseInteractions() {
-            const shop = document.getElementById('interactive-showcase');
+            const showcase = document.getElementById('interactive-showcase');
             const stage = document.getElementById('showcase-stage');
-            document.getElementById('showcase-play').addEventListener('click', function() {
-                autoplayEnabled = !autoplayEnabled;
-                updatePlayButton();
-                this.blur();
-            });
-            shop.addEventListener('pointerenter', e => { if(e.pointerType==='mouse') showcaseHovered = true; });
-            shop.addEventListener('pointerleave', () => { showcaseHovered = false; });
-            shop.addEventListener('focusin', e => { if (e.target.id !== 'showcase-play') pauseShowcase(); });
-            let delta = 0, lastWheel = 0, consumed = false;
-            stage.addEventListener('wheel', e => {
-                if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-                const now = performance.now();
-                if (now - lastWheel > 220) { delta = 0; consumed = false; }
-                lastWheel = now;
-                if (consumed) { e.preventDefault(); return; }
-                const direction = Math.sign(e.deltaY);
-                if (currentIndex + direction < 0 || currentIndex + direction >= filteredProducts.length) return;
-                e.preventDefault();
-                delta += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-                if (Math.abs(delta) >= 45) {
-                    consumed = true; selectProduct(currentIndex + Math.sign(delta));
+            const titleEl = document.getElementById('showcase-title');
+            const img = document.getElementById('showcase-img');
+            if (showcase) {
+                showcase.addEventListener('mouseenter', function() { showcaseHoverPaused = true; });
+                showcase.addEventListener('mouseleave', function() { showcaseHoverPaused = false; });
+            }
+
+            let targetNx = 0, targetNy = 0, currentNx = 0, currentNy = 0;
+            let rafId = null;
+
+            function tickTilt() {
+                currentNx += (targetNx - currentNx) * 0.12;
+                currentNy += (targetNy - currentNy) * 0.12;
+
+                if (img) {
+                    const rotY = currentNx * 12;
+                    const rotX = -currentNy * 8;
+                    const tx = currentNx * 16;
+                    const ty = currentNy * 9;
+                    const lockScale = showcaseLockedByClick ? 1.03 : 1;
+                    img.style.transform = 'perspective(950px) translate3d(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px, 0) rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(' + lockScale + ')';
                 }
-            }, {passive:false});
-            let x = 0, y = 0;
-            stage.addEventListener('touchstart', e => { x=e.changedTouches[0].clientX; y=e.changedTouches[0].clientY; }, {passive:true});
-            stage.addEventListener('touchend', e => {
-                const dx=e.changedTouches[0].clientX-x, dy=e.changedTouches[0].clientY-y;
-                if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.3) selectProduct(currentIndex+(dx<0?1:-1));
-            }, {passive:true});
+                if (titleEl) {
+                    titleEl.style.transform = 'translate3d(' + (-currentNx * 18).toFixed(2) + 'px, calc(-50% + ' + (-currentNy * 6).toFixed(2) + 'px), 0)';
+                }
+
+                if (Math.abs(targetNx - currentNx) > 0.001 || Math.abs(targetNy - currentNy) > 0.001) {
+                    rafId = requestAnimationFrame(tickTilt);
+                } else {
+                    rafId = null;
+                }
+            }
+
+            function scheduleTilt() {
+                if (!rafId) rafId = requestAnimationFrame(tickTilt);
+            }
+
+            if (stage) {
+                stage.addEventListener('mousemove', function(e) {
+                    const rect = stage.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    targetNx = (e.clientX - rect.left) / rect.width - 0.5;
+                    targetNy = (e.clientY - rect.top) / rect.height - 0.5;
+                    scheduleTilt();
+                });
+                stage.addEventListener('mouseleave', function() {
+                    targetNx = 0;
+                    targetNy = 0;
+                    scheduleTilt();
+                });
+            }
+            if (img) {
+                img.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showcaseLockedByClick = true;
+                    renderShowcase();
+                    scheduleTilt();
+                    showToast('Selezione bloccata — clicca altrove per riprendere');
+                });
+            }
+            document.addEventListener('click', function(e) {
+                if (!showcaseLockedByClick) return;
+                if (img && !img.contains(e.target)) {
+                    showcaseLockedByClick = false;
+                    renderShowcase();
+                    scheduleTilt();
+                    showToast('Scorrimento automatico ripreso');
+                }
+            });
         }
 
-        function selectProduct(i, manual = true) {
+        function selectProduct(i) {
             if (!filteredProducts.length) return;
-            if (manual) pauseShowcase();
-            const next = Math.max(0, Math.min(i, filteredProducts.length-1));
-            if (next !== currentIndex) selectedSize = null;
-            currentIndex = next;
+            currentIndex = (i + filteredProducts.length) % filteredProducts.length;
             renderShowcase();
-            const wrap = document.getElementById('showcase-thumbs');
-            const oldScroll = wrap.scrollLeft;
             renderThumbs();
-            wrap.scrollLeft = oldScroll;
-            const active = wrap.children[currentIndex];
-            if (active) {
-                if (active.offsetLeft - wrap.offsetLeft < wrap.scrollLeft) wrap.scrollLeft = active.offsetLeft - wrap.offsetLeft;
-                else if (active.offsetLeft - wrap.offsetLeft + active.offsetWidth > wrap.scrollLeft + wrap.clientWidth) wrap.scrollLeft = active.offsetLeft - wrap.offsetLeft + active.offsetWidth - wrap.clientWidth;
-            }
         }
         function nextProduct() { selectProduct(currentIndex + 1); }
         function prevProduct() { selectProduct(currentIndex - 1); }
-        function selectSize(sz) { pauseShowcase(); selectedSize = sz; renderShowcase(); }
+        function selectSize(sz) { selectedSize = sz; renderShowcase(); }
 
         function toggleFavoriteCurrent() {
             const p = filteredProducts[currentIndex];
@@ -846,20 +795,17 @@
         function addCurrentToCart() {
             const p = filteredProducts[currentIndex];
             if (!p) return;
-            pauseShowcase();
-            if (!selectedSize) { showToast('Seleziona prima la taglia EU'); return; }
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) flyToCartAnimation(document.getElementById('showcase-img'));
+            flyToCartAnimation(document.getElementById('showcase-img'));
             addProductToCartById(p.id, selectedSize);
         }
 
         function addProductToCartById(id, size) {
             const p = products.find(function(item) { return item.id === id; });
             if (!p) return;
-            const sz = size;
-            if (!sz) return;
+            const sz = size || 42;
             const existing = cart.find(function(item) { return item.id === p.id && item.size === sz; });
             if (existing) existing.qty += 1;
-            else cart.push({ id: p.id, name: p.name, price: p.salePrice || p.price, size: sz, qty: 1, image: p.image || p.fallback || 'scarpa1.jpg' });
+            else cart.push({ id: p.id, name: p.name, price: p.price, size: sz, qty: 1, image: p.image || p.fallback || 'scarpa1.jpg' });
             localStorage.setItem('ng_cart', JSON.stringify(cart));
             updateCartUI();
             showToast(p.name + ' (EU ' + sz + ') nel carrello');
@@ -903,10 +849,11 @@
         function openMagazinePopover(productId) {
             const idx = products.findIndex(function(p) { return p.id === productId; });
             if (idx !== -1) {
-                document.getElementById('catalog-search').value = '';
-                searchQuery = '';
-                setCategoryFilter('all');
-                selectProduct(idx);
+                activeFilter = 'all';
+                filteredProducts = products.slice();
+                currentIndex = idx;
+                renderShowcase();
+                renderThumbs();
             }
             document.getElementById('interactive-showcase').scrollIntoView({ behavior: 'smooth' });
         }
@@ -948,87 +895,121 @@
         }
 
         function initTechHighlights() {
-            const grid = document.querySelector('.tech-layout');
+            const keys = ['laces', 'insole', 'sole'];
+            const cards = document.querySelectorAll('.tech-card');
             const stage = document.getElementById('tech-stage');
-            const image = document.getElementById('tech-exploded-img');
-            const svg = document.getElementById('tech-svg-overlay');
-            grid.append(svg);
-            const cards = [...document.querySelectorAll('.tech-card')];
-            const points = {laces:[.51,.19],insole:[.52,.56],sole:[.51,.86]};
-            let active = null;
-            function draw() {
-                const g=grid.getBoundingClientRect(), r=image.getBoundingClientRect();
-                svg.setAttribute('viewBox','0 0 '+g.width+' '+g.height);
-                cards.forEach(c=>{
-                    const key=c.dataset.techKey, a=c.getBoundingClientRect(), [px,py]=points[key];
-                    const x=r.left-g.left+r.width*px, y=r.top-g.top+r.height*py;
-                    const desktop=innerWidth>=1024;
-                    const sx=desktop?a.right-g.left:a.left-g.left+a.width*.88;
-                    const sy=desktop?a.top-g.top+a.height/2:a.bottom-g.top;
-                    const middle=desktop?sx+Math.min(50,(x-sx)*.35):g.width-5;
-                    const line=document.getElementById('line-'+key), dot=document.getElementById('dot-'+key);
-                    line.setAttribute('points',sx+','+sy+' '+middle+','+sy+' '+middle+','+y+' '+x+','+y);
-                    dot.setAttribute('cx',x); dot.setAttribute('cy',y);
+            const glowEl = document.getElementById('tech-part-glow');
+            const imgEl = document.getElementById('tech-exploded-img');
+
+            const glowCenters = {
+                laces: 'radial-gradient(circle at 52% 24%, rgba(212,255,0,0.28) 0%, rgba(212,255,0,0) 42%)',
+                insole: 'radial-gradient(circle at 55% 56%, rgba(212,255,0,0.28) 0%, rgba(212,255,0,0) 40%)',
+                sole: 'radial-gradient(circle at 52% 84%, rgba(212,255,0,0.30) 0%, rgba(212,255,0,0) 40%)'
+            };
+
+            function activate(key) {
+                cards.forEach(function(c) {
+                    const match = c.dataset.techKey === key;
+                    c.classList.toggle('is-active', match);
+                    c.classList.toggle('is-dimmed', Boolean(key) && !match);
                 });
-            }
-            function activate(key){
-                active=key;
-                draw();
-                cards.forEach(c=>{
-                    const k=c.dataset.techKey, on=k===key;
-                    c.classList.toggle('is-active',on); c.classList.toggle('is-dimmed',!!key&&!on);
-                    c.setAttribute('aria-pressed',String(on));
-                    document.getElementById('line-'+k).classList.toggle('is-active',on);
-                    document.getElementById('dot-'+k).classList.toggle('is-active',on);
+                keys.forEach(function(k) {
+                    const line = document.getElementById('line-' + k);
+                    const dot = document.getElementById('dot-' + k);
+                    const active = k === key;
+                    if (line) line.classList.toggle('is-active', active);
+                    if (dot) dot.classList.toggle('is-active', active);
                 });
+                if (glowEl) {
+                    if (key && glowCenters[key]) {
+                        glowEl.style.background = glowCenters[key];
+                        glowEl.style.opacity = '1';
+                    } else {
+                        glowEl.style.opacity = '0';
+                    }
+                }
+                if (imgEl) {
+                    imgEl.style.filter = key ? 'brightness(1.08) contrast(1.05)' : '';
+                }
             }
-            cards.forEach(c=>{
-                const key=c.dataset.techKey;
-                c.addEventListener('mouseenter',()=>activate(key));
-                c.addEventListener('mouseleave',()=>activate(null));
-                c.addEventListener('focus',()=>activate(key));
-                c.addEventListener('blur',()=>activate(null));
-                c.addEventListener('click',()=>activate(key));
+
+            cards.forEach(function(c) {
+                const k = c.dataset.techKey;
+                c.addEventListener('mouseenter', function() { activate(k); });
+                c.addEventListener('focus', function() { activate(k); });
+                c.addEventListener('click', function() { activate(k); });
             });
-            stage.addEventListener('pointermove',e=>{
-                if(e.pointerType==='touch')return;
-                const r=image.getBoundingClientRect(), y=(e.clientY-r.top)/r.height;
-                const key=y<.38?'laces':y<.71?'insole':'sole';
-                if(active!==key)activate(key);
-            });
-            stage.addEventListener('pointerleave',()=>activate(null));
-            image.addEventListener('load',draw);
-            new ResizeObserver(draw).observe(grid);
-            draw();
+
+            if (stage) {
+                stage.addEventListener('mousemove', function(e) {
+                    const rect = stage.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const ry = (e.clientY - rect.top) / rect.height;
+                    if (ry < 0.38) activate('laces');
+                    else if (ry < 0.68) activate('insole');
+                    else activate('sole');
+                });
+                stage.addEventListener('mouseleave', function() { activate(null); });
+            }
         }
 
         function initScrollVideo() {
-            const video=document.getElementById('hero-video'), hero=document.getElementById('experience'), bg=document.getElementById('hero-video-bg');
-            const lines=[1,2,3,4].map(i=>document.getElementById('hero-line-'+i));
-            const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-            let target=0, frame=0;
-            function tick(){
-                frame=0;
-                if(!video.duration||video.seeking)return;
-                const difference=target-video.currentTime;
-                if(Math.abs(difference)<.018)return;
-                video.currentTime=Math.abs(difference)<.12?target:video.currentTime+difference*.36;
+            const video = document.getElementById('hero-video');
+            const hero = document.getElementById('experience');
+            if (!video || !hero) return;
+
+            const lines = [
+                document.getElementById('hero-line-1'),
+                document.getElementById('hero-line-2'),
+                document.getElementById('hero-line-3'),
+                document.getElementById('hero-line-4')
+            ];
+            let targetTime = 0;
+            let smoothTime = 0;
+            let rafId = null;
+
+            function updateTexts(progress) {
+                const thresholds = [0.05, 0.28, 0.52, 0.72];
+                lines.forEach(function(el, i) {
+                    if (!el) return;
+                    const active = progress >= thresholds[i] && progress <= thresholds[i] + 0.28;
+                    el.style.opacity = active ? '1' : '0';
+                });
             }
-            function schedule(){if(!frame)frame=requestAnimationFrame(tick);}
-            function sync(){
-                const rect=hero.getBoundingClientRect(), total=Math.max(1,hero.offsetHeight-hero.firstElementChild.offsetHeight);
-                const progress=Math.min(1,Math.max(0,-rect.top/total));
-                bg.style.visibility=rect.bottom<=0?'hidden':'visible';
-                document.getElementById('hero-progress-bar').style.width=progress*100+'%';
-                const states=reduced.matches?[true,true,false,false]:[progress<.36,progress<.52,progress>=.50,progress>=.70];
-                lines.forEach((line,i)=>line.style.opacity=states[i]?'1':'0');
-                if(!reduced.matches&&Number.isFinite(video.duration)){target=progress*Math.max(0,video.duration-.045);schedule();}
+
+            function tickVideo() {
+                smoothTime += (targetTime - smoothTime) * 0.14;
+                if (video.duration && isFinite(video.duration) && !video.seeking) {
+                    if (Math.abs(video.currentTime - smoothTime) > 0.025) {
+                        try { video.currentTime = smoothTime; } catch (e) {}
+                    }
+                }
+                if (Math.abs(targetTime - smoothTime) > 0.02) {
+                    rafId = requestAnimationFrame(tickVideo);
+                } else {
+                    rafId = null;
+                }
             }
-            video.addEventListener('seeked',schedule);
-            video.addEventListener('loadedmetadata',()=>{video.pause();sync();});
-            window.addEventListener('scroll',sync,{passive:true});
-            window.addEventListener('resize',sync);
-            reduced.addEventListener('change',sync);
+
+            function sync() {
+                const rect = hero.getBoundingClientRect();
+                const total = Math.max(1, hero.offsetHeight - window.innerHeight);
+                const progress = Math.min(1, Math.max(0, -rect.top / total));
+                updateTexts(progress);
+
+                if (video.duration && isFinite(video.duration)) {
+                    targetTime = progress * Math.max(0.01, video.duration - 0.05);
+                    if (!rafId) rafId = requestAnimationFrame(tickVideo);
+                }
+            }
+
+            video.addEventListener('loadedmetadata', function() {
+                try { video.currentTime = 0.01; video.pause(); } catch (e) {}
+                smoothTime = 0.01;
+                sync();
+            });
+
+            window.addEventListener('scroll', sync, { passive: true });
             sync();
         }
 
@@ -1116,22 +1097,18 @@
         }
 
         document.addEventListener('keydown', function(e) {
-            if (e.target.matches('input,textarea,select') || !document.getElementById('interactive-showcase').contains(document.activeElement)) return;
-            if (e.key === 'ArrowRight') { e.preventDefault(); nextProduct(); }
-            if (e.key === 'ArrowLeft') { e.preventDefault(); prevProduct(); }
+            if (e.key === 'ArrowRight') nextProduct();
+            if (e.key === 'ArrowLeft') prevProduct();
         });
 
         window.addEventListener('DOMContentLoaded', async function() {
-            const menu=document.getElementById('mobile-menu'), trigger=document.getElementById('menu-trigger');
-            trigger.onclick=()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));};
-            menu.querySelectorAll('a').forEach(a=>a.onclick=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');});
-            initScrollVideo();
             products = await CatalogRepository.load();
             applyFilters();
             initShowcaseInteractions();
             startShowcaseAutoplay();
             updateCartUI();
             initTechHighlights();
+            initScrollVideo();
             await initMagazine();
         });
     </script>
