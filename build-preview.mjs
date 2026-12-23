@@ -22,6 +22,7 @@ const previewImages = await Promise.all([
   ["assets/pokeria-demo.jpg", "image/jpeg"],
   ["assets/scarler-demo.jpg", "image/jpeg"],
   ["assets/morc-demo.jpg", "image/jpeg"],
+  ["assets/glassok-demo.jpg", "image/jpeg"],
   ["assets/contact-lamp.mp4", "video/mp4"],
 ].map(async ([name, mimeType]) => {
   const image = await readFile(new URL(name, root));
