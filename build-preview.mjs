@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const root = new URL("./dist/", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
-const standalone = text => text.replace(/\?v=quality-e8391c0/g,"");
+const standalone = text => text.replace(/\?v=lamp-8e33354/g,"");
 const [html, css, app, scenes, ocean, experiences, three, core] = await Promise.all([
   read("index.html"), read("style.css"), read("main.js"), read("scenes.js"), read("ocean.js"), read("experiences.js"),
   read("assets/three.module.min.js"), read("assets/three.core.min.js")
@@ -22,6 +22,7 @@ const previewImages = await Promise.all([
   ["assets/pokeria-demo.jpg", "image/jpeg"],
   ["assets/scarler-demo.jpg", "image/jpeg"],
   ["assets/morc-demo.jpg", "image/jpeg"],
+  ["assets/contact-lamp.mp4", "video/mp4"],
 ].map(async ([name, mimeType]) => {
   const image = await readFile(new URL(name, root));
   return [`./${name}`, `data:${mimeType};base64,${image.toString("base64")}`];

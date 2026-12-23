@@ -1,6 +1,6 @@
-import { bindText, t } from "./language.js?v=quality-e8391c0";
+import { bindText, t } from "./language.js?v=lamp-8e33354";
 import * as THREE from "./assets/three.module.min.js";
-import { studioEnvironment, studioRenderer } from "./scenes.js?v=quality-e8391c0";
+import { studioEnvironment, studioRenderer } from "./scenes.js?v=lamp-8e33354";
 
 const { sin, cos, PI } = Math;
 const { clamp, lerp } = THREE.MathUtils;
@@ -1209,7 +1209,7 @@ const processOutputs = [
 ];
 
 export function mountExperiences(reducedMotion, projectForm) {
-  const previews = Array.from(document.querySelectorAll("[data-experience]"), element => {
+  const previews = Array.from(document.querySelectorAll("[data-experience]")).filter(element => element.querySelector(".experience-stage canvas")).map(element => {
     const stage = element.querySelector(".experience-stage");
     const canvas = stage.querySelector("canvas");
     const caption = stage.querySelector("[data-scene-caption]");
@@ -1289,6 +1289,7 @@ export function mountExperiences(reducedMotion, projectForm) {
   }
 
   function focusPreview(preview) {
+    if (!preview) return;
     preview.snapshot = null;
     if (visibility.has(preview)) preferred = preview;
     schedule();
@@ -1516,6 +1517,7 @@ export function mountExperiences(reducedMotion, projectForm) {
 
   const required = Array.from(projectForm.querySelectorAll("[required]"));
   function updateProject() {
+    if (!contact) return;
     contact.completed = false;
     contact.selected = required.filter(field => field.validity.valid && field.value.trim()).length;
     focusPreview(contact);
@@ -1524,6 +1526,7 @@ export function mountExperiences(reducedMotion, projectForm) {
   updateProject();
   return {
     completeProject() {
+      if (!contact) return;
       contact.completed = true;
       focusPreview(contact);
     }

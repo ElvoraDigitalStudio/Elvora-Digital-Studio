@@ -1,8 +1,8 @@
-import { bindText } from "./language.js?v=quality-e8391c0";
+import { bindText } from "./language.js?v=lamp-8e33354";
 import { api, retryKey, withButton } from "./support-shared.js";
-import { createLaptop } from "./scenes.js?v=quality-e8391c0";
+import { createLaptop } from "./scenes.js?v=lamp-8e33354";
 
-import { mountExperiences } from "./experiences.js?v=quality-e8391c0";
+import { mountExperiences } from "./experiences.js?v=lamp-8e33354";
 
 const topbar = document.querySelector("#topbar");
 const hero = document.querySelector(".hero-scroll");
@@ -85,7 +85,7 @@ const oceanObserver = new IntersectionObserver(async ([entry]) => {
   if (!entry.isIntersecting) return;
   oceanObserver.disconnect();
   try {
-    const { createOcean } = await import("./ocean.js?v=quality-e8391c0");
+    const { createOcean } = await import("./ocean.js?v=lamp-8e33354");
     ocean = createOcean(oceanStage, document.querySelector("#ocean"), reducedMotion);
     ocean.whenReady.catch(error => {
       bindText(oceanStatus, "Anteprima statica. La scena 3D non è disponibile.");
@@ -266,6 +266,29 @@ projectForm.addEventListener("pointermove", event => {
   projectForm.style.setProperty("--form-light-y", (event.clientY - rect.top) + "px");
 });
 const experiences = mountExperiences(reducedMotion, projectForm);
+const contactVideo = document.querySelector(".contact-video");
+if (contactVideo) {
+  let lampVisible = false;
+  function refreshContactVideo() {
+    if (lampVisible && !document.hidden) {
+      if (reducedMotion.matches) {
+        contactVideo.pause();
+        contactVideo.preload = "metadata";
+      } else {
+        contactVideo.play().catch(() => {});
+      }
+    } else {
+      contactVideo.pause();
+    }
+  }
+  new IntersectionObserver(([entry]) => {
+    lampVisible = entry.isIntersecting;
+    refreshContactVideo();
+  }, { threshold: 0.1 }).observe(contactVideo);
+  document.addEventListener("visibilitychange", refreshContactVideo);
+  reducedMotion.addEventListener("change", refreshContactVideo);
+}
+
 const projectSubmit = document.querySelector("#project-submit");
 const projectStatus = document.querySelector("#project-status");
 const onGitHubPages = location.origin === "https://elvoradigitalstudio.github.io";

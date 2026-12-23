@@ -651,3 +651,21 @@ textarea{resize:vertical}
 .translation-notice:not([hidden]){display:flex;align-items:center;gap:12px}
 .translation-notice button:not([hidden]){border:1px solid #b49af5;color:white;background:#392958;padding:8px 12px;border-radius:10px;cursor:pointer}
 
+
+/* Contatti: the supplied animated lamp replaces only the previous 3D ribbon. */
+#contatti .contact-video-stage{
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;pointer-events:none;isolation:auto;
+  mask-image:none;
+}
+#contatti .contact-video{
+  display:block;width:100%;max-width:620px;height:100%;
+  object-fit:contain;object-position:center;pointer-events:none;
+  mix-blend-mode:screen;
+  filter:contrast(1.15);
+  mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent);
+  mask-composite:intersect;
+}
+@media(max-width:800px){
+  #contatti .contact-video-stage{min-height:0;height:clamp(220px,53vw,310px);background:transparent}
+}
