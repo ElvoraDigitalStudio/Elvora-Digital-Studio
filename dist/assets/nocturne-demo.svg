@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800">
+<defs>
+<radialGradient id="sky"><stop stop-color="#293b50"/><stop offset="1" stop-color="#04070e"/></radialGradient>
+<linearGradient id="metal"><stop stop-color="#151a20"/><stop offset=".18" stop-color="#515965"/><stop offset=".36" stop-color="#282f39"/><stop offset=".8" stop-color="#07090e"/><stop offset="1" stop-color="#444952"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#92613b"/><stop offset=".28" stop-color="#ffdea1"/><stop offset=".8" stop-color="#704529"/><stop offset="1" stop-color="#f8c884"/></linearGradient>
+</defs>
+<rect width="1280" height="800" fill="#04070e"/>
+<ellipse cx="640" cy="350" rx="620" ry="435" fill="url(#sky)"/>
+<g fill="#e2e8ef" font-family="Georgia,serif"><text x="54" y="67" font-size="44" font-weight="bold">Nocturne</text>
+<g text-anchor="middle" font-family="Arial,sans-serif">
+<text x="1120" y="60" fill="#cf9e61" font-size="19" letter-spacing="5">COLD BREW</text>
+<circle cx="640" cy="332" r="220" fill="none" stroke="#cf9e61" opacity=".6"/>
+<circle cx="640" cy="332" r="184" fill="#cf9e61"/>
+<circle cx="686" cy="305" r="174" fill="#111b29"/>
+<g transform="translate(640 319) rotate(13)">
+<path d="M-81 -177 Q-81 -165 -94 -149 V145 Q-90 160 -78 170 H78 Q90 160 94 145 V-149 Q81 -165 81 -177Z" fill="url(#metal)" stroke="#87878a"/>
+<rect x="-85" y="-183" width="170" height="10" rx="5" fill="url(#rim)"/>
+<rect x="-79" y="168" width="158" height="7" rx="3" fill="url(#rim)"/>
+<circle cy="-60" r="35" fill="#e6b476"/><circle cx="13" cy="-69" r="32" fill="#202630"/>
+<text y="19" font-family="Georgia,serif" font-size="34" font-weight="bold">Nocturne</text>
+<text y="49" font-size="12" letter-spacing="3" fill="#e6b476">COLD BREW</text>
+<text y="133" font-size="12" letter-spacing="2">250 ML</text></g>
+<text x="640" y="607" font-size="21" letter-spacing="9" fill="#cf9e61">INFUSIONE LENTA</text>
+<text x="640" y="727" font-size="117" font-weight="900" letter-spacing="-5">NIGHT BREW</text>
+</g></g></svg>

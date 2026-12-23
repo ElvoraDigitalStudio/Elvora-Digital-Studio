@@ -24,6 +24,7 @@ const previewImages = await Promise.all([
   ["assets/morc-demo.jpg", "image/jpeg"],
   ["assets/glassok-demo.jpg", "image/jpeg"],
   ["assets/no-gravity-demo.jpg", "image/jpeg"],
+  ["assets/nocturne-demo.svg", "image/svg+xml"],
   ["assets/contact-lamp.mp4", "video/mp4"],
 ].map(async ([name, mimeType]) => {
   const image = await readFile(new URL(name, root));
@@ -48,6 +49,7 @@ import(sourceUrl(${quote(standalone(support))}.replace("./support-shared.js", sh
 const result = previewImages.reduce((source, [path, data]) => source.replaceAll(path, data), standalone(html))
   .replaceAll('./demos/elise/index.html', './dist/demos/elise/index.html')
   .replaceAll('./demos/no-gravity/index.html', './dist/demos/no-gravity/index.html')
+  .replaceAll('./demos/nocturne/Nocturne.html', './dist/demos/nocturne/Nocturne.html')
   .replace('<link rel="stylesheet" href="./style.css">', () => `<style>${css}</style>`)
   .replace('href="./assets/elvora-logo.png"', `href="${logoData}"`)
   .replace('<script type="module" src="./main.js"></script>', "")
