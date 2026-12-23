@@ -1,0 +1,70 @@
+[
+  {
+    "chapter": "01",
+    "chapterTitle": "URBAN CULTURE",
+    "style": "Streetwear",
+    "subtitle": "Cemento e movimento",
+    "title": "Sulle scale della citta",
+    "essay": "Inquadrature ravvicinate sulle suole e sui volumi per leggere la scarpa prima di tutto.",
+    "image": "./assets/images/editorial/tizioscarpa1.jpg",
+    "fallbackImage": "./assets/images/editorial/tizioscarpa1.jpg",
+    "secondaryImage": "./assets/images/products/scarpa1.jpg",
+    "secondaryFallback": "./assets/images/products/scarpa1.jpg",
+    "productId": "ng-01",
+    "hotspot": {
+      "x": 45,
+      "y": 76
+    }
+  },
+  {
+    "chapter": "02",
+    "chapterTitle": "QUIET LUXURY",
+    "style": "Minimal",
+    "subtitle": "Tono su tono",
+    "title": "Essenza avorio",
+    "essay": "Superfici neutre, luce naturale e proporzioni misurate in doppia colonna.",
+    "image": "./assets/images/editorial/tizioscarpa4.jpg",
+    "fallbackImage": "./assets/images/editorial/tizioscarpa4.jpg",
+    "secondaryImage": "./assets/images/products/scarpa4.jpg",
+    "secondaryFallback": "./assets/images/products/scarpa4.jpg",
+    "productId": "ng-04",
+    "hotspot": {
+      "x": 74,
+      "y": 76
+    }
+  },
+  {
+    "chapter": "03",
+    "chapterTitle": "FUTURE GENERATION",
+    "style": "Tech",
+    "subtitle": "Contrasti netti",
+    "title": "Energia calibrata",
+    "essay": "Dettagli lime e geometrie tecniche affiancate a scatti di studio.",
+    "image": "./assets/images/editorial/tizioscarpa3.jpg",
+    "fallbackImage": "./assets/images/editorial/tizioscarpa3.jpg",
+    "secondaryImage": "./assets/images/products/scarpa1.jpg",
+    "secondaryFallback": "./assets/images/products/scarpa1.jpg",
+    "productId": "ng-01",
+    "hotspot": {
+      "x": 42,
+      "y": 78
+    }
+  },
+  {
+    "chapter": "04",
+    "chapterTitle": "DARK IDENTITY",
+    "style": "Monochrome",
+    "subtitle": "Ombre profonde",
+    "title": "Notturno antracite",
+    "essay": "Volume compatto e contrasto controllato senza perdere il profilo della tomaia.",
+    "image": "./assets/images/editorial/tizioscarpa2.jpg",
+    "fallbackImage": "./assets/images/editorial/tizioscarpa2.jpg",
+    "secondaryImage": "./assets/images/products/scarpa2.jpg",
+    "secondaryFallback": "./assets/images/products/scarpa2.jpg",
+    "productId": "ng-02",
+    "hotspot": {
+      "x": 56,
+      "y": 84
+    }
+  }
+]

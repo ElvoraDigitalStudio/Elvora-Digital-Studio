@@ -1,0 +1,271 @@
+[
+  {
+    "id": "ng-01",
+    "code": "NG-01",
+    "name": "NG-01 ORBIT",
+    "color": "Bianco e lime",
+    "price": 169.9,
+    "salePrice": null,
+    "category": "sneakers",
+    "isNew": true,
+    "image": "./assets/images/products/scarpa1.jpg",
+    "fallback": "./assets/images/products/scarpa1.jpg",
+    "description": "Sneaker scultorea in mesh tecnico e dettagli lime calibrati.",
+    "specs": [
+      "Intersuola reattiva",
+      "Tomaia traspirante",
+      "Grip urbano"
+    ],
+    "sizes": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "theme": {
+      "bg": "#0b0c0a",
+      "glow": "rgba(212,255,0,0.14)"
+    }
+  },
+  {
+    "id": "ng-02",
+    "code": "NG-02",
+    "name": "NG-02 ECLIPSE",
+    "color": "Nero opaco",
+    "price": 159.9,
+    "salePrice": null,
+    "category": "sneakers",
+    "isNew": false,
+    "image": "./assets/images/products/scarpa2.jpg",
+    "fallback": "./assets/images/products/scarpa2.jpg",
+    "description": "Profilo monocromatico antracite con ammortizzazione controllata.",
+    "specs": [
+      "Finitura matte",
+      "Stabilita laterale",
+      "Suola anti-abrasione"
+    ],
+    "sizes": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "theme": {
+      "bg": "#080808",
+      "glow": "rgba(163,163,163,0.12)"
+    }
+  },
+  {
+    "id": "ng-03",
+    "code": "NG-03",
+    "name": "NG-03 VOLT",
+    "color": "Lime neon",
+    "price": 149.9,
+    "salePrice": null,
+    "category": "running",
+    "isNew": true,
+    "image": "./assets/images/products/scarpa3.jpg",
+    "fallback": "./assets/images/products/scarpa3.jpg",
+    "description": "Leggerezza estrema per ritmi rapidi e transizioni immediate.",
+    "specs": [
+      "Peso ridotto",
+      "Mesh ventilato",
+      "Trazione multi-angolo"
+    ],
+    "sizes": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "theme": {
+      "bg": "#0a0d07",
+      "glow": "rgba(212,255,0,0.18)"
+    }
+  },
+  {
+    "id": "ng-04",
+    "code": "NG-04",
+    "name": "NG-04 PHANTOM",
+    "color": "Avorio",
+    "price": 129.9,
+    "salePrice": null,
+    "category": "luxury",
+    "isNew": false,
+    "image": "./assets/images/products/scarpa4.jpg",
+    "fallback": "./assets/images/products/scarpa4.jpg",
+    "description": "Pelle avorio essenziale con volumi puliti da galleria.",
+    "specs": [
+      "Pelle selezionata",
+      "Fodera morbida",
+      "Profilo minimal"
+    ],
+    "sizes": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "theme": {
+      "bg": "#0d0c0a",
+      "glow": "rgba(243,240,233,0.12)"
+    }
+  },
+  {
+    "id": "ng-05",
+    "code": "NG-05",
+    "name": "NG-05 TITAN",
+    "color": "Titanio metallizzato",
+    "price": 189.9,
+    "salePrice": null,
+    "category": "sneakers",
+    "isNew": true,
+    "image": "./assets/images/products/scarpa5.jpg",
+    "fallback": "./assets/images/products/scarpa5.jpg",
+    "description": "Struttura metallizzata con geometrie ad alta rigidita torsionale.",
+    "specs": [
+      "Inserti titanio",
+      "Telaio composito",
+      "Ammortizzazione dual"
+    ],
+    "sizes": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "theme": {
+      "bg": "#090a0c",
+      "glow": "rgba(163,163,163,0.18)"
+    }
+  },
+  {
+    "id": "ng-06",
+    "code": "NG-06",
+    "name": "NG-06 DUNE",
+    "color": "Sabbia e caramello",
+    "price": 119.9,
+    "salePrice": null,
+    "category": "sneakers",
+    "isNew": false,
+    "image": "./assets/images/products/scarpa6.jpg",
+    "fallback": "./assets/images/products/scarpa6.jpg",
+    "description": "Camoscio sabbia con accenti caramello per uso quotidiano.",
+    "specs": [
+      "Suede idrorepellente",
+      "Plantare memory",
+      "Suola gomma"
+    ],
+    "sizes": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "theme": {
+      "bg": "#0d0b08",
+      "glow": "rgba(217,167,115,0.14)"
+    }
+  },
+  {
+    "id": "ng-07",
+    "code": "NG-07",
+    "name": "NG-07 NEBULA",
+    "color": "Viola profondo",
+    "price": 199.9,
+    "salePrice": null,
+    "category": "luxury",
+    "isNew": true,
+    "image": "./assets/images/products/scarpa7.jpg",
+    "fallback": "./assets/images/products/scarpa7.jpg",
+    "description": "Silhouette high-top con suola trasparente e finiture scure.",
+    "specs": [
+      "Collarino avvolgente",
+      "Suola clear",
+      "Edizione limitata"
+    ],
+    "sizes": [
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "theme": {
+      "bg": "#0b0810",
+      "glow": "rgba(155,114,207,0.16)"
+    }
+  },
+  {
+    "id": "ng-08",
+    "code": "NG-08",
+    "name": "NG-08 CORAL",
+    "color": "Avorio e arancione",
+    "price": 149.9,
+    "salePrice": null,
+    "category": "running",
+    "isNew": false,
+    "image": "./assets/images/products/scarpa8.jpg",
+    "fallback": "./assets/images/products/scarpa8.jpg",
+    "description": "Running dinamica con contrasti bruciati e calzata precisa.",
+    "specs": [
+      "Schiuma reattiva",
+      "Tomaia open-knit",
+      "Grip strada"
+    ],
+    "sizes": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "theme": {
+      "bg": "#0d0a09",
+      "glow": "rgba(232,106,58,0.15)"
+    }
+  },
+  {
+    "id": "ng-09",
+    "code": "NG-09",
+    "name": "NG-09 OBSIDIAN",
+    "color": "Nero lucido",
+    "price": 179.9,
+    "salePrice": null,
+    "category": "luxury",
+    "isNew": false,
+    "image": "./assets/images/products/scarpa9.jpg",
+    "fallback": "./assets/images/products/scarpa9.jpg",
+    "description": "Chelsea contemporaneo con linee tese e suola strutturata.",
+    "specs": [
+      "Pelle lucida",
+      "Elastici rinforzati",
+      "Suola carrarmato"
+    ],
+    "sizes": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "theme": {
+      "bg": "#080808",
+      "glow": "rgba(243,240,233,0.10)"
+    }
+  }
+]

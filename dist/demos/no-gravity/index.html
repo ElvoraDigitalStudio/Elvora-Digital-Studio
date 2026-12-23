@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NO GRAVITY — Interactive Collection Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ng-black': '#080808',
+                        'ng-anthracite': '#161616',
+                        'ng-ivory': '#F3F0E9',
+                        'ng-titanium': '#A3A3A3',
+                        'ng-lime': '#D4FF00'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --ng-bg: #080808;
+            --ng-surface: #161616;
+            --ng-ink: #F3F0E9;
+            --ng-muted: #A3A3A3;
+            --ng-accent: #D4FF00;
+            --ng-glow: rgba(212, 255, 0, 0.14);
+        }
+
+        html, body {
+            background-color: #080808;
+            color: #F3F0E9;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Video 4K fisso a schermo intero con fusione cromatica */
+        #hero-video-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            background: #080808;
+            overflow: hidden;
+        }
+
+        #hero-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+            background-color: #080808;
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+            filter: contrast(1.03) saturate(1.02);
+        }
+
+        #hero-video-vignette {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at center, rgba(8, 8, 8, 0) 48%, rgba(8, 8, 8, 0.85) 100%),
+                linear-gradient(to bottom, rgba(8, 8, 8, 0.55) 0%, rgba(8, 8, 8, 0.08) 28%, rgba(8, 8, 8, 0.08) 72%, rgba(8, 8, 8, 0.85) 100%);
+        }
+
+        /* Sezioni trasparenti con blur per lasciare trasparire il video */
+        .glass-section {
+            position: relative;
+            z-index: 10;
+            background: rgba(8, 8, 8, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Vetrina interattiva con ambientazione dinamica */
+        #interactive-showcase {
+            position: relative;
+            z-index: 15;
+            background: radial-gradient(circle at 60% 45%, var(--ng-glow) 0%, var(--ng-bg) 72%);
+            transition: background 0.85s ease;
+        }
+
+        .showcase-thumb {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, opacity 0.25s ease;
+        }
+        .showcase-thumb[aria-selected="true"] {
+            transform: translateY(-8px);
+            border-color: #D4FF00;
+            opacity: 1;
+        }
+
+        /* Tech Inside SVG */
+        .tech-line {
+            fill: none;
+            stroke: #D4FF00;
+            stroke-width: 1.5;
+            stroke-linecap: square;
+            stroke-linejoin: miter;
+            opacity: 0;
+            transition: opacity 0.25s ease, stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tech-line.is-active {
+            opacity: 0.95;
+        }
+        .tech-dot {
+            fill: #D4FF00;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .tech-dot.is-active {
+            opacity: 1;
+        }
+        .tech-card.is-active {
+            border-color: rgba(212, 255, 0, 0.65);
+            box-shadow: 0 0 24px rgba(212, 255, 0, 0.12);
+        }
+        .tech-card.is-dimmed {
+            opacity: 0.42;
+        }
+
+        /* Bagliore mirato sulla parte della scarpa esplosa */
+        #tech-part-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease, background 0.35s ease;
+            mix-blend-mode: screen;
+        }
+
+        /* Magazine editoriale */
+        .mag-vertical-label {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            letter-spacing: 0.28em;
+        }
+        .mag-hairline {
+            height: 1px;
+            width: 100%;
+            background: linear-gradient(to right, rgba(243, 240, 233, 0.35), rgba(243, 240, 233, 0.04));
+        }
+        .mag-hotspot-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+        .mag-hotspot-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #D4FF00;
+            box-shadow: 0 0 0 5px rgba(212, 255, 0, 0.24);
+        }
+
+        /* Animazione volo verso il carrello */
+        .fly-shoe-clone {
+            position: fixed;
+            z-index: 120;
+            pointer-events: none;
+            transition: transform 0.72s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.72s ease;
+        }
+
+        /* Toast */
+        #toast {
+            transform: translateY(120%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #toast.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-ng-black text-ng-ivory antialiased selection:bg-ng-lime selection:text-ng-black">
+
+    <!-- Background Video Controllato dallo Scroll -->
+    <div id="hero-video-bg" aria-hidden="true">
+        <video id="hero-video" muted playsinline preload="auto" width="1280" height="720" poster="../../assets/no-gravity-demo.jpg">
+            <source src="./presentation.mp4" type="video/mp4">
+        </video>
+        <div id="hero-video-vignette"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-ng-ivory/10 bg-ng-black/75 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#experience" class="font-display font-bold tracking-[0.22em] text-sm sm:text-base uppercase text-ng-ivory flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-ng-lime"></span>
+                NO GRAVITY
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-xs uppercase tracking-[0.2em] text-ng-titanium">
+                <a href="#experience" class="hover:text-ng-ivory transition-colors">Presentazione</a>
+                <a href="#tech-inside" class="hover:text-ng-ivory transition-colors">Tech Inside</a>
+                <a href="#interactive-showcase" class="hover:text-ng-ivory transition-colors">Shop</a>
+                <a href="#magazine" class="hover:text-ng-ivory transition-colors">Magazine</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" onclick="openStudio()" class="px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] border border-ng-ivory/20 text-ng-ivory hover:border-ng-lime hover:text-ng-lime transition-colors">
+                    Studio
+                </button>
+                <button id="cart-trigger" type="button" onclick="openCart()" class="relative px-3.5 py-1.5 text-[11px] uppercase tracking-[0.18em] bg-ng-ivory text-ng-black font-semibold hover:bg-ng-lime transition-colors flex items-center gap-2">
+                    <span>Carrello</span>
+                    <span id="cart-count" class="px-1.5 py-0.5 text-[10px] bg-ng-black text-ng-ivory">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. PRESENTAZIONE: Video 500vh + Testi sincronizzati -->
+    <section id="experience" class="relative z-10 h-[500vh]">
+        <div class="sticky top-0 h-screen w-full flex items-center justify-between px-6 sm:px-12 pointer-events-none">
+            <div class="max-w-md space-y-2">
+                <p id="hero-line-1" class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ng-ivory opacity-0 transition-opacity duration-300">WALK DIFFERENT.</p>
+                <p id="hero-line-2" class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-ng-lime opacity-0 transition-opacity duration-300">DEFY GRAVITY.</p>
+            </div>
+            <div class="max-w-sm text-right space-y-2 hidden sm:block">
+                <p id="hero-line-3" class="font-display text-xl sm:text-2xl font-semibold tracking-wide text-ng-ivory opacity-0 transition-opacity duration-300">ENGINEERED FOR PERFORMANCE.</p>
+                <p id="hero-line-4" class="text-xs uppercase tracking-[0.28em] text-ng-titanium opacity-0 transition-opacity duration-300">EVERY DETAIL MATTERS.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECH INSIDE: Esploso interattivo con linee SVG -->
+    <section id="tech-inside" class="glass-section py-24 px-4 sm:px-8 border-t border-ng-ivory/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.28em] text-ng-lime mb-2">Architettura Interna</p>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight">TECH INSIDE</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Schede a sinistra -->
+                <div class="lg:col-span-4 space-y-4">
+                    <button type="button" data-tech-key="laces" class="tech-card w-full text-left p-5 bg-ng-anthracite/85 border border-ng-ivory/15 transition-all">
+                        <p class="text-[11px] uppercase tracking-[0.25em] text-ng-lime">01 — Lacci dinamici</p>
+                        <p class="text-sm text-ng-ivory mt-1.5">Tensionamento adattivo con terminali ad alta aderenza.</p>
+                    </button>
+                    <button type="button" data-tech-key="insole" class="tech-card w-full text-left p-5 bg-ng-anthracite/85 border border-ng-ivory/15 transition-all">
+                        <p class="text-[11px] uppercase tracking-[0.25em] text-ng-lime">02 — Soletta ergonomica reattiva</p>
+                        <p class="text-sm text-ng-ivory mt-1.5">Ritorno energetico calibrato sull'arco plantare.</p>
+                    </button>
+                    <button type="button" data-tech-key="sole" class="tech-card w-full text-left p-5 bg-ng-anthracite/85 border border-ng-ivory/15 transition-all">
+                        <p class="text-[11px] uppercase tracking-[0.25em] text-ng-lime">03 — Suola Grip multidirezionale</p>
+                        <p class="text-sm text-ng-ivory mt-1.5">Trazione su asfalto umido, cemento e superfici urbane.</p>
+                    </button>
+                </div>
+
+                <!-- Immagine esploso + SVG -->
+                <div id="tech-stage" class="lg:col-span-8 relative flex items-center justify-center min-h-[420px] sm:min-h-[540px]">
+                    <img id="tech-exploded-img"
+                         src="./assets/images/editorial/esploso.jpg"
+                         onerror="if(!this.dataset.f){this.dataset.f='1';this.src='./esploso.jpg';}else{this.onerror=null;this.src='scarpe 3.jpg';}"
+                         alt="Esploso tecnico sneaker NO GRAVITY"
+                         class="max-h-[520px] w-auto object-contain mix-blend-lighten select-none transition-[filter] duration-300">
+                    <div id="tech-part-glow" aria-hidden="true"></div>
+
+                    <svg id="tech-svg-overlay" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 600" preserveAspectRatio="none">
+                        <polyline id="line-laces" class="tech-line" points="0,120 140,120 380,145"></polyline>
+                        <circle id="dot-laces" class="tech-dot" cx="380" cy="145" r="4"></circle>
+
+                        <polyline id="line-insole" class="tech-line" points="0,300 170,300 430,330"></polyline>
+                        <circle id="dot-insole" class="tech-dot" cx="430" cy="330" r="4"></circle>
+
+                        <polyline id="line-sole" class="tech-line" points="0,480 150,480 410,515"></polyline>
+                        <circle id="dot-sole" class="tech-dot" cx="410" cy="515" r="4"></circle>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. SHOP COLLECTION: Unica vetrina interattiva -->
+    <section id="interactive-showcase" class="min-h-screen py-20 px-4 sm:px-8 border-t border-ng-ivory/10 flex flex-col justify-between">
+        <div class="max-w-7xl mx-auto w-full">
+            <!-- Filtri & Ricerca -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-ng-ivory/15">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="setCategoryFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] bg-ng-ivory text-ng-black font-semibold">Tutti</button>
+                    <button type="button" onclick="setCategoryFilter('sneakers')" data-filter="sneakers" class="filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border border-ng-ivory/20 text-ng-titanium hover:text-ng-ivory">Sneakers</button>
+                    <button type="button" onclick="setCategoryFilter('running')" data-filter="running" class="filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border border-ng-ivory/20 text-ng-titanium hover:text-ng-ivory">Running</button>
+                    <button type="button" onclick="setCategoryFilter('luxury')" data-filter="luxury" class="filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border border-ng-ivory/20 text-ng-titanium hover:text-ng-ivory">Luxury</button>
+                    <button type="button" onclick="setCategoryFilter('new')" data-filter="new" class="filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border border-ng-ivory/20 text-ng-titanium hover:text-ng-ivory">Novita</button>
+                    <button type="button" onclick="setCategoryFilter('favorites')" data-filter="favorites" class="filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border border-ng-ivory/20 text-ng-titanium hover:text-ng-ivory">Preferiti</button>
+                </div>
+                <input id="catalog-search" type="search" oninput="handleSearch(this.value)" placeholder="Cerca modello o colore..." class="w-full sm:w-64 px-3.5 py-2 bg-ng-anthracite border border-ng-ivory/20 text-xs text-ng-ivory placeholder:text-ng-titanium focus:outline-none focus:border-ng-lime">
+            </div>
+
+            <!-- Griglia Vetrina -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-8">
+                <!-- Colonna Sinistra/Centro: Titolo DIETRO la scarpa + Scarpa -->
+                <div class="lg:col-span-8 relative flex flex-col items-center justify-center min-h-[380px] sm:min-h-[460px]">
+                    <div class="w-full flex items-center justify-between gap-4 mb-2 z-10">
+                        <span id="showcase-code" class="text-xs uppercase tracking-[0.28em] text-ng-lime">NG-01</span>
+                        <span id="showcase-title-top" class="text-[11px] uppercase tracking-[0.22em] text-ng-titanium hidden sm:inline">NG-01 ORBIT</span>
+                    </div>
+
+                    <div id="showcase-stage" class="relative w-full max-w-[680px] h-[320px] sm:h-[410px] flex items-center justify-center overflow-hidden">
+                        <span id="showcase-title" aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-5xl sm:text-8xl font-bold uppercase tracking-tight text-ng-ivory/15 whitespace-nowrap z-0">NG-01 ORBIT</span>
+                        <button type="button" onclick="prevProduct()" aria-label="Modello precedente" class="absolute left-2 sm:left-3 z-20 w-9 h-9 rounded-full border border-ng-ivory/25 bg-ng-black/60 text-ng-ivory flex items-center justify-center hover:border-ng-lime hover:text-ng-lime">&lsaquo;</button>
+                        <img id="showcase-img" src="./assets/images/products/scarpa1.jpg" alt="NG-01 ORBIT" class="relative z-10 max-h-full w-auto object-contain will-change-transform cursor-pointer">
+                        <button type="button" onclick="nextProduct()" aria-label="Modello successivo" class="absolute right-2 sm:right-3 z-20 w-9 h-9 rounded-full border border-ng-ivory/25 bg-ng-black/60 text-ng-ivory flex items-center justify-center hover:border-ng-lime hover:text-ng-lime">&rsaquo;</button>
+                    </div>
+                    <div class="w-56 h-5 rounded-full bg-black/70 blur-md -mt-2"></div>
+                </div>
+
+                <!-- Colonna Destra: Info, Taglie, Preferiti, Carrello -->
+                <div class="lg:col-span-4 space-y-5 bg-ng-anthracite/80 border border-ng-ivory/15 p-6">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p id="showcase-color" class="text-xs uppercase tracking-[0.22em] text-ng-titanium">Bianco e lime</p>
+                            <div class="flex items-baseline gap-3 mt-1">
+                                <span id="showcase-price" class="font-display text-2xl font-bold text-ng-ivory">&euro;169,90</span>
+                                <span id="showcase-sale" class="text-xs line-through text-ng-titanium"></span>
+                            </div>
+                        </div>
+                        <button id="showcase-fav-btn" type="button" onclick="toggleFavoriteCurrent()" class="px-3 py-1.5 border border-ng-ivory/25 text-xs uppercase tracking-wider hover:border-ng-lime">
+                            &#9825;
+                        </button>
+                    </div>
+
+                    <p id="showcase-desc" class="text-sm text-ng-titanium leading-relaxed"></p>
+                    <ul id="showcase-specs" class="space-y-1.5 text-xs text-ng-ivory/85 border-t border-ng-ivory/10 pt-3"></ul>
+
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.22em] text-ng-titanium mb-2">Taglia EU</p>
+                        <div id="showcase-sizes" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <button id="showcase-add-btn" type="button" onclick="addCurrentToCart()" class="w-full py-3.5 bg-ng-lime text-ng-black font-display font-bold text-xs uppercase tracking-[0.24em] hover:bg-ng-ivory transition-colors">
+                        Aggiungi al carrello
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Miniature navigabili -->
+        <div class="max-w-7xl mx-auto w-full pt-10">
+            <div id="showcase-thumbs" class="flex items-end gap-3 overflow-x-auto pb-3"></div>
+        </div>
+    </section>
+
+    <!-- 3. NO GRAVITY MAGAZINE: Editoriale stile giornale compatto -->
+    <section id="magazine" class="glass-section py-24 px-4 sm:px-8 border-t border-ng-ivory/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-ng-ivory/20">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.3em] text-ng-lime mb-2">Issue 01</p>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight">NO GRAVITY &mdash; BEYOND THE SOLE.</h2>
+                </div>
+                <p class="text-sm italic text-ng-titanium">Different people. Different styles. One identity.</p>
+            </div>
+
+            <div id="magazine-chapters" class="mt-12 space-y-16"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-section border-t border-ng-ivory/15 py-12 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col gap-4 text-xs text-ng-titanium">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <span class="font-display tracking-[0.22em] uppercase text-ng-ivory">NO GRAVITY</span>
+                <span>Catalogo dinamico &bull; data/products.json &amp; data/editorial.json</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-ng-ivory/10 text-[11px]">
+                <span>&copy; 2026 Elvora Digital Studio. Tutti i diritti d'autore riservati.</span>
+                <a href="https://elvoradigitalstudio.github.io/Elvora-Digital-Studio/" target="_blank" rel="noopener noreferrer" class="text-ng-ivory hover:text-ng-lime underline underline-offset-4 transition-colors">
+                    elvoradigitalstudio.github.io/Elvora-Digital-Studio
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Drawer Carrello -->
+    <aside id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-ng-anthracite border-l border-ng-ivory/20 translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-ng-ivory/15 flex items-center justify-between">
+            <h3 class="font-display font-bold uppercase tracking-[0.2em] text-sm">Il tuo Carrello</h3>
+            <button type="button" onclick="closeCart()" class="text-xs uppercase tracking-widest text-ng-titanium hover:text-ng-ivory">Chiudi</button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+        <div class="p-5 border-t border-ng-ivory/15 space-y-4">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-ng-titanium uppercase tracking-wider">Totale</span>
+                <span id="cart-total" class="font-display font-bold text-lg text-ng-ivory">&euro;0,00</span>
+            </div>
+            <button type="button" onclick="checkout()" class="w-full py-3 bg-ng-lime text-ng-black font-display font-bold text-xs uppercase tracking-[0.22em] hover:bg-ng-ivory transition-colors">
+                Procedi all'ordine
+            </button>
+        </div>
+    </aside>
+
+    <!-- Modale NO GRAVITY STUDIO -->
+    <div id="studio-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="max-w-3xl mx-auto bg-ng-anthracite border border-ng-ivory/20 p-6 space-y-6 my-8">
+            <div class="flex items-center justify-between border-b border-ng-ivory/15 pb-4">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.28em] text-ng-lime">Admin Locale</p>
+                    <h3 class="font-display text-xl font-bold uppercase">NO GRAVITY STUDIO</h3>
+                </div>
+                <button type="button" onclick="closeStudio()" class="text-xs uppercase tracking-widest text-ng-titanium hover:text-ng-ivory">Chiudi</button>
+            </div>
+            <p class="text-xs text-ng-titanium">
+                Su hosting statico (es. GitHub Pages) le modifiche vengono salvate in locale nel browser. Esporta <code class="text-ng-ivory">products.json</code> per pubblicarle online.
+            </p>
+            <form id="studio-form" onsubmit="saveStudioProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <input type="hidden" id="studio-edit-id">
+                <label class="space-y-1">
+                    <span class="text-ng-titanium uppercase">Nome modello</span>
+                    <input id="studio-name" required class="w-full px-3 py-2 bg-ng-black border border-ng-ivory/20 text-ng-ivory">
+                </label>
+                <label class="space-y-1">
+                    <span class="text-ng-titanium uppercase">Prezzo (&euro;)</span>
+                    <input id="studio-price" type="number" step="0.01" required class="w-full px-3 py-2 bg-ng-black border border-ng-ivory/20 text-ng-ivory">
+                </label>
+                <label class="space-y-1">
+                    <span class="text-ng-titanium uppercase">Categoria</span>
+                    <select id="studio-category" class="w-full px-3 py-2 bg-ng-black border border-ng-ivory/20 text-ng-ivory">
+                        <option value="sneakers">sneakers</option>
+                        <option value="running">running</option>
+                        <option value="luxury">luxury</option>
+                    </select>
+                </label>
+                <label class="space-y-1">
+                    <span class="text-ng-titanium uppercase">Immagine (percorso)</span>
+                    <input id="studio-image" required class="w-full px-3 py-2 bg-ng-black border border-ng-ivory/20 text-ng-ivory">
+                </label>
+                <label class="sm:col-span-2 space-y-1">
+                    <span class="text-ng-titanium uppercase">Descrizione</span>
+                    <textarea id="studio-desc" rows="2" class="w-full px-3 py-2 bg-ng-black border border-ng-ivory/20 text-ng-ivory"></textarea>
+                </label>
+                <div class="sm:col-span-2 flex flex-wrap gap-3">
+                    <button type="submit" class="px-5 py-2.5 bg-ng-lime text-ng-black font-semibold uppercase tracking-wider">Salva in catalogo</button>
+                    <button type="button" onclick="exportCatalogJson()" class="px-4 py-2.5 border border-ng-ivory/25 text-ng-ivory uppercase tracking-wider">Esporta products.json</button>
+                </div>
+            </form>
+            <div id="studio-list" class="divide-y divide-ng-ivory/10 border-t border-ng-ivory/15 pt-4 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-3 bg-ng-ivory text-ng-black text-xs font-semibold uppercase tracking-wider shadow-lg"></div>
+
+    <script>
+        const DEFAULT_PRODUCTS = [
+            { id: 'ng-01', code: 'NG-01', name: 'NG-01 ORBIT', color: 'Bianco e lime', price: 169.90, salePrice: null, category: 'sneakers', isNew: true, image: './assets/images/products/scarpa1.jpg', fallback: './assets/images/products/scarpa1.jpg', description: 'Sneaker scultorea in mesh tecnico e dettagli lime calibrati.', specs: ['Intersuola reattiva', 'Tomaia traspirante', 'Grip urbano'], sizes: [39, 40, 41, 42, 43, 44], theme: { bg: '#0b0c0a', glow: 'rgba(212,255,0,0.14)' } },
+            { id: 'ng-02', code: 'NG-02', name: 'NG-02 ECLIPSE', color: 'Nero opaco', price: 159.90, salePrice: null, category: 'sneakers', isNew: false, image: './assets/images/products/scarpa2.jpg', fallback: './assets/images/products/scarpa2.jpg', description: 'Profilo monocromatico antracite con ammortizzazione controllata.', specs: ['Finitura matte', 'Stabilita laterale', 'Suola anti-abrasione'], sizes: [40, 41, 42, 43, 44, 45], theme: { bg: '#080808', glow: 'rgba(163,163,163,0.12)' } },
+            { id: 'ng-03', code: 'NG-03', name: 'NG-03 VOLT', color: 'Lime neon', price: 149.90, salePrice: null, category: 'running', isNew: true, image: './assets/images/products/scarpa3.jpg', fallback: './assets/images/products/scarpa3.jpg', description: 'Leggerezza estrema per ritmi rapidi e transizioni immediate.', specs: ['Peso ridotto', 'Mesh ventilato', 'Trazione multi-angolo'], sizes: [39, 40, 41, 42, 43, 44], theme: { bg: '#0a0d07', glow: 'rgba(212,255,0,0.18)' } },
+            { id: 'ng-04', code: 'NG-04', name: 'NG-04 PHANTOM', color: 'Avorio', price: 129.90, salePrice: null, category: 'luxury', isNew: false, image: './assets/images/products/scarpa4.jpg', fallback: './assets/images/products/scarpa4.jpg', description: 'Pelle avorio essenziale con volumi puliti da galleria.', specs: ['Pelle selezionata', 'Fodera morbida', 'Profilo minimal'], sizes: [38, 39, 40, 41, 42, 43], theme: { bg: '#0d0c0a', glow: 'rgba(243,240,233,0.12)' } },
+            { id: 'ng-05', code: 'NG-05', name: 'NG-05 TITAN', color: 'Titanio metallizzato', price: 189.90, salePrice: null, category: 'sneakers', isNew: true, image: './assets/images/products/scarpa5.jpg', fallback: './assets/images/products/scarpa5.jpg', description: 'Struttura metallizzata con geometrie ad alta rigidita torsionale.', specs: ['Inserti titanio', 'Telaio composito', 'Ammortizzazione dual'], sizes: [40, 41, 42, 43, 44, 45], theme: { bg: '#090a0c', glow: 'rgba(163,163,163,0.18)' } },
+            { id: 'ng-06', code: 'NG-06', name: 'NG-06 DUNE', color: 'Sabbia e caramello', price: 119.90, salePrice: null, category: 'sneakers', isNew: false, image: './assets/images/products/scarpa6.jpg', fallback: './assets/images/products/scarpa6.jpg', description: 'Camoscio sabbia con accenti caramello per uso quotidiano.', specs: ['Suede idrorepellente', 'Plantare memory', 'Suola gomma'], sizes: [39, 40, 41, 42, 43, 44], theme: { bg: '#0d0b08', glow: 'rgba(217,167,115,0.14)' } },
+            { id: 'ng-07', code: 'NG-07', name: 'NG-07 NEBULA', color: 'Viola profondo', price: 199.90, salePrice: null, category: 'luxury', isNew: true, image: './assets/images/products/scarpa7.jpg', fallback: './assets/images/products/scarpa7.jpg', description: 'Silhouette high-top con suola trasparente e finiture scure.', specs: ['Collarino avvolgente', 'Suola clear', 'Edizione limitata'], sizes: [40, 41, 42, 43, 44], theme: { bg: '#0b0810', glow: 'rgba(155,114,207,0.16)' } },
+            { id: 'ng-08', code: 'NG-08', name: 'NG-08 CORAL', color: 'Avorio e arancione', price: 149.90, salePrice: null, category: 'running', isNew: false, image: './assets/images/products/scarpa8.jpg', fallback: './assets/images/products/scarpa8.jpg', description: 'Running dinamica con contrasti bruciati e calzata precisa.', specs: ['Schiuma reattiva', 'Tomaia open-knit', 'Grip strada'], sizes: [39, 40, 41, 42, 43, 44], theme: { bg: '#0d0a09', glow: 'rgba(232,106,58,0.15)' } },
+            { id: 'ng-09', code: 'NG-09', name: 'NG-09 OBSIDIAN', color: 'Nero lucido', price: 179.90, salePrice: null, category: 'luxury', isNew: false, image: './assets/images/products/scarpa9.jpg', fallback: './assets/images/products/scarpa9.jpg', description: 'Chelsea contemporaneo con linee tese e suola strutturata.', specs: ['Pelle lucida', 'Elastici rinforzati', 'Suola carrarmato'], sizes: [40, 41, 42, 43, 44, 45], theme: { bg: '#080808', glow: 'rgba(243,240,233,0.10)' } }
+        ];
+
+        const DEFAULT_EDITORIAL = [
+            { chapter: '01', chapterTitle: 'URBAN CULTURE', style: 'Streetwear', subtitle: 'Cemento e movimento', title: 'Sulle scale della citta', essay: 'Inquadrature ravvicinate sulle suole e sui volumi per leggere la scarpa prima di tutto.', image: './assets/images/editorial/tizioscarpa1.jpg', fallbackImage: './assets/images/editorial/tizioscarpa1.jpg', secondaryImage: './assets/images/products/scarpa1.jpg', secondaryFallback: './assets/images/products/scarpa1.jpg', productId: 'ng-01', hotspot: { x: 45, y: 76 } },
+            { chapter: '02', chapterTitle: 'QUIET LUXURY', style: 'Minimal', subtitle: 'Tono su tono', title: 'Essenza avorio', essay: 'Superfici neutre, luce naturale e proporzioni misurate in doppia colonna.', image: './assets/images/editorial/tizioscarpa4.jpg', fallbackImage: './assets/images/editorial/tizioscarpa4.jpg', secondaryImage: './assets/images/products/scarpa4.jpg', secondaryFallback: './assets/images/products/scarpa4.jpg', productId: 'ng-04', hotspot: { x: 74, y: 76 } },
+            { chapter: '03', chapterTitle: 'FUTURE GENERATION', style: 'Tech', subtitle: 'Contrasti netti', title: 'Energia calibrata', essay: 'Dettagli lime e geometrie tecniche affiancate a scatti di studio.', image: './assets/images/editorial/tizioscarpa3.jpg', fallbackImage: './assets/images/editorial/tizioscarpa3.jpg', secondaryImage: './assets/images/products/scarpa1.jpg', secondaryFallback: './assets/images/products/scarpa1.jpg', productId: 'ng-01', hotspot: { x: 42, y: 78 } },
+            { chapter: '04', chapterTitle: 'DARK IDENTITY', style: 'Monochrome', subtitle: 'Ombre profonde', title: 'Notturno antracite', essay: 'Volume compatto e contrasto controllato senza perdere il profilo della tomaia.', image: './assets/images/editorial/tizioscarpa2.jpg', fallbackImage: './assets/images/editorial/tizioscarpa2.jpg', secondaryImage: './assets/images/products/scarpa2.jpg', secondaryFallback: './assets/images/products/scarpa2.jpg', productId: 'ng-02', hotspot: { x: 56, y: 84 } }
+        ];
+
+        const CatalogRepository = {
+            storageKey: 'elvora_ng_studio_catalog_v1',
+            async load() {
+                try {
+                    const saved = localStorage.getItem(this.storageKey);
+                    if (saved) return JSON.parse(saved);
+                } catch (e) {}
+                try {
+                    const res = await fetch('./data/products.json', { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length) return data;
+                    }
+                } catch (e) {}
+                return DEFAULT_PRODUCTS.slice();
+            },
+            saveLocal(items) {
+                try { localStorage.setItem(this.storageKey, JSON.stringify(items)); } catch (e) {}
+            }
+        };
+
+        const EditorialRepository = {
+            async load() {
+                try {
+                    const res = await fetch('./data/editorial.json', { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length) return data;
+                    }
+                } catch (e) {}
+                return DEFAULT_EDITORIAL.slice();
+            }
+        };
+
+        let products = [];
+        let filteredProducts = [];
+        let currentIndex = 0;
+        let selectedSize = 42;
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let favorites = JSON.parse(localStorage.getItem('ng_favs') || '[]');
+        let cart = JSON.parse(localStorage.getItem('ng_cart') || '[]');
+        let showcaseAutoTimer = null;
+        let showcaseHoverPaused = false;
+        let showcaseLockedByClick = false;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+        }
+
+        function applyFilters() {
+            filteredProducts = products.filter(function(p) {
+                const matchesCat =
+                    activeFilter === 'all' ||
+                    (activeFilter === 'new' && p.isNew) ||
+                    (activeFilter === 'favorites' && favorites.indexOf(p.id) !== -1) ||
+                    p.category === activeFilter;
+                const q = searchQuery.trim().toLowerCase();
+                const matchesSearch = !q || (p.name + ' ' + p.color + ' ' + p.category).toLowerCase().indexOf(q) !== -1;
+                return matchesCat && matchesSearch;
+            });
+            if (!filteredProducts.length) filteredProducts = products.slice();
+            if (currentIndex >= filteredProducts.length) currentIndex = 0;
+            renderShowcase();
+            renderThumbs();
+        }
+
+        function setCategoryFilter(cat) {
+            activeFilter = cat;
+            document.querySelectorAll('.filter-btn').forEach(function(btn) {
+                const active = btn.dataset.filter === cat;
+                btn.className = active
+                    ? 'filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] bg-ng-ivory text-ng-black font-semibold'
+                    : 'filter-btn px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border border-ng-ivory/20 text-ng-titanium hover:text-ng-ivory';
+            });
+            currentIndex = 0;
+            applyFilters();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val || '';
+            currentIndex = 0;
+            applyFilters();
+        }
+
+        function renderShowcase() {
+            const p = filteredProducts[currentIndex];
+            if (!p) return;
+
+            document.documentElement.style.setProperty('--ng-bg', (p.theme && p.theme.bg) || '#080808');
+            document.documentElement.style.setProperty('--ng-glow', (p.theme && p.theme.glow) || 'rgba(212,255,0,0.14)');
+
+            document.getElementById('showcase-code').textContent = p.code || p.id.toUpperCase();
+            document.getElementById('showcase-title').textContent = p.name;
+            const topTitle = document.getElementById('showcase-title-top');
+            if (topTitle) topTitle.textContent = p.name;
+            document.getElementById('showcase-color').textContent = p.color || '';
+            document.getElementById('showcase-price').textContent = formatEuro(p.price);
+            document.getElementById('showcase-sale').textContent = p.salePrice ? formatEuro(p.salePrice) : '';
+            document.getElementById('showcase-desc').textContent = p.description || '';
+
+            const img = document.getElementById('showcase-img');
+            img.dataset.efb = '';
+            img.src = p.image || p.fallback || 'scarpa1.jpg';
+            img.alt = p.name;
+            img.className = 'relative z-10 max-h-full w-auto object-contain will-change-transform cursor-pointer ' + (showcaseLockedByClick ? 'ring-1 ring-ng-lime/60' : '');
+            img.onerror = function() {
+                if (!this.dataset.efb) {
+                    this.dataset.efb = '1';
+                    this.src = p.fallback || 'scarpa1.jpg';
+                } else {
+                    this.onerror = null;
+                    this.src = 'scarpa1.jpg';
+                }
+            };
+
+            const specsEl = document.getElementById('showcase-specs');
+            specsEl.innerHTML = (p.specs || []).map(function(s) {
+                return '<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-ng-lime inline-block"></span>' + s + '</li>';
+            }).join('');
+
+            const sizes = p.sizes || [40, 41, 42, 43, 44];
+            if (sizes.indexOf(selectedSize) === -1) selectedSize = sizes[0];
+            const sizesEl = document.getElementById('showcase-sizes');
+            sizesEl.innerHTML = sizes.map(function(sz) {
+                const active = sz === selectedSize;
+                return '<button type="button" onclick="selectSize(' + sz + ')" class="px-3 py-1.5 text-xs border ' +
+                    (active ? 'border-ng-lime bg-ng-lime text-ng-black font-semibold' : 'border-ng-ivory/20 text-ng-ivory hover:border-ng-ivory') + '">' + sz + '</button>';
+            }).join('');
+
+            const favBtn = document.getElementById('showcase-fav-btn');
+            const isFav = favorites.indexOf(p.id) !== -1;
+            favBtn.innerHTML = isFav ? '&#9829;' : '&#9825;';
+            favBtn.classList.toggle('border-ng-lime', isFav);
+            favBtn.classList.toggle('text-ng-lime', isFav);
+        }
+
+        function renderThumbs() {
+            const wrap = document.getElementById('showcase-thumbs');
+            if (!wrap) return;
+            wrap.innerHTML = filteredProducts.map(function(p, i) {
+                const selected = i === currentIndex;
+                const fb = p.fallback || 'scarpa1.jpg';
+                return '<button type="button" aria-selected="' + selected + '" onclick="selectProduct(' + i + ')" class="showcase-thumb shrink-0 w-20 h-16 bg-ng-anthracite/80 border border-ng-ivory/15 p-1.5 opacity-70">' +
+                    '<img src="' + (p.image || fb) + '" onerror="if(!this.dataset.tf){this.dataset.tf=\'1\';this.src=\'' + fb + '\';}else{this.onerror=null;this.src=\'scarpa1.jpg\';}" alt="' + p.name + '" class="w-full h-full object-contain">' +
+                    '</button>';
+            }).join('');
+        }
+
+        function startShowcaseAutoplay() {
+            stopShowcaseAutoplay();
+            showcaseAutoTimer = setInterval(function() {
+                if (showcaseHoverPaused || showcaseLockedByClick) return;
+                if (filteredProducts.length > 1) {
+                    nextProduct();
+                }
+            }, 2100);
+        }
+
+        function stopShowcaseAutoplay() {
+            if (showcaseAutoTimer) {
+                clearInterval(showcaseAutoTimer);
+                showcaseAutoTimer = null;
+            }
+        }
+
+        function initShowcaseInteractions() {
+            const showcase = document.getElementById('interactive-showcase');
+            const stage = document.getElementById('showcase-stage');
+            const titleEl = document.getElementById('showcase-title');
+            const img = document.getElementById('showcase-img');
+            if (showcase) {
+                showcase.addEventListener('mouseenter', function() { showcaseHoverPaused = true; });
+                showcase.addEventListener('mouseleave', function() { showcaseHoverPaused = false; });
+            }
+
+            let targetNx = 0, targetNy = 0, currentNx = 0, currentNy = 0;
+            let rafId = null;
+
+            function tickTilt() {
+                currentNx += (targetNx - currentNx) * 0.12;
+                currentNy += (targetNy - currentNy) * 0.12;
+
+                if (img) {
+                    const rotY = currentNx * 12;
+                    const rotX = -currentNy * 8;
+                    const tx = currentNx * 16;
+                    const ty = currentNy * 9;
+                    const lockScale = showcaseLockedByClick ? 1.03 : 1;
+                    img.style.transform = 'perspective(950px) translate3d(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px, 0) rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) scale(' + lockScale + ')';
+                }
+                if (titleEl) {
+                    titleEl.style.transform = 'translate3d(' + (-currentNx * 18).toFixed(2) + 'px, calc(-50% + ' + (-currentNy * 6).toFixed(2) + 'px), 0)';
+                }
+
+                if (Math.abs(targetNx - currentNx) > 0.001 || Math.abs(targetNy - currentNy) > 0.001) {
+                    rafId = requestAnimationFrame(tickTilt);
+                } else {
+                    rafId = null;
+                }
+            }
+
+            function scheduleTilt() {
+                if (!rafId) rafId = requestAnimationFrame(tickTilt);
+            }
+
+            if (stage) {
+                stage.addEventListener('mousemove', function(e) {
+                    const rect = stage.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    targetNx = (e.clientX - rect.left) / rect.width - 0.5;
+                    targetNy = (e.clientY - rect.top) / rect.height - 0.5;
+                    scheduleTilt();
+                });
+                stage.addEventListener('mouseleave', function() {
+                    targetNx = 0;
+                    targetNy = 0;
+                    scheduleTilt();
+                });
+            }
+            if (img) {
+                img.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showcaseLockedByClick = true;
+                    renderShowcase();
+                    scheduleTilt();
+                    showToast('Selezione bloccata — clicca altrove per riprendere');
+                });
+            }
+            document.addEventListener('click', function(e) {
+                if (!showcaseLockedByClick) return;
+                if (img && !img.contains(e.target)) {
+                    showcaseLockedByClick = false;
+                    renderShowcase();
+                    scheduleTilt();
+                    showToast('Scorrimento automatico ripreso');
+                }
+            });
+        }
+
+        function selectProduct(i) {
+            if (!filteredProducts.length) return;
+            currentIndex = (i + filteredProducts.length) % filteredProducts.length;
+            renderShowcase();
+            renderThumbs();
+        }
+        function nextProduct() { selectProduct(currentIndex + 1); }
+        function prevProduct() { selectProduct(currentIndex - 1); }
+        function selectSize(sz) { selectedSize = sz; renderShowcase(); }
+
+        function toggleFavoriteCurrent() {
+            const p = filteredProducts[currentIndex];
+            if (!p) return;
+            const idx = favorites.indexOf(p.id);
+            if (idx === -1) { favorites.push(p.id); showToast('Aggiunto ai preferiti'); }
+            else { favorites.splice(idx, 1); showToast('Rimosso dai preferiti'); }
+            localStorage.setItem('ng_favs', JSON.stringify(favorites));
+            renderShowcase();
+        }
+
+        function flyToCartAnimation(imgEl) {
+            const trigger = document.getElementById('cart-trigger');
+            if (!imgEl || !trigger) return;
+            const r1 = imgEl.getBoundingClientRect();
+            const r2 = trigger.getBoundingClientRect();
+            const clone = imgEl.cloneNode(true);
+            clone.className = 'fly-shoe-clone';
+            clone.style.left = r1.left + 'px';
+            clone.style.top = r1.top + 'px';
+            clone.style.width = r1.width + 'px';
+            clone.style.height = r1.height + 'px';
+            document.body.appendChild(clone);
+            requestAnimationFrame(function() {
+                const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+                const dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+                clone.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(0.15)';
+                clone.style.opacity = '0.1';
+            });
+            setTimeout(function() { clone.remove(); }, 760);
+        }
+
+        function addCurrentToCart() {
+            const p = filteredProducts[currentIndex];
+            if (!p) return;
+            flyToCartAnimation(document.getElementById('showcase-img'));
+            addProductToCartById(p.id, selectedSize);
+        }
+
+        function addProductToCartById(id, size) {
+            const p = products.find(function(item) { return item.id === id; });
+            if (!p) return;
+            const sz = size || 42;
+            const existing = cart.find(function(item) { return item.id === p.id && item.size === sz; });
+            if (existing) existing.qty += 1;
+            else cart.push({ id: p.id, name: p.name, price: p.price, size: sz, qty: 1, image: p.image || p.fallback || 'scarpa1.jpg' });
+            localStorage.setItem('ng_cart', JSON.stringify(cart));
+            updateCartUI();
+            showToast(p.name + ' (EU ' + sz + ') nel carrello');
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce(function(acc, item) { return acc + item.qty; }, 0);
+            const total = cart.reduce(function(acc, item) { return acc + item.qty * item.price; }, 0);
+            document.getElementById('cart-count').textContent = String(count);
+            document.getElementById('cart-total').textContent = formatEuro(total);
+            const list = document.getElementById('cart-items');
+            if (!cart.length) {
+                list.innerHTML = '<p class="text-xs text-ng-titanium">Il carrello e vuoto.</p>';
+                return;
+            }
+            list.innerHTML = cart.map(function(item, idx) {
+                return '<div class="flex items-center justify-between gap-3 border-b border-ng-ivory/10 pb-3 text-xs">' +
+                    '<div><p class="font-semibold text-ng-ivory">' + item.name + '</p><p class="text-ng-titanium">EU ' + item.size + ' &times; ' + item.qty + '</p></div>' +
+                    '<div class="flex items-center gap-2"><span class="text-ng-ivory">' + formatEuro(item.price * item.qty) + '</span>' +
+                    '<button type="button" onclick="removeCartItem(' + idx + ')" class="text-ng-titanium hover:text-ng-lime">x</button></div></div>';
+            }).join('');
+        }
+
+        function removeCartItem(idx) {
+            cart.splice(idx, 1);
+            localStorage.setItem('ng_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function openCart() { document.getElementById('cart-drawer').classList.remove('translate-x-full'); }
+        function closeCart() { document.getElementById('cart-drawer').classList.add('translate-x-full'); }
+        function checkout() {
+            if (!cart.length) { showToast('Carrello vuoto'); return; }
+            cart = [];
+            localStorage.setItem('ng_cart', '[]');
+            updateCartUI();
+            closeCart();
+            showToast('Simulazione completata — nessun ordine reale');
+        }
+
+        function openMagazinePopover(productId) {
+            const idx = products.findIndex(function(p) { return p.id === productId; });
+            if (idx !== -1) {
+                activeFilter = 'all';
+                filteredProducts = products.slice();
+                currentIndex = idx;
+                renderShowcase();
+                renderThumbs();
+            }
+            document.getElementById('interactive-showcase').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function initMagazine() {
+            const container = document.getElementById('magazine-chapters');
+            if (!container) return;
+            const items = await EditorialRepository.load();
+
+            container.innerHTML = items.map(function(item, idx) {
+                const hs = item.hotspot || { x: 50, y: 78 };
+                const fb = String(item.fallbackImage || 'tizioscarpa1.jpg').replace(/'/g, '');
+                const secFb = String(item.secondaryFallback || 'scarpa1.jpg').replace(/'/g, '');
+                const safeTitle = String(item.title || item.chapterTitle || '').replace(/'/g, '').replace(/"/g, '&quot;');
+                const safeStyle = String(item.style || '').replace(/'/g, '');
+                const safeProductId = String(item.productId || '').replace(/'/g, '');
+                const primaryImg = String(item.image || fb).replace(/'/g, '');
+                const secondaryImg = String(item.secondaryImage || secFb).replace(/'/g, '');
+
+                return '<section id="chapter-' + String(item.chapter || idx) + '" class="scroll-mt-24">' +
+                    '<div class="flex items-center justify-between gap-4 pb-3 border-b border-ng-ivory/15 mb-6">' +
+                        '<div class="flex items-baseline gap-3">' +
+                            '<span class="font-display text-xs text-ng-lime tracking-[0.25em]">' + String(item.chapter || '') + '</span>' +
+                            '<h3 class="font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-ng-ivory">' + String(item.chapterTitle || '') + '</h3>' +
+                        '</div>' +
+                        '<span class="text-[10px] uppercase tracking-[0.22em] text-ng-titanium hidden sm:inline">' + safeStyle + '</span>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">' +
+                        '<div class="lg:col-span-7 grid grid-cols-2 gap-3">' +
+                            '<div class="relative w-full h-56 sm:h-64 overflow-hidden bg-ng-anthracite border border-ng-ivory/10 flex items-center justify-center">' +
+                                '<img src="' + primaryImg + '" onerror="if(!this.dataset.efb){this.dataset.efb=\'1\';this.src=\'' + fb + '\';}else{this.onerror=null;this.src=\'scarpa1.jpg\';}" alt="' + safeTitle + '" class="w-full h-full object-contain">' +
+                                '<button type="button" onclick="openMagazinePopover(\'' + safeProductId + '\')" aria-label="Acquista il look ' + safeTitle + '" class="mag-hotspot-btn group" style="left:' + Number(hs.x || 50) + '%;top:' + Number(hs.y || 78) + '%;"><span class="mag-hotspot-dot block"></span></button>' +
+                            '</div>' +
+                            '<div class="relative w-full h-56 sm:h-64 overflow-hidden bg-ng-anthracite border border-ng-ivory/10 flex items-center justify-center">' +
+                                '<img src="' + secondaryImg + '" onerror="if(!this.dataset.efb2){this.dataset.efb2=\'1\';this.src=\'' + secFb + '\';}else{this.onerror=null;this.src=\'scarpa2.jpg\';}" alt="Dettaglio ' + safeTitle + '" class="w-full h-full object-contain">' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="lg:col-span-5 flex gap-4 items-start">' +
+                            '<span class="mag-vertical-label text-[9px] uppercase text-ng-titanium shrink-0 pt-1">COL. ' + String(item.chapter || '') + '</span>' +
+                            '<div class="space-y-3">' +
+                                '<p class="text-[10px] uppercase tracking-[0.25em] text-ng-lime">' + String(item.subtitle || '') + '</p>' +
+                                '<h4 class="font-display text-2xl font-bold text-ng-ivory leading-tight">' + safeTitle + '</h4>' +
+                                '<p class="text-xs sm:text-sm text-ng-titanium leading-relaxed">' + String(item.essay || '') + '</p>' +
+                                '<div class="mag-hairline"></div>' +
+                                '<button type="button" onclick="openMagazinePopover(\'' + safeProductId + '\')" class="text-[11px] uppercase tracking-[0.24em] text-ng-ivory hover:text-ng-lime transition-colors">Acquista il look &rarr;</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</section>';
+            }).join('');
+        }
+
+        function formatEuro(val) {
+            const num = Number(val) || 0;
+            return '\u20AC' + num.toFixed(2).replace('.', ',');
+        }
+
+        function initTechHighlights() {
+            const keys = ['laces', 'insole', 'sole'];
+            const cards = document.querySelectorAll('.tech-card');
+            const stage = document.getElementById('tech-stage');
+            const glowEl = document.getElementById('tech-part-glow');
+            const imgEl = document.getElementById('tech-exploded-img');
+
+            const glowCenters = {
+                laces: 'radial-gradient(circle at 52% 24%, rgba(212,255,0,0.28) 0%, rgba(212,255,0,0) 42%)',
+                insole: 'radial-gradient(circle at 55% 56%, rgba(212,255,0,0.28) 0%, rgba(212,255,0,0) 40%)',
+                sole: 'radial-gradient(circle at 52% 84%, rgba(212,255,0,0.30) 0%, rgba(212,255,0,0) 40%)'
+            };
+
+            function activate(key) {
+                cards.forEach(function(c) {
+                    const match = c.dataset.techKey === key;
+                    c.classList.toggle('is-active', match);
+                    c.classList.toggle('is-dimmed', Boolean(key) && !match);
+                });
+                keys.forEach(function(k) {
+                    const line = document.getElementById('line-' + k);
+                    const dot = document.getElementById('dot-' + k);
+                    const active = k === key;
+                    if (line) line.classList.toggle('is-active', active);
+                    if (dot) dot.classList.toggle('is-active', active);
+                });
+                if (glowEl) {
+                    if (key && glowCenters[key]) {
+                        glowEl.style.background = glowCenters[key];
+                        glowEl.style.opacity = '1';
+                    } else {
+                        glowEl.style.opacity = '0';
+                    }
+                }
+                if (imgEl) {
+                    imgEl.style.filter = key ? 'brightness(1.08) contrast(1.05)' : '';
+                }
+            }
+
+            cards.forEach(function(c) {
+                const k = c.dataset.techKey;
+                c.addEventListener('mouseenter', function() { activate(k); });
+                c.addEventListener('focus', function() { activate(k); });
+                c.addEventListener('click', function() { activate(k); });
+            });
+
+            if (stage) {
+                stage.addEventListener('mousemove', function(e) {
+                    const rect = stage.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const ry = (e.clientY - rect.top) / rect.height;
+                    if (ry < 0.38) activate('laces');
+                    else if (ry < 0.68) activate('insole');
+                    else activate('sole');
+                });
+                stage.addEventListener('mouseleave', function() { activate(null); });
+            }
+        }
+
+        function initScrollVideo() {
+            const video = document.getElementById('hero-video');
+            const hero = document.getElementById('experience');
+            if (!video || !hero) return;
+
+            const lines = [
+                document.getElementById('hero-line-1'),
+                document.getElementById('hero-line-2'),
+                document.getElementById('hero-line-3'),
+                document.getElementById('hero-line-4')
+            ];
+            let targetTime = 0;
+            let smoothTime = 0;
+            let rafId = null;
+
+            function updateTexts(progress) {
+                const thresholds = [0.05, 0.28, 0.52, 0.72];
+                lines.forEach(function(el, i) {
+                    if (!el) return;
+                    const active = progress >= thresholds[i] && progress <= thresholds[i] + 0.28;
+                    el.style.opacity = active ? '1' : '0';
+                });
+            }
+
+            function tickVideo() {
+                smoothTime += (targetTime - smoothTime) * 0.14;
+                if (video.duration && isFinite(video.duration) && !video.seeking) {
+                    if (Math.abs(video.currentTime - smoothTime) > 0.025) {
+                        try { video.currentTime = smoothTime; } catch (e) {}
+                    }
+                }
+                if (Math.abs(targetTime - smoothTime) > 0.02) {
+                    rafId = requestAnimationFrame(tickVideo);
+                } else {
+                    rafId = null;
+                }
+            }
+
+            function sync() {
+                const rect = hero.getBoundingClientRect();
+                const total = Math.max(1, hero.offsetHeight - window.innerHeight);
+                const progress = Math.min(1, Math.max(0, -rect.top / total));
+                updateTexts(progress);
+
+                if (video.duration && isFinite(video.duration)) {
+                    targetTime = progress * Math.max(0.01, video.duration - 0.05);
+                    if (!rafId) rafId = requestAnimationFrame(tickVideo);
+                }
+            }
+
+            video.addEventListener('loadedmetadata', function() {
+                try { video.currentTime = 0.01; video.pause(); } catch (e) {}
+                smoothTime = 0.01;
+                sync();
+            });
+
+            window.addEventListener('scroll', sync, { passive: true });
+            sync();
+        }
+
+        function openStudio() {
+            renderStudioList();
+            document.getElementById('studio-modal').classList.remove('hidden');
+        }
+        function closeStudio() {
+            document.getElementById('studio-modal').classList.add('hidden');
+            document.getElementById('studio-form').reset();
+            document.getElementById('studio-edit-id').value = '';
+        }
+
+        function renderStudioList() {
+            const list = document.getElementById('studio-list');
+            list.innerHTML = products.map(function(p) {
+                return '<div class="py-2.5 flex items-center justify-between gap-3">' +
+                    '<div><span class="font-semibold text-ng-ivory">' + p.name + '</span> <span class="text-ng-titanium">' + formatEuro(p.price) + '</span></div>' +
+                    '<div class="flex gap-2">' +
+                        '<button type="button" onclick="editStudioProduct(\'' + p.id + '\')" class="px-2.5 py-1 border border-ng-ivory/25 text-ng-ivory">Modifica</button>' +
+                        '<button type="button" onclick="deleteStudioProduct(\'' + p.id + '\')" class="px-2.5 py-1 border border-red-500/40 text-red-300">Elimina</button>' +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function editStudioProduct(id) {
+            const p = products.find(function(item) { return item.id === id; });
+            if (!p) return;
+            document.getElementById('studio-edit-id').value = p.id;
+            document.getElementById('studio-name').value = p.name;
+            document.getElementById('studio-price').value = p.price;
+            document.getElementById('studio-category').value = p.category || 'sneakers';
+            document.getElementById('studio-image').value = p.image || p.fallback || 'scarpa1.jpg';
+            document.getElementById('studio-desc').value = p.description || '';
+        }
+
+        function saveStudioProduct(e) {
+            e.preventDefault();
+            const editId = document.getElementById('studio-edit-id').value;
+            const name = document.getElementById('studio-name').value.trim();
+            const price = parseFloat(document.getElementById('studio-price').value) || 149.90;
+            const category = document.getElementById('studio-category').value;
+            const image = document.getElementById('studio-image').value.trim() || 'scarpa1.jpg';
+            const description = document.getElementById('studio-desc').value.trim();
+
+            if (editId) {
+                const p = products.find(function(item) { return item.id === editId; });
+                if (p) {
+                    p.name = name; p.price = price; p.category = category; p.image = image; p.description = description;
+                }
+            } else {
+                const id = 'ng-' + Date.now();
+                products.push({
+                    id: id, code: 'NEW', name: name, color: 'Custom', price: price, salePrice: null,
+                    category: category, isNew: true, image: image, fallback: './assets/images/products/scarpa1.jpg',
+                    description: description, specs: ['Catalogo Studio'], sizes: [40, 41, 42, 43, 44],
+                    theme: { bg: '#080808', glow: 'rgba(212,255,0,0.14)' }
+                });
+            }
+
+            CatalogRepository.saveLocal(products);
+            applyFilters();
+            renderStudioList();
+            document.getElementById('studio-form').reset();
+            document.getElementById('studio-edit-id').value = '';
+            showToast('Catalogo aggiornato in locale');
+        }
+
+        function deleteStudioProduct(id) {
+            products = products.filter(function(item) { return item.id !== id; });
+            CatalogRepository.saveLocal(products);
+            applyFilters();
+            renderStudioList();
+            showToast('Prodotto rimosso');
+        }
+
+        function exportCatalogJson() {
+            const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'products.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextProduct();
+            if (e.key === 'ArrowLeft') prevProduct();
+        });
+
+        window.addEventListener('DOMContentLoaded', async function() {
+            products = await CatalogRepository.load();
+            applyFilters();
+            initShowcaseInteractions();
+            startShowcaseAutoplay();
+            updateCartUI();
+            initTechHighlights();
+            initScrollVideo();
+            await initMagazine();
+        });
+    </script>
+</body>
+</html>
