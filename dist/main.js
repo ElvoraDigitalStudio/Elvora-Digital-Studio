@@ -1,8 +1,8 @@
-import { bindText } from "./language.js";
+import { bindText } from "./language.js?v=cpu-144a64b";
 import { api, retryKey, withButton } from "./support-shared.js";
-import { createLaptop } from "./scenes.js";
+import { createLaptop } from "./scenes.js?v=cpu-144a64b";
 
-import { mountExperiences } from "./experiences.js";
+import { mountExperiences } from "./experiences.js?v=cpu-144a64b";
 
 const topbar = document.querySelector("#topbar");
 const hero = document.querySelector(".hero-scroll");
@@ -85,7 +85,7 @@ const oceanObserver = new IntersectionObserver(async ([entry]) => {
   if (!entry.isIntersecting) return;
   oceanObserver.disconnect();
   try {
-    const { createOcean } = await import("./ocean.js");
+    const { createOcean } = await import("./ocean.js?v=cpu-144a64b");
     ocean = createOcean(oceanStage, document.querySelector("#ocean"), reducedMotion);
     ocean.whenReady.catch(error => {
       bindText(oceanStatus, "Anteprima statica. La scena 3D non è disponibile.");

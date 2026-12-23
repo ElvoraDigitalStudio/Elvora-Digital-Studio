@@ -1,5 +1,5 @@
 import * as THREE from "./assets/three.module.min.js";
-import { studioRenderer, renderWhileVisible } from "./scenes.js";
+import { studioRenderer, renderWhileVisible } from "./scenes.js?v=cpu-144a64b";
 
 const { sin, cos, exp, PI, hypot } = Math;
 const { lerp, smoothstep, clamp } = THREE.MathUtils;

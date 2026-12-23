@@ -1,6 +1,6 @@
-import { bindText, t } from "./language.js";
+import { bindText, t } from "./language.js?v=cpu-144a64b";
 import * as THREE from "./assets/three.module.min.js";
-import { studioEnvironment, studioRenderer } from "./scenes.js";
+import { studioEnvironment, studioRenderer } from "./scenes.js?v=cpu-144a64b";
 
 const { sin, cos, PI } = Math;
 const { clamp, lerp } = THREE.MathUtils;

@@ -1,4 +1,4 @@
-import { appendLabel, bindAttribute, bindText, language, t } from "./language.js";
+import { appendLabel, bindAttribute, bindText, language, t } from "./language.js?v=cpu-144a64b";
 import { action, api as request, bookingStatus, element, formatSlot, formatStamp, messageNode, retryKey, romeToday, watchSupport, withButton } from "./support-shared.js";
 
 function uiElement(tag, label, className) {
