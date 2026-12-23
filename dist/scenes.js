@@ -6,71 +6,93 @@ const smooth = THREE.MathUtils.smoothstep;
 const clamp = THREE.MathUtils.clamp;
 
 export function studioRenderer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
   renderer.setClearColor(0x08080b, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   return renderer;
 }
 
-export function renderWhileVisible(container, renderer, camera, update, { maxPixels = 1250000, minimumVisibility = 0, onSuspend = () => {} } = {}) {
-  let visible = false;
-  let animation = 0;
-  let previous = 0;
-  let released = false;
-  let suspendTimer = 0;
+// Render only when visible, and only while moving/interacting. No perpetual rAF loop.
+export function renderWhileVisible(container, renderer, camera, update, {
+  maxPixels = 520000, minimumVisibility = 0, onSuspend = () => {},
+  idleFps = 0, activeFps = 18, settleMs = 1100
+} = {}) {
+  let visible = false, animation = 0, timer = 0, suspendTimer = 0;
+  let previous = 0, released = false, until = 0;
   const lowMemory = (navigator.deviceMemory || 8) <= 4;
-  const minFrameMs = lowMemory ? 32 : 0;
-
+  const fps = lowMemory ? Math.min(activeFps,12) : activeFps;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function cancel() {
+    clearTimeout(timer); timer = 0;
+    if (animation) cancelAnimationFrame(animation);
+    animation = 0;
+  }
+  function queue() {
+    if (!visible || document.hidden || animation || timer) return;
+    const now = performance.now();
+    const rate = now <= until ? fps : reduce.matches ? 0 : idleFps;
+    if (!rate) { previous = 0; return; }
+    const delay = previous ? Math.max(0,1000/rate-(now-previous)) : 0;
+    timer = setTimeout(() => {
+      timer = 0;
+      if (visible && !document.hidden) animation=requestAnimationFrame(tick);
+    },delay);
+  }
   function tick(now) {
     animation = 0;
-    if (!visible || document.hidden) return;
-    if (previous && now - previous < minFrameMs) { animation = requestAnimationFrame(tick); return; }
-    const delta = previous ? Math.min((now - previous) / 1000, .05) : 1 / 60;
-    previous = now;
-    update(now / 1000, delta);
-    if (visible && !document.hidden) animation = requestAnimationFrame(tick);
+    if (!visible || document.hidden) { previous=0; return; }
+    const delta = previous ? Math.min((now-previous)/1000,.22) : 1/Math.max(1,fps);
+    previous=now;
+    update(now/1000,delta);
+    queue();
   }
-
-  function start() {
+  function resize() {
+    const {clientWidth:width,clientHeight:height}=container;
+    if (!width || !height || !visible || document.hidden) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,lowMemory ? .75 : 1,Math.sqrt(maxPixels/(width*height))));
+    renderer.setSize(width,height,false);
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+    released=false;
+  }
+  function wake(duration=settleMs) {
+    until=Math.max(until,performance.now()+duration);
+    if (!visible || document.hidden) return;
+    clearTimeout(suspendTimer);
+    if (released) resize();
+    // Interrupt a slow idle timer immediately when the user interacts.
+    if (timer) { clearTimeout(timer); timer=0; }
+    queue();
+  }
+  function visibilityChanged() {
     if (visible && !document.hidden) {
       clearTimeout(suspendTimer);
-      if (released) { released = false; resize(); }
-    } else {
-      if (animation) cancelAnimationFrame(animation);
-      animation = 0;
-      clearTimeout(suspendTimer);
-      suspendTimer = setTimeout(()=>{
-        if (visible && !document.hidden) return;
-        released = true;
-        renderer.setPixelRatio(1);
-        renderer.setSize(1,1,false);
-        onSuspend();
-      },1200);
+      if (released || renderer.domElement.width <= 1) resize();
+      wake();
       return;
     }
-    if (!animation && visible && !document.hidden) {
-      previous = 0;
-      animation = requestAnimationFrame(tick);
-    }
+    cancel(); previous=0;
+    clearTimeout(suspendTimer);
+    suspendTimer=setTimeout(()=>{
+      if (visible && !document.hidden) return;
+      renderer.setPixelRatio(1);
+      renderer.setSize(1,1,false);
+      released=true;
+      onSuspend();
+    },900);
   }
-
-  function resize() {
-    const { clientWidth: width, clientHeight: height } = container;
-    if (!width || !height || released) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, lowMemory ? 1 : width < 600 ? 1.15 : 1.35, Math.sqrt(maxPixels / (width * height))));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    start();
+  new ResizeObserver(()=>{ resize(); wake(); }).observe(container);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting && entry.intersectionRatio>=minimumVisibility;
+    if (visible) resize();
+    visibilityChanged();
+  },{threshold:minimumVisibility}).observe(container);
+  document.addEventListener("visibilitychange",visibilityChanged);
+  reduce.addEventListener("change",()=>wake());
+  for (const event of ["pointermove","pointerdown","pointerup","pointerleave","touchstart"]) {
+    container.addEventListener(event,()=>wake(),{passive:true});
   }
-
-  new ResizeObserver(resize).observe(container);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting && entry.intersectionRatio >= minimumVisibility;
-    start();
-  }, { threshold: minimumVisibility }).observe(container);
-  document.addEventListener("visibilitychange", start);
-  resize();
+  return wake;
 }
 
 function rounded(width, height, radius) {
@@ -382,13 +404,14 @@ export function createLaptop(container, canvas, logo, reducedMotion) {
   const pointer = new THREE.Vector2();
   const hero = container.closest(".hero");
   hero.addEventListener("pointermove", event => {
+    wake();
     const rect = container.getBoundingClientRect();
     target.set(clamp((event.clientX - rect.left) / rect.width * 2 - 1, -1, 1),
       clamp((event.clientY - rect.top) / rect.height * 2 - 1, -1, 1));
   });
-  hero.addEventListener("pointerleave", () => target.set(0, 0));
+  hero.addEventListener("pointerleave", () => { target.set(0, 0); wake(); });
 
-  renderWhileVisible(container, renderer, camera, (time, delta) => {
+  const wake = renderWhileVisible(container, renderer, camera, (time, delta) => {
     if (progress < 0 || renderer.getContext().isContextLost() || !logo.complete) return;
     const still = reducedMotion.matches;
     travel = still ? progress : mix(travel, progress, 1 - Math.exp(-14 * delta));
@@ -419,5 +442,6 @@ export function createLaptop(container, canvas, logo, reducedMotion) {
     container.classList.remove("unavailable");
     container.classList.add("ready");
   });
-  return { setProgress(value) { progress = value; } };
+  logo.addEventListener("load",()=>wake(),{once:true});
+  return { setProgress(value) { if (Math.abs(value-progress) > .0001) { progress = value; wake(); } } };
 }

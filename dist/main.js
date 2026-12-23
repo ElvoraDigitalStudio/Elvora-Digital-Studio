@@ -309,10 +309,10 @@ projectForm.addEventListener("submit", event => {
   const hint=reel.querySelector(".reel-hint");if(hint)hint.textContent="Trascina per esplorare";
   const accents=cards.map(()=>{const el=document.createElement("li");el.className="reel-orbit-accent";el.setAttribute("aria-hidden","true");stage.append(el);return el;});
   const tau=2*Math.PI,step=tau/cards.length,wrap=a=>((a+Math.PI)%tau+tau)%tau-Math.PI;
-  let phase=step/2,angle=phase,active=-1,paused=false,keyboardFocus=false,visible=false,previous=0,raf=0,drag=null,suppressClickUntil=0;
+  let phase=step/2,angle=phase,active=-1,paused=false,keyboardFocus=false,visible=false,previous=0,raf=0,frameTimer=0,drag=null,suppressClickUntil=0;
   function render(now){
     raf=0;
-    const dt=previous?Math.min((now-previous)/1000,.05):0;previous=now;
+    const dt=previous?Math.min((now-previous)/1000,.16):0;previous=now;
     if(!paused&&!drag&&!keyboardFocus)phase+=dt*.115;
     angle+=(phase-angle)*Math.min(1,dt*(drag?18:10)+.025);
     const w=stage.clientWidth,h=stage.clientHeight,mobile=w<700;
@@ -334,9 +334,11 @@ projectForm.addEventListener("submit", event => {
     cards.forEach((el,i)=>place(el,i*step+angle,false,i));
     accents.forEach((el,i)=>place(el,(i+.5)*step+angle,true,i));
     if(front!==active){active=front;number.textContent=String(front+1).padStart(2,"0");dots.forEach((d,i)=>i===front?d.setAttribute("aria-current","true"):d.removeAttribute("aria-current"));}
-    if(visible)raf=requestAnimationFrame(render);
+    if(visible&&!document.hidden&&((!paused&&!keyboardFocus)||drag||Math.abs(phase-angle)>.002))queue();
+    else previous=0;
   }
-  function schedule(){if(!raf){previous=0;raf=requestAnimationFrame(render)}}
+  function queue(){if(!raf&&!frameTimer&&!document.hidden)frameTimer=setTimeout(()=>{frameTimer=0;raf=requestAnimationFrame(render)},drag?45:85)}
+  function schedule(){if(!raf&&!frameTimer){previous=0;queue()}}
   pause.addEventListener("click",()=>{paused=!paused;pause.textContent=paused?"Riproduci":"Pausa";pause.setAttribute("aria-label",paused?"Riprendi la rotazione":"Metti in pausa il carosello");schedule()});
   stage.addEventListener("dragstart",e=>e.preventDefault());
   stage.addEventListener("pointerdown",e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,moved:false};schedule()});
@@ -351,10 +353,11 @@ projectForm.addEventListener("submit", event => {
   stage.addEventListener("pointerup",finish);stage.addEventListener("pointercancel",finish);
   window.addEventListener("pointerup",finish);
   stage.addEventListener("click",e=>{if(performance.now()<suppressClickUntil){e.preventDefault();e.stopPropagation()}},true);
-  stage.addEventListener("focusin",()=>keyboardFocus=!!document.activeElement?.matches(":focus-visible"));
-  stage.addEventListener("focusout",()=>queueMicrotask(()=>keyboardFocus=stage.contains(document.activeElement)&&!!document.activeElement?.matches(":focus-visible")));
+  stage.addEventListener("focusin",()=>{keyboardFocus=!!document.activeElement?.matches(":focus-visible");schedule()});
+  stage.addEventListener("focusout",()=>queueMicrotask(()=>{keyboardFocus=stage.contains(document.activeElement)&&!!document.activeElement?.matches(":focus-visible");schedule()}));
   dots.forEach((dot,i)=>dot.addEventListener("click",()=>{phase+=wrap(-i*step-phase);schedule()}));
-  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)schedule();else if(raf){cancelAnimationFrame(raf);raf=0;}}).observe(sticky);
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)schedule();else{if(raf)cancelAnimationFrame(raf);clearTimeout(frameTimer);raf=0;frameTimer=0;previous=0;}}).observe(sticky);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(frameTimer);frameTimer=0;if(raf)cancelAnimationFrame(raf);raf=0;previous=0}else if(visible)schedule()});
   addEventListener("resize",schedule,{passive:true});schedule();
  }
 }

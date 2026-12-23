@@ -433,6 +433,7 @@ export function createOcean(container, canvas, reducedMotion) {
   function swim() {
     strokeStarted = performance.now() / 1000;
     direction = cursor.x > 0.18 ? -1 : 1;
+    wake(3200);
   }
 
   function updatePointerCoords(clientX, clientY) {
@@ -514,7 +515,7 @@ export function createOcean(container, canvas, reducedMotion) {
     container.classList.remove("ready");
   });
 
-  renderWhileVisible(container, renderer, camera, (now, delta) => {
+  const wake = renderWhileVisible(container, renderer, camera, (now, delta) => {
     if (!parts.length || renderer.getContext().isContextLost()) return;
     const still = reducedMotion.matches;
     travel = still ? 0 : lerp(travel, goal, 1 - exp(-5.4 * delta));
@@ -626,7 +627,8 @@ export function createOcean(container, canvas, reducedMotion) {
     renderer.setRenderTarget(null);
     renderer.render(surface.scene, surface.camera);
     container.classList.add("ready");
-  }, { maxPixels: 1150000, minimumVisibility: 0.24, onSuspend() { target.setSize(1,1); anatomy.setSize(1,1); } });
+  }, { maxPixels: 440000, minimumVisibility: 0.24, idleFps: 5, activeFps: 15, settleMs: 1200, onSuspend() { target.setSize(1,1); anatomy.setSize(1,1); } });
 
-  return { whenReady, setProgress(value) { goal = value; }, swim };
+  whenReady.then(()=>wake(1600),()=>{});
+  return { whenReady, setProgress(value) { if (Math.abs(value-goal) > .0001) { goal = value; wake(); } }, swim };
 }

@@ -1263,11 +1263,28 @@ export function mountExperiences(reducedMotion, projectForm) {
   let unavailable = false;
   let frame = 0;
   let lastFrame = 0;
+  let frameTimer = 0;
+  let wakeUntil = 0;
   let active;
   let preferred;
 
+  function queueDraw() {
+    if (frame || frameTimer || !visibility.size || unavailable || document.hidden) return;
+    const delay=lastFrame ? Math.max(0,55-(performance.now()-lastFrame)) : 0;
+    frameTimer=setTimeout(()=>{
+      frameTimer=0;
+      if (visibility.size && !unavailable && !document.hidden) frame=requestAnimationFrame(draw);
+    },delay);
+  }
   function schedule() {
-    if (!frame && visibility.size && !unavailable && !document.hidden) frame = requestAnimationFrame(draw);
+    wakeUntil=performance.now()+1200;
+    if (document.hidden || !visibility.size) {
+      clearTimeout(frameTimer); frameTimer=0;
+      if (frame) cancelAnimationFrame(frame);
+      frame=0; lastFrame=0;
+      return;
+    }
+    queueDraw();
   }
 
   function focusPreview(preview) {
@@ -1397,8 +1414,8 @@ export function mountExperiences(reducedMotion, projectForm) {
   }
 
   function renderPreview(preview, clientWidth, clientHeight, delta, still, snapshot = false) {
-    const density = Math.min(devicePixelRatio, snapshot ? 0.85 : 1.15,
-      Math.sqrt((snapshot ? 260_000 : 780_000) / (clientWidth * clientHeight)));
+    const density = Math.min(devicePixelRatio, snapshot ? 0.7 : 0.9,
+      Math.sqrt((snapshot ? 150_000 : 430_000) / (clientWidth * clientHeight)));
     const width = Math.max(1, Math.round(clientWidth * density));
     const height = Math.max(1, Math.round(clientHeight * density));
     const { domElement } = renderer;
@@ -1483,7 +1500,7 @@ export function mountExperiences(reducedMotion, projectForm) {
       lastFrame = 0;
     }
 
-    const delta = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 1 / 60;
+    const delta = lastFrame ? Math.min((now - lastFrame) / 1000, .15) : 1 / 60;
     lastFrame = now;
     const still = reducedMotion.matches;
     // Secondary panels keep a still image so only one WebGL canvas animates.
@@ -1492,7 +1509,8 @@ export function mountExperiences(reducedMotion, projectForm) {
       (preview.snapshot?.width !== width || preview.snapshot?.height !== height));
     if (secondary) renderPreview(secondary.preview, secondary.width, secondary.height, delta, still, true);
     renderPreview(active, next.width, next.height, delta, still);
-    if (!still || secondary) schedule();
+    if ((!still && now < wakeUntil) || secondary) queueDraw();
+    else lastFrame=0;
   }
 
   const required = Array.from(projectForm.querySelectorAll("[required]"));

@@ -861,6 +861,12 @@ const locales = (navigator.languages?.length ? navigator.languages : [navigator.
 const region = locales.find(l => l.region)?.region || locales[0]?.maximize().region;
 const autoLanguage = locales.map(supportedLocale).find(Boolean) || "en";
 const autoCurrency = regions[region] || "EUR";
+function currencyForLanguage(code) {
+  if (!code) return autoCurrency;
+  const matching = locales.find(locale => supportedLocale(locale) === code && locale.region);
+  try { return regions[matching?.region || new Intl.Locale(code).maximize().region] || autoCurrency; }
+  catch { return autoCurrency; }
+}
 const url = new URL(location.href);
 function preference(key, options) {
   let saved;
@@ -872,7 +878,7 @@ let chosenCurrency = preference("currency",currencies);
 const selectedLanguage = () => chosenLanguage || autoLanguage;
 function readyLanguage(code) { return Object.hasOwn(dictionaries,code) || nativeDictionaries[code] || readNative(code); }
 export let language = readyLanguage(selectedLanguage()) ? selectedLanguage() : "en";
-let currency = chosenCurrency || autoCurrency;
+let currency = chosenCurrency || currencyForLanguage(chosenLanguage);
 let rates = {}, pending = false;
 function price(original, amount) {
   const rate = rates[currency.toLowerCase()];
@@ -1052,9 +1058,14 @@ function change(key,value) {
   if (value) current.searchParams.set(param,value);
   else current.searchParams.delete(param);
   try { history.replaceState(history.state,"",current); } catch {}
-  if (key === "language") chosenLanguage = value;
-  else chosenCurrency = value;
-  currency = chosenCurrency || autoCurrency;
+  if (key === "language") {
+    chosenLanguage = value;
+    chosenCurrency = "";
+    try { localStorage.removeItem("elvora-currency"); } catch {}
+    current.searchParams.delete("currency");
+    try { history.replaceState(history.state,"",current); } catch {}
+  } else chosenCurrency = value;
+  currency = chosenCurrency || currencyForLanguage(chosenLanguage);
   if (key === "language") selectLanguage(true); else refresh();
 }
 function renderControls() {
@@ -1071,7 +1082,7 @@ function renderControls() {
       select.setAttribute("aria-label",label+" · "+active.toUpperCase());
       select.title = label;
       select.replaceChildren(...["",...choices].map(code => {
-        const name = !code ? copy[2]+" ("+(select===lang?autoLanguage:autoCurrency).toUpperCase()+")" :
+        const name = !code ? copy[2]+" ("+(select===lang?autoLanguage:currencyForLanguage(chosenLanguage)).toUpperCase()+")" :
           select===lang ? languages[code] : code+" · "+(names?.of(code) || code);
         const option = new Option(name,code,false,selected===code);
         return option;
