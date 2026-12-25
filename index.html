@@ -89,7 +89,7 @@
     </section>
     <section class="showcase project-reel" id="siti-demo" aria-labelledby="showcase-title">
 <div class="reel-sticky">
-<div class="reel-header"><div><p class="eyebrow">Portfolio ELVORA</p><h2 id="showcase-title">Siti dimostrativi.</h2></div><div class="reel-counter" aria-hidden="true"><span id="reel-number">01</span> / 11</div></div>
+<div class="reel-header"><div><p class="eyebrow">Portfolio ELVORA</p><h2 id="showcase-title">Siti dimostrativi.</h2></div><div class="reel-counter" aria-hidden="true"><span id="reel-number">01</span> / <span id="reel-total">12</span></div></div>
 <ul class="reel-frames" aria-label="Siti dimostrativi">
 <li class="reel-frame"><a class="reel-image" href="https://elvoradigitalstudio.github.io/Cuoio-e-Pelle-Fai-da-Tre/" target="_blank" rel="noopener"><img src="./dist/assets/cuoio-pelle-demo.jpg" alt="Anteprima Cuoio e Pelle Fai da Tre" decoding="async" loading="lazy"></a><div class="reel-info"><div><p class="eyebrow">Artigianato · E-commerce</p><h3>Cuoio e Pelle Fai da Tre</h3></div><a class="button outline reel-visit" href="https://elvoradigitalstudio.github.io/Cuoio-e-Pelle-Fai-da-Tre/" target="_blank" rel="noopener">Visita il sito</a></div></li>
 <li class="reel-frame"><a class="reel-image" href="https://ubiquitous-entremet-7870ae.netlify.app/" target="_blank" rel="noopener"><img src="./dist/assets/unethical-roleplay-demo.jpg" alt="Anteprima Unethical Roleplay" decoding="async" loading="lazy"></a><div class="reel-info"><div><p class="eyebrow">Gaming · Community</p><h3>Unethical Roleplay</h3></div><a class="button outline reel-visit" href="https://ubiquitous-entremet-7870ae.netlify.app/" target="_blank" rel="noopener">Visita il sito</a></div></li>
@@ -249,5 +249,6 @@
       </form>
     </section>
   </div>
+<script>document.getElementById("reel-total").textContent=String(document.querySelectorAll(".project-reel .reel-frame").length).padStart(2,"0");</script>
 </body>
 </html>
