@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Valérie — Alta Profumeria</title>
+
+  <!-- Typography: Cormorant Garamond (editorial serif) & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F8F5F0',
+            champagne: '#E8DEC8',
+            gold: '#C8A96A',
+            obsidian: '#12100E',
+            ink: '#1A1715',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --ivory: #F8F5F0;
+      --champagne: #E8DEC8;
+      --gold: #C8A96A;
+      --obsidian: #12100E;
+      --ink: #1A1715;
+    }
+
+    /* Postcard fan styling — Dark Smoked Frosted Glass Engraved Plaques */
+    .postcard-stage {
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .postcard-stage:active {
+      cursor: grabbing;
+    }
+    .postcard-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: center center;
+      will-change: transform, opacity;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 250, 240, 0.14) 0%,
+        rgba(200, 169, 106, 0.06) 48%,
+        rgba(18, 15, 13, 0.56) 100%
+      );
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(232, 222, 200, 0.28);
+      outline: 1px solid rgba(200, 169, 106, 0.22);
+      outline-offset: -5px;
+      box-shadow:
+        0 28px 60px -18px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 250, 240, 0.35),
+        inset 0 -1px 0 rgba(200, 169, 106, 0.18);
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+    .postcard-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        122deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.05) 30%,
+        transparent 52%,
+        rgba(200, 169, 106, 0.10) 100%
+      );
+    }
+    .postcard-card:hover {
+      border-color: rgba(232, 222, 200, 0.48);
+    }
+    .postcard-card:hover .postcard-inner {
+      transform: translateY(-6px);
+    }
+    .postcard-inner {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-engrave {
+      color: #F8F5F0;
+      text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(232, 222, 200, 0.18);
+    }
+    .glass-engrave-subtle {
+      color: rgba(232, 222, 200, 0.72);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    .glass-engrave-gold {
+      color: #D8BB80;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+    .glass-hairline {
+      height: 1px;
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(200, 169, 106, 0.55) 35%,
+        rgba(248, 245, 240, 0.45) 50%,
+        rgba(200, 169, 106, 0.55) 65%,
+        transparent 100%
+      );
+    }
+
+    /* Hero pure black backdrop */
+    .hero-fallback-bg {
+      background-color: #000000;
+    }
+
+    html, body {
+      background-color: var(--ivory);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Delicate grain overlay for editorial print feel */
+    .grain-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      opacity: 0.025;
+      background-image: radial-gradient(rgba(26, 23, 21, 0.8) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    /* Hero subtle entrance animation */
+    @keyframes heroFadeUp {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .hero-reveal {
+      opacity: 0;
+      animation: heroFadeUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .hero-delay-1 { animation-delay: 0.25s; }
+    .hero-delay-2 { animation-delay: 0.55s; }
+    .hero-delay-3 { animation-delay: 0.9s; }
+
+    /* Hero pure black backdrop */
+    .hero-fallback-bg {
+      background: #000000 !important;
+      background-color: #000000 !important;
+    }
+
+    /* Scroll line cue */
+    @keyframes scrollPulse {
+      0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      40% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      80% { transform: scaleY(1); transform-origin: bottom; opacity: 0.8; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+    .scroll-cue-line {
+      animation: scrollPulse 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    /* Header transition */
+    #site-header {
+      transition: background-color 0.45s ease, color 0.45s ease, backdrop-filter 0.45s ease, border-color 0.45s ease;
+    }
+    #site-header.scrolled {
+      background-color: rgba(248, 245, 240, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(200, 169, 106, 0.22);
+      color: var(--ink);
+    }
+
+    /* Particle Reveal Section */
+    .particle-stage {
+      position: relative;
+      overflow: hidden;
+      height: 500px;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .particle-stage:active {
+      cursor: grabbing;
+    }
+
+    /* Luminous vertical transformation line */
+    .transform-line-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 400px;
+      width: 24px;
+      pointer-events: none;
+      z-index: 25;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .transform-line-core {
+      width: 2px;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(232, 222, 200, 0.6) 15%,
+        rgba(255, 245, 220, 1) 50%,
+        rgba(200, 169, 106, 0.85) 85%,
+        transparent 100%
+      );
+      box-shadow:
+        0 0 12px rgba(200, 169, 106, 0.75),
+        0 0 28px rgba(200, 169, 106, 0.42),
+        0 0 48px rgba(232, 222, 200, 0.22);
+      transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+    }
+    .transform-line-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(200, 169, 106, 0.34) 0%, transparent 72%);
+      filter: blur(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    @keyframes lineIdlePulse {
+      0%, 100% { opacity: 0.68; }
+      50% { opacity: 0.92; }
+    }
+    .transform-line-idle {
+      animation: lineIdlePulse 3.6s ease-in-out infinite;
+    }
+
+    /* Perfume slide pair */
+    .perfume-slide {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate3d(0, -50%, 0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Modal transition */
+    #editorial-modal {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #editorial-modal.modal-open {
+      opacity: 1;
+      visibility: visible;
+    }
+    #editorial-modal.modal-open .modal-panel {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .modal-panel {
+      transform: translate3d(0, 18px, 0) scale(0.98);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-reveal,
+      .scroll-cue-line,
+      .transform-line-idle {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .postcard-card,
+      .postcard-inner {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-ivory text-ink selection:bg-champagne selection:text-ink">
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Toast notification (no alert/confirm) -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-obsidian/95 text-ivory text-xs tracking-[0.14em] uppercase border border-gold/30 shadow-xl opacity-0 pointer-events-none transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  >
+    Copiato negli appunti
+  </div>
+
+  <!-- 1. HEADER MINIMALE -->
+  <header
+    id="site-header"
+    class="fixed top-0 inset-x-0 z-50 text-ivory border-b border-transparent"
+  >
+    <div class="max-w-7xl mx-auto px-6 md:px-12 h-20 flex items-center justify-between">
+      <a
+        href="#hero"
+        class="font-serif text-xl md:text-2xl tracking-[0.22em] uppercase font-normal whitespace-nowrap"
+      >
+        Maison Valérie
+      </a>
+
+      <nav aria-label="Navigazione principale" class="flex items-center gap-6 md:gap-10 text-[11px] md:text-xs tracking-[0.18em] uppercase font-light">
+        <a href="#hero" class="hover:text-gold transition-colors">La Maison</a>
+        <a href="#contatti" class="hover:text-gold transition-colors">Contatti</a>
+        <a href="#collezione" class="hover:text-gold transition-colors">Collezione</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. HERO INIZIALE — ESPERIENZA CINEMATOGRAFICA (100vh) -->
+    <section
+      id="hero"
+      class="relative w-full h-screen min-h-[640px] overflow-hidden bg-black hero-fallback-bg flex items-center"
+    >
+      <!-- Animated subtle gold dust canvas (pure black background, no halo) -->
+      <canvas
+        id="hero-canvas"
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        style="z-index: 0; background: #000000;"
+        aria-hidden="true"
+      ></canvas>
+
+      <!-- Editorial asymmetric layout: text left, compact video right -->
+      <div class="relative w-full max-w-7xl mx-auto px-6 md:px-14 lg:px-20 flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-14" style="z-index: 10;">
+        <!-- Left-aligned editorial title -->
+        <div class="max-w-xl w-full lg:w-1/2">
+          <p class="hero-reveal hero-delay-1 text-[11px] tracking-[0.28em] uppercase text-champagne/80 mb-5">
+            Alta Profumeria · Costiera Amalfitana
+          </p>
+          <h1 class="hero-reveal hero-delay-1 font-serif text-5xl sm:text-6xl md:text-7xl font-light text-ivory leading-[1.06] tracking-[-0.01em]">
+            L’Arte<br />
+            <em class="italic font-light text-champagne">dell’Invisibile</em>
+          </h1>
+          <p class="hero-reveal hero-delay-2 mt-7 text-ivory/80 font-light text-sm sm:text-base md:text-[17px] leading-relaxed max-w-md">
+            Fragranze scolpite nella luce del Mediterraneo e nel silenzio dell’ambra.
+          </p>
+          <div class="hero-reveal hero-delay-3 mt-10 flex items-center gap-5">
+            <a
+              href="#collezione"
+              class="inline-flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-champagne hover:text-gold transition-colors pb-1.5 border-b border-gold/50"
+            >
+              Scopri la collezione
+            </a>
+          </div>
+        </div>
+
+        <!-- Compact side video on the right -->
+        <div class="hero-reveal hero-delay-2 relative w-full max-w-[290px] sm:max-w-[330px] md:max-w-[370px] lg:max-w-[400px] aspect-[4/5] shrink-0 overflow-hidden bg-black">
+          <video
+            id="hero-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            class="w-full h-full object-cover opacity-0 transition-opacity duration-700"
+            aria-hidden="true"
+          >
+            <source src="profumo video loop.mp4" type="video/mp4" />
+            <source src="profumo%20video%20loop.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+
+      <!-- Minimal scroll indicator -->
+      <div class="absolute bottom-8 left-6 md:left-14 lg:left-20 z-10 flex items-center gap-4 text-champagne/70">
+        <div class="w-px h-10 bg-champagne/20 relative overflow-hidden">
+          <div class="scroll-cue-line absolute inset-0 bg-gold"></div>
+        </div>
+        <span class="text-[10px] tracking-[0.26em] uppercase">Scorri</span>
+      </div>
+    </section>
+
+    <!-- 3. SEZIONE CONTATTI — 5 LASTRE IN VETRO FUMÉ INCISE A VENTAGLIO -->
+    <section id="contatti" class="relative py-24 md:py-32 bg-[#16120F] text-ivory overflow-hidden border-t border-gold/15">
+      <!-- Warm amber & champagne light orbs behind the smoked glass plaques -->
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background:
+          radial-gradient(circle at 30% 56%, rgba(200, 169, 106, 0.24) 0%, transparent 42%),
+          radial-gradient(circle at 70% 48%, rgba(232, 222, 200, 0.16) 0%, transparent 40%),
+          radial-gradient(ellipse 52% 42% at 50% 62%, rgba(200, 169, 106, 0.18) 0%, transparent 68%);"
+        aria-hidden="true"
+      ></div>
+      <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
+        <!-- Section intro -->
+        <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+          <p class="text-[11px] tracking-[0.28em] uppercase text-gold mb-3">
+            Corrispondenza & Atelier
+          </p>
+          <h2 class="font-serif text-4xl md:text-5xl font-light text-ivory tracking-[-0.01em]">
+            Cartoline dal Mediterraneo
+          </h2>
+          <p class="mt-4 text-sm md:text-[15px] text-ivory/65 font-light leading-relaxed">
+            Trascina lateralmente per sfogliare le lastre incise o clicca quella centrale per copiare i recapiti.
+          </p>
+        </div>
+
+        <!-- Fan composition stage -->
+        <div
+          id="postcard-stage"
+          class="postcard-stage relative w-full h-[380px] sm:h-[410px] md:h-[440px] mx-auto"
+          role="region"
+          aria-label="Contatti incisi su vetro"
+        >
+          <!-- Glass plaques injected dynamically by JS -->
+        </div>
+
+        <!-- Minimal indicator dots -->
+        <div id="postcard-dots" class="mt-8 flex items-center justify-center gap-2.5" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 4. COLLEZIONE DI PROFUMI — PARTICLE REVEAL EXPERIENCE -->
+    <section
+      id="collezione"
+      class="relative bg-obsidian text-ivory py-24 md:py-32 overflow-hidden border-t border-gold/15"
+    >
+      <!-- Ambient soft background glow -->
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(circle at 50% 52%, rgba(200, 169, 106, 0.08) 0%, transparent 56%);"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div class="max-w-xl">
+          <p class="text-[11px] tracking-[0.28em] uppercase text-gold mb-3">
+            Collezione Permanente
+          </p>
+          <h2 class="font-serif text-4xl md:text-5xl font-light text-ivory tracking-[-0.01em]">
+            La Trasformazione <em class="italic text-champagne">del Profumo</em>
+          </h2>
+          <p class="mt-3 text-sm md:text-[15px] text-ivory/60 font-light leading-relaxed">
+            Ogni flacone attraversa la soglia di luce e si dissolve nelle proprie molecole olfattive. Trascina in entrambe le direzioni per osservare o ricomporre la fragranza.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4 text-[11px] tracking-[0.2em] uppercase">
+          <button
+            id="toggle-play-btn"
+            type="button"
+            class="px-4 py-2 rounded-full border border-gold/35 text-champagne hover:border-gold hover:text-ivory transition-colors cursor-pointer"
+          >
+            Pausa
+          </button>
+          <span class="text-ivory/40 hidden sm:inline">← Trascina →</span>
+        </div>
+      </div>
+
+      <!-- Full-width interactive Particle Reveal Stage -->
+      <div
+        id="particle-stage"
+        class="particle-stage relative w-full h-[460px] sm:h-[490px] md:h-[520px]"
+        role="region"
+        aria-label="Galleria profumi con dissolvenza in particelle"
+      >
+        <!-- Canvas 2D for dynamic particles -->
+        <canvas
+          id="particle-canvas"
+          class="absolute inset-0 w-full h-full pointer-events-none z-20"
+          aria-hidden="true"
+        ></canvas>
+
+        <!-- Dynamic perfume slides track -->
+        <div id="perfume-track" class="absolute inset-0 z-10"></div>
+
+        <!-- Central luminous vertical transformation line -->
+        <div class="transform-line-wrap" aria-hidden="true">
+          <div id="transform-line-glow" class="transform-line-glow transform-line-idle"></div>
+          <div id="transform-line-core" class="transform-line-core transform-line-idle"></div>
+        </div>
+      </div>
+
+      <!-- Subtle legend below stage -->
+      <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 mt-8 flex flex-wrap items-center justify-between gap-4 text-[11px] tracking-[0.2em] uppercase text-ivory/40">
+        <span>01 — Essenza</span>
+        <span class="text-gold/70">Soglia di dissoluzione</span>
+        <span>02 — Piramide Olfattiva</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. FOOTER MINIMALE DI LUSSO -->
+  <footer class="bg-obsidian text-ivory/75 border-t border-gold/15 py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-6 md:px-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-ivory/10">
+        <div class="md:col-span-5">
+          <p class="font-serif text-2xl tracking-[0.24em] uppercase text-ivory mb-4">
+            Maison Valérie
+          </p>
+          <p class="text-sm font-light text-ivory/55 leading-relaxed max-w-sm">
+            Alta profumeria artistica nata tra i giardini d’agrumi della Costiera Amalfitana e la tradizione francese della macerazione lenta.
+          </p>
+        </div>
+
+        <div class="md:col-span-3">
+          <p class="text-[11px] tracking-[0.24em] uppercase text-gold mb-4">Esplora</p>
+          <ul class="space-y-2.5 text-sm font-light">
+            <li><a href="#hero" class="hover:text-champagne transition-colors">La Maison</a></li>
+            <li><a href="#contatti" class="hover:text-champagne transition-colors">Contatti</a></li>
+            <li><a href="#collezione" class="hover:text-champagne transition-colors">Collezione</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4">
+          <p class="text-[11px] tracking-[0.24em] uppercase text-gold mb-4">Atelier</p>
+          <p class="text-sm font-light text-ivory/60 leading-relaxed">
+            Via dei Profumi 14, Costiera Amalfitana<br />
+            atelier@maisonvalerie.it<br />
+            +39 089 000 0000
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] tracking-[0.18em] uppercase text-ivory/40">
+        <span>© 2026 Maison Valérie — Tutti i diritti riservati</span>
+        <span>
+          Realizzato da
+          <a
+            href="https://elvoradigitalstudio.github.io/Elvora-Digital-Studio/#progetti"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-champagne hover:text-gold transition-colors underline underline-offset-4 decoration-gold/40"
+          >
+            Elvora Digital Studio
+          </a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Editorial Modal for Engraved Glass Contacts -->
+  <div
+    id="editorial-modal"
+    class="fixed inset-0 z-[70] flex items-center justify-center p-5 bg-black/65 backdrop-blur-md opacity-0 invisible"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div
+      class="modal-panel relative w-full max-w-lg rounded-2xl text-ivory border border-champagne/25 shadow-2xl overflow-hidden"
+      style="background: linear-gradient(135deg, rgba(36, 30, 25, 0.88) 0%, rgba(18, 15, 13, 0.92) 100%); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);"
+    >
+      <button
+        id="modal-close"
+        type="button"
+        aria-label="Chiudi finestra"
+        class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/10 border border-gold/30 text-ivory hover:bg-gold hover:text-ink transition-colors flex items-center justify-center text-lg leading-none cursor-pointer"
+      >
+        ×
+      </button>
+
+      <div class="p-8 md:p-11 text-center">
+        <p id="modal-kicker" class="text-[10px] tracking-[0.28em] uppercase glass-engrave-gold mb-3"></p>
+        <h3 id="modal-title" class="font-serif text-3xl md:text-4xl font-light glass-engrave mb-4"></h3>
+        <div class="glass-hairline w-20 mx-auto mb-5"></div>
+        <p id="modal-body" class="text-sm glass-engrave-subtle font-light leading-relaxed mb-7"></p>
+
+        <div id="modal-value-box" class="hidden rounded-xl bg-white/5 border border-gold/30 px-4 py-3 mb-7 flex items-center justify-between gap-3">
+          <span id="modal-value" class="text-sm font-normal glass-engrave truncate"></span>
+          <button
+            id="modal-copy-btn"
+            type="button"
+            class="shrink-0 text-[10px] tracking-[0.2em] uppercase px-3.5 py-1.5 rounded-full bg-gold text-ink hover:bg-champagne transition-colors cursor-pointer"
+          >
+            Copia
+          </button>
+        </div>
+
+        <div class="flex items-center justify-center">
+          <button
+            id="modal-done-btn"
+            type="button"
+            class="text-[11px] tracking-[0.22em] uppercase text-ivory/60 hover:text-ivory transition-colors cursor-pointer"
+          >
+            Chiudi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * ASSETS_CONFIG — CONFIGURAZIONE CENTRALIZZATA DEI MATERIALI LOCALI
+     * Sostituisci i percorsi qui sotto con i tuoi file reali nella cartella
+     * del progetto. Finché i file non sono presenti, l'app mostra automaticamente
+     * fallback editoriali di altissimo livello generati in palette.
+     * =========================================================================
+     */
+    const ASSETS_CONFIG = {
+      heroVideo: 'profumo video loop.mp4',
+      perfumes: {
+        ambreEternelle: 'profumo1.png',
+        roseDeMinuit: 'profumo2.png',
+        veloursNoir: 'profumo3.png',
+      },
+    };
+
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* -------------------------------------------------------------------------
+       UTILITIES: Editorial SVG fallback artwork (no broken images, no base64)
+       ------------------------------------------------------------------------- */
+    function createEditorialFallbackSVG(title, subtitle, palette) {
+      const [bg1, bg2, accent, labelColor] = palette;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 660" width="480" height="660">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+          <radialGradient id="halo" cx="50%" cy="44%" r="48%">
+            <stop offset="0%" stop-color="${accent}" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="480" height="660" fill="url(#g)"/>
+        <rect width="480" height="660" fill="url(#halo)"/>
+        <rect x="26" y="26" width="428" height="608" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="1"/>
+        <!-- Minimalist luxury flacon silhouette -->
+        <g transform="translate(240, 310)">
+          <rect x="-26" y="-146" width="52" height="36" rx="3" fill="${accent}" fill-opacity="0.82"/>
+          <rect x="-14" y="-110" width="28" height="18" fill="${accent}" fill-opacity="0.55"/>
+          <rect x="-86" y="-92" width="172" height="232" rx="10" fill="${bg1}" fill-opacity="0.55" stroke="${accent}" stroke-opacity="0.6" stroke-width="1.5"/>
+          <rect x="-62" y="-22" width="124" height="86" fill="#F8F5F0" fill-opacity="0.92"/>
+          <text x="0" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="2" fill="#1A1715">${title}</text>
+          <text x="0" y="38" text-anchor="middle" font-family="sans-serif" font-size="8" letter-spacing="2.4" fill="#6E5D46">${subtitle}</text>
+        </g>
+        <text x="240" y="592" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="${labelColor}" fill-opacity="0.72">Maison Valérie</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function createPostcardFallbackSVG(motif, bg1, bg2, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="420" fill="url(#pg)"/>
+        <circle cx="430" cy="120" r="95" fill="${accent}" fill-opacity="0.22"/>
+        <path d="M0 320 Q 160 250 320 305 T 600 280 L 600 420 L 0 420 Z" fill="#1A1715" fill-opacity="0.16"/>
+        <path d="M0 355 Q 200 315 380 345 T 600 330 L 600 420 L 0 420 Z" fill="#1A1715" fill-opacity="0.2"/>
+        <text x="36" y="64" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#F8F5F0" fill-opacity="0.86">${motif}</text>
+        <line x1="36" y1="80" x2="96" y2="80" stroke="${accent}" stroke-width="1.2" stroke-opacity="0.7"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copiato negli appunti');
+      } catch (e) {
+        showToast('Impossibile copiare');
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       1. HEADER SCROLL BEHAVIOR
+       ------------------------------------------------------------------------- */
+    const header = document.getElementById('site-header');
+    function updateHeader() {
+      if (window.scrollY > 48) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    }
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    updateHeader();
+
+    /* -------------------------------------------------------------------------
+       2. HERO VIDEO + LIQUID GOLD FALLBACK CANVAS
+       ------------------------------------------------------------------------- */
+    (function initHero() {
+      const video = document.getElementById('hero-video');
+      if (video) {
+        const showVideo = () => {
+          video.classList.remove('opacity-0');
+          video.classList.add('opacity-100');
+          video.style.opacity = '1';
+        };
+        const attemptPlay = () => {
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise.then(showVideo).catch(() => {
+              // Autoplay fallback: still show video frame if ready
+              if (video.readyState >= 2) showVideo();
+            });
+          } else {
+            showVideo();
+          }
+        };
+
+        video.addEventListener('canplay', attemptPlay, { once: true });
+        video.addEventListener('loadeddata', attemptPlay, { once: true });
+        video.addEventListener('playing', showVideo);
+        if (video.readyState >= 2) {
+          attemptPlay();
+        } else {
+          video.load();
+        }
+      }
+
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const orbs = Array.from({ length: 28 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.7 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.00018,
+        vy: -0.00012 - Math.random() * 0.00022,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.008 + Math.random() * 0.015,
+        hue: i % 3 === 0 ? '232,222,200' : '200,169,106',
+      }));
+
+      function resize() {
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Luminous dust particles (no brown/amber radial halo so hero stays pure black)
+        for (const p of orbs) {
+          if (!REDUCED_MOTION) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.phase += p.speed;
+            if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+            if (p.x < -0.05) p.x = 1.05;
+            if (p.x > 1.05) p.x = -0.05;
+          }
+          const alpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.hue}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        t++;
+        if (!REDUCED_MOTION) {
+          requestAnimationFrame(draw);
+        }
+      }
+      draw();
+    })();
+
+    /* -------------------------------------------------------------------------
+       3. SEZIONE CONTATTI — 5 CARTOLINE INTERATTIVE A VENTAGLIO
+       ------------------------------------------------------------------------- */
+    const POSTCARDS_DATA = [
+      {
+        id: 'maison',
+        kicker: 'Atelier Principale',
+        title: 'La nostra maison',
+        subtitle: 'Via dei Profumi 14, Costiera Amalfitana',
+        description: 'Un salone privato affacciato sul mare dove scoprire le nostre creazioni su appuntamento, tra ceramiche chiare e legno di cedro.',
+        copyValue: 'Via dei Profumi 14, Costiera Amalfitana',
+      },
+      {
+        id: 'scrivici',
+        kicker: 'Corrispondenza',
+        title: 'Scrivici',
+        subtitle: 'atelier@maisonvalerie.it',
+        description: 'Per consulenze olfattive, richieste stampa, edizioni numerate o collaborazioni editoriali, il nostro atelier risponde entro 24 ore.',
+        copyValue: 'atelier@maisonvalerie.it',
+      },
+      {
+        id: 'contattaci',
+        kicker: 'Linea Diretta',
+        title: 'Contattaci',
+        subtitle: '+39 089 000 0000',
+        description: 'Siamo a tua disposizione dal martedì al sabato, dalle 10:00 alle 19:00, per guidarti nella scelta della fragranza più adatta.',
+        copyValue: '+39 089 000 0000',
+      },
+      {
+        id: 'instagram',
+        kicker: 'Diario Visivo',
+        title: 'Seguici su Instagram',
+        subtitle: '@maisonvalerie.parfums',
+        description: 'Uno sguardo quotidiano dietro le quinte della macerazione, tra raccolti di agrumi amalfitani e fotografie editoriali.',
+        copyValue: '@maisonvalerie.parfums',
+      },
+      {
+        id: 'storia',
+        kicker: 'Eredità',
+        title: 'Scopri la nostra storia',
+        subtitle: 'Tre generazioni di maestri profumieri',
+        description: 'Dal primo laboratorio familiare del 1954 fino alle creazioni contemporanee: materie prime rare, pazienza e silenzio.',
+        copyValue: null,
+      },
+    ];
+
+    (function initPostcards() {
+      const stage = document.getElementById('postcard-stage');
+      const dotsContainer = document.getElementById('postcard-dots');
+      const count = POSTCARDS_DATA.length;
+      let currentPos = 2; // Continuous floating-point index
+      let targetPos = 2;
+      let isDragging = false;
+      let lastX = 0;
+      let dragVelocity = 0;
+      let pointerMoved = false;
+
+      const cards = POSTCARDS_DATA.map((item, idx) => {
+        const el = document.createElement('article');
+        el.className = 'postcard-card w-[245px] sm:w-[275px] md:w-[300px] h-[300px] sm:h-[325px] md:h-[345px] rounded-[12px] overflow-hidden';
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', `${item.title}: ${item.subtitle}`);
+        el.innerHTML = `
+          <div class="postcard-inner h-full w-full p-7 sm:p-8 flex flex-col items-center justify-between text-center">
+            <div class="w-full">
+              <p class="text-[9.5px] tracking-[0.3em] uppercase glass-engrave-gold mb-3">${item.kicker}</p>
+              <div class="glass-hairline w-12 mx-auto"></div>
+            </div>
+
+            <div class="my-auto py-4 px-1">
+              <h3 class="font-serif text-[1.75rem] sm:text-[1.95rem] font-light glass-engrave leading-[1.12] mb-3">${item.title}</h3>
+              <p class="text-xs sm:text-[13px] tracking-[0.04em] glass-engrave font-light">${item.subtitle}</p>
+            </div>
+
+            <div class="w-full">
+              <div class="glass-hairline w-20 mx-auto mb-3"></div>
+              <p class="text-[9px] tracking-[0.26em] uppercase glass-engrave-subtle">Maison Valérie</p>
+            </div>
+          </div>
+        `;
+        el.addEventListener('click', () => {
+          if (pointerMoved) return;
+          const activeIndex = ((Math.round(targetPos) % count) + count) % count;
+          if (idx === activeIndex) {
+            openModal(item);
+          } else {
+            let diff = idx - activeIndex;
+            if (diff > count / 2) diff -= count;
+            if (diff < -count / 2) diff += count;
+            targetPos += diff;
+          }
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const activeIndex = ((Math.round(targetPos) % count) + count) % count;
+            if (idx === activeIndex) openModal(item);
+            else {
+              let diff = idx - activeIndex;
+              if (diff > count / 2) diff -= count;
+              if (diff < -count / 2) diff += count;
+              targetPos += diff;
+            }
+          }
+        });
+        stage.appendChild(el);
+        return el;
+      });
+
+      // Dots
+      const dots = POSTCARDS_DATA.map((_, idx) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'w-1.5 h-1.5 rounded-full transition-all duration-300 cursor-pointer';
+        d.addEventListener('click', () => {
+          const activeIndex = ((Math.round(targetPos) % count) + count) % count;
+          let diff = idx - activeIndex;
+          if (diff > count / 2) diff -= count;
+          if (diff < -count / 2) diff += count;
+          targetPos += diff;
+        });
+        dotsContainer.appendChild(d);
+        return d;
+      });
+
+      function wrapOffset(i, pos) {
+        let diff = ((i - pos) % count + count) % count;
+        if (diff > count / 2) diff -= count;
+        return diff;
+      }
+
+      function renderCards() {
+        const isMobile = window.innerWidth < 640;
+        const spreadX = isMobile ? 90 : (window.innerWidth < 1024 ? 145 : 195);
+
+        cards.forEach((el, i) => {
+          const offset = wrapOffset(i, currentPos);
+          const abs = Math.abs(offset);
+          const x = offset * spreadX;
+          const y = abs * abs * 7 - 8;
+          const rot = offset * (isMobile ? 4.5 : 5);
+          const scale = Math.max(0.76, 1.07 - abs * 0.13);
+          const z = Math.round(40 - abs * 8);
+          const opacity = abs > 2.4 ? 0 : Math.max(0.25, 1 - Math.max(0, abs - 1.4) * 0.65);
+
+          el.style.zIndex = z;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        });
+
+        const activeIndex = ((Math.round(currentPos) % count) + count) % count;
+        dots.forEach((d, i) => {
+          if (i === activeIndex) {
+            d.style.backgroundColor = '#C8A96A';
+            d.style.width = '18px';
+          } else {
+            d.style.backgroundColor = 'rgba(232, 222, 200, 0.28)';
+            d.style.width = '6px';
+          }
+        });
+      }
+
+      function tick() {
+        if (!isDragging) {
+          currentPos += (targetPos - currentPos) * 0.12;
+        }
+        renderCards();
+        requestAnimationFrame(tick);
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        pointerMoved = false;
+        lastX = e.clientX;
+        dragVelocity = 0;
+        stage.setPointerCapture?.(e.pointerId);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        if (Math.abs(dx) > 2) pointerMoved = true;
+        const sensitivity = window.innerWidth < 640 ? 110 : 180;
+        const step = -dx / sensitivity;
+        currentPos += step;
+        targetPos = currentPos;
+        dragVelocity = step;
+      });
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        // Apply natural inertia and snap cleanly to nearest postcard
+        targetPos = Math.round(currentPos + dragVelocity * 4.5);
+        setTimeout(() => { pointerMoved = false; }, 50);
+      }
+
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+      window.addEventListener('resize', renderCards);
+      requestAnimationFrame(tick);
+    })();
+
+    /* Editorial Modal Logic */
+    const modal = document.getElementById('editorial-modal');
+    const modalClose = document.getElementById('modal-close');
+    const modalDone = document.getElementById('modal-done-btn');
+    const modalKicker = document.getElementById('modal-kicker');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalValueBox = document.getElementById('modal-value-box');
+    const modalValue = document.getElementById('modal-value');
+    const modalCopyBtn = document.getElementById('modal-copy-btn');
+
+    function openModal(item) {
+      modalKicker.textContent = item.kicker;
+      modalTitle.textContent = item.title;
+      modalBody.textContent = item.description;
+      if (item.copyValue) {
+        modalValueBox.classList.remove('hidden');
+        modalValue.textContent = item.copyValue;
+        modalCopyBtn.onclick = () => copyTextSafe(item.copyValue);
+      } else {
+        modalValueBox.classList.add('hidden');
+      }
+      modal.classList.add('modal-open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('modal-open');
+    }
+    modalClose.addEventListener('click', closeModal);
+    modalDone.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    /* -------------------------------------------------------------------------
+       4. COLLEZIONE DI PROFUMI — PARTICLE REVEAL EXPERIENCE
+       Direction: LEFT -> RIGHT (Photo enters from left, meets center golden line,
+       dissolves into real Canvas 2D particles, editorial text emerges on right).
+       Fully reversible on drag left!
+       ------------------------------------------------------------------------- */
+    const PERFUMES = [
+      {
+        name: 'Ambre Éternelle',
+        family: 'Orientale Ambrato',
+        description: 'Una fragranza avvolgente, calda e magnetica, ispirata alla luce dorata degli ultimi istanti del giorno.',
+        top: 'Bergamotto e zafferano',
+        heart: 'Ambra e gelsomino',
+        base: 'Vaniglia, sandalo e muschio',
+        img: ASSETS_CONFIG.perfumes.ambreEternelle,
+        fallback: createEditorialFallbackSVG('AMBRE', 'ÉTERNELLE', ['#3A281A', '#1B130D', '#C8A96A', '#E8DEC8']),
+        colors: ['#E8DEC8', '#C8A96A', '#D9A760', '#F8F5F0', '#9A6F3E'],
+      },
+      {
+        name: 'Rose de Minuit',
+        family: 'Floreale Legnoso',
+        description: 'Una rosa misteriosa che rivela la propria eleganza soltanto dopo il tramonto.',
+        top: 'Pepe rosa e ribes nero',
+        heart: 'Rosa damascena e peonia',
+        base: 'Patchouli e legni preziosi',
+        img: ASSETS_CONFIG.perfumes.roseDeMinuit,
+        fallback: createEditorialFallbackSVG('ROSE', 'DE MINUIT', ['#352024', '#180E10', '#D9B3B0', '#F2E4E2']),
+        colors: ['#F2D6D4', '#C8A96A', '#E8DEC8', '#CFA0A3', '#F8F5F0'],
+      },
+      {
+        name: 'Velours Noir',
+        family: 'Speziato Oud',
+        description: 'Una composizione intensa e sofisticata, sospesa tra sensualità e mistero.',
+        top: 'Cardamomo e prugna',
+        heart: 'Incenso e iris',
+        base: 'Oud, cuoio e ambra nera',
+        img: ASSETS_CONFIG.perfumes.veloursNoir,
+        fallback: createEditorialFallbackSVG('VELOURS', 'NOIR', ['#231F1D', '#0E0C0B', '#B89A67', '#DCD1BE']),
+        colors: ['#C8A96A', '#9A7C4F', '#E8DEC8', '#7D603D', '#F8F5F0'],
+      },
+    ];
+
+    (function initParticleReveal() {
+      const stage = document.getElementById('particle-stage');
+      const track = document.getElementById('perfume-track');
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+      const lineCore = document.getElementById('transform-line-core');
+      const lineGlow = document.getElementById('transform-line-glow');
+      const togglePlayBtn = document.getElementById('toggle-play-btn');
+
+      if (!stage || !track || !canvas) return;
+
+      let stageW = 0, stageH = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Spacing between consecutive perfume slides
+      const getSlideSpacing = () => (window.innerWidth < 640 ? 480 : 620);
+      let slideSpacing = getSlideSpacing();
+      let loopWidth = slideSpacing * PERFUMES.length;
+
+      function resize() {
+        stageW = stage.clientWidth;
+        stageH = stage.clientHeight;
+        canvas.width = stageW * dpr;
+        canvas.height = stageH * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        slideSpacing = getSlideSpacing();
+        loopWidth = slideSpacing * PERFUMES.length;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Build DOM slides: photo and editorial text share the EXACT same container & plane
+      const slides = PERFUMES.map((p) => {
+        const slide = document.createElement('div');
+        slide.className = 'perfume-slide w-[224px] sm:w-[254px] md:w-[272px] h-[300px] sm:h-[330px] md:h-[350px]';
+        slide.style.position = 'absolute';
+        slide.style.top = '50%';
+        slide.style.left = '0';
+        slide.innerHTML = `
+          <div class="photo-mask relative w-full h-full overflow-hidden shadow-2xl border border-gold/25 z-10">
+            <img
+              src="${p.img}"
+              alt="${p.name}"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='${p.fallback}';"
+            />
+          </div>
+          <div class="text-mask absolute top-0 left-0 h-full w-[250px] sm:w-[290px] md:w-[320px] flex flex-col justify-center pl-4 text-left z-20 pointer-events-none">
+            <p class="text-[10px] tracking-[0.26em] uppercase text-gold mb-2">${p.family}</p>
+            <h3 class="font-serif text-3xl sm:text-[2.1rem] md:text-[2.35rem] font-light text-ivory leading-[1.08] mb-3">${p.name}</h3>
+            <p class="text-xs sm:text-[13px] text-ivory/75 font-light leading-relaxed mb-4">${p.description}</p>
+            <div class="space-y-1.5 border-t border-gold/25 pt-3 text-[11px] sm:text-xs font-light">
+              <div class="flex gap-2"><span class="text-gold/90 uppercase tracking-[0.16em] text-[10px] w-14 shrink-0 pt-0.5">Testa</span><span class="text-ivory/85">${p.top}</span></div>
+              <div class="flex gap-2"><span class="text-gold/90 uppercase tracking-[0.16em] text-[10px] w-14 shrink-0 pt-0.5">Cuore</span><span class="text-ivory/85">${p.heart}</span></div>
+              <div class="flex gap-2"><span class="text-gold/90 uppercase tracking-[0.16em] text-[10px] w-14 shrink-0 pt-0.5">Fondo</span><span class="text-ivory/85">${p.base}</span></div>
+            </div>
+          </div>
+        `;
+        track.appendChild(slide);
+        return {
+          el: slide,
+          photo: slide.querySelector('.photo-mask'),
+          text: slide.querySelector('.text-mask'),
+          data: p,
+        };
+      });
+
+      // Particle pool
+      const particles = [];
+      const MAX_PARTICLES = 480;
+
+      function spawnParticle(lineX, y, color, dirSign) {
+        if (particles.length >= MAX_PARTICLES) particles.shift();
+        const isSpark = Math.random() < 0.22;
+        const size = isSpark ? (1.6 + Math.random() * 1.4) : (0.7 + Math.random() * 1.6);
+        particles.push({
+          x: lineX + (Math.random() - 0.5) * 10,
+          y,
+          vx: dirSign * (0.3 + Math.random() * 1.75),
+          vy: (Math.random() - 0.65) * 1.15,
+          driftPhase: Math.random() * Math.PI * 2,
+          driftAmp: 0.2 + Math.random() * 0.45,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.015,
+          size,
+          color,
+          isSpark,
+          twinkle: Math.random() * Math.PI * 2,
+        });
+      }
+
+      // Animation state
+      let scrollOffset = 0; // Single source of truth!
+      let autoSpeed = REDUCED_MOTION ? 0 : 26; // ~26 px/sec from left to right
+      let isPaused = false;
+      let isHovered = false;
+      let isDragging = false;
+      let lastPointerX = 0;
+      let velocity = 0;
+      let isVisible = true;
+      let lastTime = performance.now();
+
+      togglePlayBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        togglePlayBtn.textContent = isPaused ? 'Riprendi' : 'Pausa';
+      });
+
+      stage.addEventListener('pointerenter', () => { isHovered = true; });
+      stage.addEventListener('pointerleave', () => { isHovered = false; });
+
+      stage.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        lastPointerX = e.clientX;
+        velocity = 0;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        lastPointerX = e.clientX;
+        scrollOffset += dx;
+        velocity = dx;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointercancel', () => { isDragging = false; });
+
+      // Pause loop when section is out of viewport
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0].isIntersecting;
+          if (isVisible) lastTime = performance.now();
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(stage);
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (isVisible) {
+          // 1. Advance single scrollOffset value
+          if (!isDragging) {
+            if (Math.abs(velocity) > 0.05) {
+              scrollOffset += velocity;
+              velocity *= 0.93; // Natural inertia
+            } else if (!isPaused && !REDUCED_MOTION) {
+              const targetSpeed = isHovered ? autoSpeed * 0.24 : autoSpeed;
+              scrollOffset += targetSpeed * dt;
+            }
+          }
+
+          const lineX = stageW / 2;
+          const lineTop = stageH / 2 - 170;
+          const lineBottom = stageH / 2 + 170;
+          let lineActive = false;
+
+          // 2. Position every perfume slide & apply synchronized clip-path masks
+          slides.forEach((s, idx) => {
+            const rawX = idx * slideSpacing + scrollOffset;
+            const x = mod(rawX, loopWidth) - slideSpacing * 0.65;
+            s.el.style.transform = `translate3d(${x.toFixed(2)}px, -50%, 0)`;
+
+            const photoRectWidth = s.photo.offsetWidth || 272;
+            const photoLeft = x;
+            const photoRight = x + photoRectWidth;
+
+            // How much of the photo has crossed the central vertical line (LEFT -> RIGHT)
+            const crossedPx = Math.max(0, Math.min(photoRectWidth, photoRight - lineX));
+            const crossedPct = (crossedPx / photoRectWidth) * 100;
+
+            // Photo mask: hide the RIGHT part that already passed the line
+            s.photo.style.clipPath = `inset(0 ${crossedPct.toFixed(2)}% 0 0)`;
+            s.photo.style.webkitClipPath = `inset(0 ${crossedPct.toFixed(2)}% 0 0)`;
+
+            // Anchor editorial text beside the golden vertical line with comfortable breathing room
+            const lineLocalX = lineX - photoLeft;
+            const textOffsetFromLeft = Math.max(0, Math.min(photoRectWidth + 18, lineLocalX + 18));
+            s.text.style.transform = `translate3d(${textOffsetFromLeft.toFixed(2)}px, 0, 0)`;
+
+            // Soft feathered gradient mask instead of a harsh clip-path cut
+            const revealProgress = Math.max(0, Math.min(1, crossedPx / (photoRectWidth * 0.92)));
+            const maskEdge = revealProgress * 125;
+            const grad = `linear-gradient(to right, rgba(0,0,0,1) ${Math.max(0, maskEdge - 28).toFixed(1)}%, rgba(0,0,0,0) ${maskEdge.toFixed(1)}%)`;
+            s.text.style.webkitMaskImage = grad;
+            s.text.style.maskImage = grad;
+            s.text.style.clipPath = 'none';
+            s.text.style.opacity = Math.min(1, Math.max(0, crossedPx / 60)).toFixed(3);
+
+            // Emit particles directly from the vertical transformation line
+            if (crossedPx > 0 && crossedPx < photoRectWidth) {
+              lineActive = true;
+              if (!REDUCED_MOTION) {
+                const dirSign = velocity < -0.5 ? -1 : 1;
+                const density = 6;
+                for (let k = 0; k < density; k++) {
+                  const py = lineTop + Math.random() * (lineBottom - lineTop);
+                  const col = s.data.colors[Math.floor(Math.random() * s.data.colors.length)];
+                  spawnParticle(lineX, py, col, dirSign);
+                }
+              }
+            }
+          });
+
+          // Intensify transformation line during crossing
+          if (lineActive) {
+            lineCore.classList.remove('transform-line-idle');
+            lineGlow.classList.remove('transform-line-idle');
+            lineCore.style.opacity = '1';
+            lineGlow.style.opacity = '0.95';
+            lineCore.style.transform = 'scaleX(1.35)';
+          } else {
+            lineCore.classList.add('transform-line-idle');
+            lineGlow.classList.add('transform-line-idle');
+            lineCore.style.opacity = '';
+            lineGlow.style.opacity = '';
+            lineCore.style.transform = '';
+          }
+
+          // 3. Render Canvas 2D particles with organic drift & subtle champagne glow
+          ctx.clearRect(0, 0, stageW, stageH);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.driftPhase += 0.055;
+            p.x += p.vx;
+            p.y += p.vy + Math.sin(p.driftPhase) * p.driftAmp;
+            p.life -= p.decay;
+            p.twinkle += 0.16;
+
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            const alpha = Math.max(0, p.life * (0.5 + 0.5 * Math.sin(p.twinkle)));
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            if (p.isSpark) {
+              ctx.shadowBlur = 8;
+              ctx.shadowColor = p.color;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
