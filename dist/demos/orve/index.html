@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORVÉ — Sound in motion</title><meta name="description" content="ORVÉ, un concept di auricolari wireless firmato ELVORA Digital Studio.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><a class="brand" href="#home" aria-label="ORVÉ home">ORVÉ<span>.</span></a><nav><a href="#spatial">Suono</a><a href="#design">Design</a><a href="#shop">Colori</a></nav><button class="bag" id="bag">Carrello <span id="count">0</span></button></header>
+<main>
+<section id="home" class="hero">
+<div class="light"></div><canvas id="hero3d" aria-label="Auricolari tridimensionali in movimento"></canvas>
+<div class="hero-copy"><div class="eyebrow"><span></span> ORVÉ AIR</div><h1>Feel the<br><em>sound.</em></h1><p>Il suono non ha più confini.</p><a class="primary" href="#shop">Scopri ORVÉ Air</a></div>
+
+</section>
+<section id="spatial" class="spatial cinematic"><div class="section-head spatial-copy"><div class="eyebrow">AUDIO SPAZIALE</div><h2>La tua musica.<br><em>A 360°.</em></h2><p>Non limitarti ad ascoltare. Entra nella tua musica: ogni dettaglio ti avvolge, da ogni direzione.</p><div class="spatial-feature"><span class="live-dot"></span><span>Un’esperienza sonora immersiva.</span></div></div><div class="orbit-stage" id="orbitStage"><div class="urban-backdrop"></div><div class="orbit-ring ring1"></div><div class="orbit-ring ring2"></div><div class="orbit-ring ring3"></div><div class="orbit-cards" id="orbitCards"></div><img class="orbit-person" src="person.png" alt="Modello a figura intera con auricolare wireless"><div class="orbit-label"><span class="live-dot"></span> AUDIO IMMERSIVO <span>360°</span></div></div></section>
+<section id="design" class="design">
+<div class="section-head"><div class="eyebrow">PROGETTATI PER TE</div><h2>Ogni dettaglio.<br><em>Una differenza.</em></h2></div>
+<div class="design-stage" id="designStage">
+<canvas id="design3d" tabindex="0" aria-label="Custodia aperta e auricolari 3D ruotabili"></canvas>
+<div class="annotation a1"><b>Audio di precisione</b><span>Driver dinamico e uscita audio</span><i></i></div>
+<div class="annotation a2"><b>Controllo touch</b><span>Regola volume e riproduzione</span><i></i></div>
+<div class="annotation a3"><b>Ricarica magnetica</b><span>Alloggiamenti nella custodia</span><i></i></div>
+<div class="annotation a4"><b>Microfono integrato</b><span>Per chiamate e comandi vocali</span><i></i></div>
+<div class="design-controls" aria-label="Controlli della custodia"><button id="designZoomOut" aria-label="Riduci zoom" title="Riduci zoom">−</button><button id="designZoomIn" aria-label="Aumenta zoom" title="Aumenta zoom">+</button><button id="designReset" aria-label="Ripristina vista" title="Ripristina vista">↻</button></div>
+</div>
+<div class="design-foot"><p>Linee essenziali. Il comfort incontra la tecnologia.</p><span>CONCETTO DI PRODOTTO</span></div>
+</section>
+<section id="shop" class="shop">
+<div class="shop-visual"><div class="shop-glow"></div><div class="shop-type">AIR</div><canvas id="shop3d" tabindex="0" aria-label="Configuratore interattivo di auricolari e custodia in 3D"></canvas><div class="model-top"><div class="model-mark"><span></span> VISTA 3D</div><div class="model-views" aria-label="Seleziona modello"><button data-view="pair" class="selected" aria-pressed="true">Coppia</button><button data-view="left" aria-pressed="false">Sinistro</button><button data-view="right" aria-pressed="false">Destro</button><button data-view="case" aria-pressed="false">Custodia</button></div></div><div class="model-controls"><button id="zoomOut" aria-label="Riduci zoom" title="Riduci zoom">−</button><button id="zoomIn" aria-label="Aumenta zoom" title="Aumenta zoom">+</button><button id="reset3d" aria-label="Ripristina vista" title="Ripristina vista">↻</button></div><div class="visual-caption"><span>ORVÉ AIR</span><span id="colorVisual">Pearl</span></div></div>
+<div class="shop-panel"><div class="eyebrow">IL TUO SUONO, IL TUO STILE</div><h2>ORVÉ Air<span>.</span></h2><p>Ascolta alle tue condizioni.</p><div class="price">€ 149,00</div><p class="demo">Prezzo dimostrativo</p><div class="rule"></div><label>Colore — <b id="colorName">Pearl</b></label><div class="swatches" id="swatches"><button aria-label="Pearl" class="swatch active" data-color="Pearl" style="--sw:#e1f7ee"></button><button aria-label="Ocean" class="swatch" data-color="Ocean" style="--sw:#0e4045"></button><button aria-label="Coral" class="swatch" data-color="Coral" style="--sw:#ff633d"></button><button aria-label="Citrus" class="swatch" data-color="Citrus" style="--sw:#ddfb62"></button></div>
+<div class="quantity"><span>Quantità</span><div><button id="minus" aria-label="Diminuisci quantità">−</button><span id="qty">1</span><button id="plus" aria-label="Aumenta quantità">+</button></div></div>
+<button id="add" class="primary buy">Compra ora</button><p class="demo">Questo è un progetto dimostrativo, non un prodotto in vendita.</p></div>
+</section>
+</main><footer><a class="brand" href="#home">ORVÉ<span>.</span></a><p>Un concept digitale di <a href="https://elvoradigitalstudio.github.io/Elvora-Digital-Studio/" target="_blank" rel="noopener">ELVORA Digital Studio</a></p><span>© 2026 ELVORA</span></footer>
+<div id="veil" class="veil"></div><aside id="cart" class="cart" aria-label="Carrello"><div class="cart-head"><h2>Il tuo carrello</h2><button id="close" aria-label="Chiudi carrello">×</button></div><div id="cartItems"></div><div class="cart-summary"><div><span>Totale</span><strong id="total">€ 0,00</strong></div><button id="checkout" class="primary buy">Procedi al checkout</button><p class="demo" id="checkoutInfo">Demo: nessun pagamento reale.</p></div></aside>
+<script src="model.js"></script><script src="render.js"></script><script src="main.js"></script>
+</body></html>
+
