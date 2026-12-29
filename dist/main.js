@@ -291,13 +291,14 @@ if (contactVideo) {
 
 const projectSubmit = document.querySelector("#project-submit");
 const projectStatus = document.querySelector("#project-status");
-const onGitHubPages = location.origin === "https://elvoradigitalstudio.github.io";
+const onGitHubPages = ["https://elvoradigitalstudio.github.io", "https://elvorastudio.it"].includes(location.origin);
 const contactEndpoint = document.documentElement.hasAttribute("data-contact-api") ? "/api/contatti"
   : onGitHubPages ? "https://elvora-digital-studio.flaviapia2003.chatgpt.site/api/contatti" : null;
 const contactKey = retryKey();
 projectForm.hidden = !contactEndpoint;
 projectSubmit.hidden = !contactEndpoint;
-document.querySelector("#project-options").hidden = Boolean(contactEndpoint);
+const projectOptions = document.querySelector("#project-options");
+projectOptions.hidden = Boolean(contactEndpoint);
 
 projectForm.addEventListener("submit", event => {
   event.preventDefault();
@@ -318,8 +319,12 @@ projectForm.addEventListener("submit", event => {
       projectForm.dispatchEvent(new Event("input", { bubbles: true }));
       experiences.completeProject();
     }
+    projectOptions.hidden = true;
     bindText(projectStatus, "Richiesta inviata. Ti risponderemo via email.");
-  }, failure => bindText(projectStatus, failure.message));
+  }, failure => {
+    projectOptions.hidden = false;
+    bindText(projectStatus, failure.message);
+  });
 });
 
 /* Cinematic portfolio: slow automatic concave semicircle with direct drag. */

@@ -40,9 +40,9 @@ const supportParams = new URLSearchParams(location.search);
 const requestedTime = supportParams.get("orario");
 const nav = [...widget.querySelectorAll("[data-support-view]")];
 const clientKey = retryKey();
-const onPages = location.origin === "https://elvoradigitalstudio.github.io";
+const onPages = ["https://elvoradigitalstudio.github.io", "https://elvorastudio.it"].includes(location.origin);
 const supportSite = "https://elvora-digital-studio.flaviapia2003.chatgpt.site";
-const guestMode = onPages || ["localhost","127.0.0.1"].includes(location.hostname);
+const guestMode = !onPages && ["localhost","127.0.0.1"].includes(location.hostname);
 const apiRoot = (onPages ? supportSite : "") + (guestMode ? "/api/ospiti" : "/api/supporto");
 const storageKey = "elvora:guest:v1";
 function readGuest() {
@@ -144,7 +144,7 @@ function signIn() {
     return;
   }
   const link = uiElement("a", "Accedi con ChatGPT", "support-link");
-  link.href = "/signin-with-chatgpt?return_to=" + encodeURIComponent(supportPath(view));
+  link.href = (onPages ? supportSite : "") + "/signin-with-chatgpt?return_to=" + encodeURIComponent(supportPath(view));
   link.target = "_top";
   account.replaceChildren(
     uiElement("p", view === "booking"
@@ -219,7 +219,7 @@ async function ask(question) {
   syncAssistantButtons();
   const pending = botMessage("Sto elaborando la risposta…", false, undefined, true);
   try {
-    if (guestMode) {
+    if (onPages || guestMode) {
       pending.remove();
       botMessage("Per altre domande puoi scrivere al team tramite il modulo Contattaci o accedere alla chat privata.", false, "human", true);
       return;
@@ -313,6 +313,12 @@ async function openAccount(next, offset = 0) {
   const token = changeView(next);
   if (!online) {
     account.append(uiElement("p", "Chat private e prenotazioni sono disponibili sul sito online."));
+    return;
+  }
+  // The hosted service owns authenticated bookings and chat; GitHub Pages cannot serve these APIs.
+  if (onPages) {
+    signIn();
+    account.append(uiAction("Apri il modulo Contattaci", () => jumpTo("contatti"), "support-link"));
     return;
   }
   if (guestMode && (!guest || guest.expires <= Date.now())) return guestForm(next,token);
